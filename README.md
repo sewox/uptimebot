@@ -31,6 +31,20 @@
 - **Admin "İletişim" merkezi** — destek / iletişim formu ve ticket takibi
 - **Public API** — `/api/v1` (monitor, incident, token endpoint’leri) + kişisel erişim token’ları
 
+## 📸 Ekran Görüntüleri
+
+### Public Status Page
+
+![Public Status Page](screenshots/01-public-status.png)
+
+### Admin Giriş
+
+![Admin Giriş](screenshots/02-admin-login.png)
+
+### Admin Dashboard
+
+![Admin Dashboard](screenshots/03-admin-dashboard.png)
+
 ## 🛠 Teknoloji Yığını
 
 - PHP 8.5 / Laravel 13
