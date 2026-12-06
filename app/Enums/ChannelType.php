@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Enums;
+
+enum ChannelType: string
+{
+    case Email = 'email';
+    case Telegram = 'telegram';
+    case Webhook = 'webhook';
+    case Slack = 'slack';
+    case Discord = 'discord';
+    case Ntfy = 'ntfy';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Email => 'E-posta',
+            self::Telegram => 'Telegram',
+            self::Webhook => 'Webhook',
+            self::Slack => 'Slack',
+            self::Discord => 'Discord',
+            self::Ntfy => 'ntfy',
+        };
+    }
+}

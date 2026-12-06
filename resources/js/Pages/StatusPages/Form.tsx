@@ -1,0 +1,468 @@
+import AppLayout from '@/Layouts/AppLayout';
+import Button from '@/Components/ui/Button';
+import Card from '@/Components/ui/Card';
+import Field from '@/Components/ui/Field';
+import PageHeader from '@/Components/ui/PageHeader';
+import Toggle from '@/Components/ui/Toggle';
+import { cn } from '@/lib/utils';
+import { Head, Link, useForm } from '@inertiajs/react';
+import {
+    ArrowDown,
+    ArrowUp,
+    Check,
+    ExternalLink,
+    GripVertical,
+    Plus,
+    X,
+} from 'lucide-react';
+import type { FormEventHandler } from 'react';
+
+interface MonitorOption {
+    id: number;
+    name: string;
+    display_target: string;
+    status: 'up' | 'down' | 'pending';
+    project: string | null;
+    project_color: string | null;
+}
+
+interface EditableStatusPage {
+    id: number;
+    name: string;
+    slug: string;
+    headline: string | null;
+    description: string | null;
+    accent_color: string;
+    is_published: boolean;
+    monitors: number[];
+}
+
+interface StatusPageFormProps {
+    statusPage: EditableStatusPage | null;
+    monitors: MonitorOption[];
+}
+
+const accentOptions = [
+    '#6366f1',
+    '#0ea5e9',
+    '#10b981',
+    '#f59e0b',
+    '#ef4444',
+    '#8b5cf6',
+    '#ec4899',
+    '#0f172a',
+];
+
+export default function StatusPageForm({
+    statusPage,
+    monitors,
+}: StatusPageFormProps) {
+    const { data, setData, post, put, processing, errors } = useForm({
+        name: statusPage?.name ?? '',
+        slug: statusPage?.slug ?? '',
+        headline: statusPage?.headline ?? '',
+        description: statusPage?.description ?? '',
+        accent_color: statusPage?.accent_color ?? accentOptions[0],
+        is_published: statusPage?.is_published ?? true,
+        monitors: statusPage?.monitors ?? ([] as number[]),
+    });
+
+    const submit: FormEventHandler = (event) => {
+        event.preventDefault();
+
+        if (statusPage) {
+            put(route('status-pages.update', statusPage.id));
+        } else {
+            post(route('status-pages.store'));
+        }
+    };
+
+    const selectedMonitors = data.monitors
+        .map((id) => monitors.find((monitor) => monitor.id === id))
+        .filter((monitor): monitor is MonitorOption => Boolean(monitor));
+
+    const addMonitor = (id: number) => {
+        if (data.monitors.includes(id)) {
+            return;
+        }
+
+        setData('monitors', [...data.monitors, id]);
+    };
+
+    const removeMonitor = (id: number) => {
+        setData(
+            'monitors',
+            data.monitors.filter((monitorId) => monitorId !== id),
+        );
+    };
+
+    const moveMonitor = (index: number, direction: -1 | 1) => {
+        const target = index + direction;
+
+        if (target < 0 || target >= data.monitors.length) {
+            return;
+        }
+
+        const next = [...data.monitors];
+        [next[index], next[target]] = [next[target], next[index]];
+        setData('monitors', next);
+    };
+
+    return (
+        <AppLayout>
+            <Head
+                title={
+                    statusPage ? 'Durum sayfasını düzenle' : 'Yeni durum sayfası'
+                }
+            />
+
+            <PageHeader
+                title={
+                    statusPage ? 'Durum sayfasını düzenle' : 'Yeni durum sayfası'
+                }
+                description="Herkese açık, markalı bir durum sayfası oluştur."
+                backHref={route('status-pages.index')}
+                backLabel="Durum sayfaları"
+                actions={
+                    statusPage?.slug ? (
+                        <a
+                            href={route('status.show', statusPage.slug)}
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            <Button variant="secondary" size="sm">
+                                <ExternalLink className="h-3.5 w-3.5" />
+                                Sayfayı aç
+                            </Button>
+                        </a>
+                    ) : undefined
+                }
+            />
+
+            <form onSubmit={submit} className="space-y-5">
+                <div className="grid gap-5 lg:grid-cols-3">
+                    <Card className="lg:col-span-2">
+                        <h2 className="text-sm font-semibold text-slate-900">
+                            Sayfa bilgileri
+                        </h2>
+
+                        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                            <Field
+                                label="Sayfa adı"
+                                htmlFor="page-name"
+                                error={errors.name}
+                            >
+                                <input
+                                    id="page-name"
+                                    type="text"
+                                    value={data.name}
+                                    onChange={(event) =>
+                                        setData('name', event.target.value)
+                                    }
+                                    placeholder="Örn. EchoMind Durumu"
+                                    className="w-full"
+                                />
+                            </Field>
+
+                            <Field
+                                label="URL adresi"
+                                htmlFor="page-slug"
+                                error={errors.slug}
+                                hint="Boş bırakılırsa sayfa adından üretilir."
+                            >
+                                <div className="flex items-center rounded-lg border border-slate-300 bg-white shadow-sm focus-within:border-slate-400 focus-within:ring-2 focus-within:ring-slate-900/10">
+                                    <span className="pl-3 text-xs text-slate-400">
+                                        /status/
+                                    </span>
+                                    <input
+                                        id="page-slug"
+                                        type="text"
+                                        value={data.slug}
+                                        onChange={(event) =>
+                                            setData('slug', event.target.value)
+                                        }
+                                        placeholder="echomind"
+                                        className="w-full border-0 bg-transparent px-1 focus:ring-0"
+                                    />
+                                </div>
+                            </Field>
+
+                            <Field
+                                label="Başlık"
+                                htmlFor="page-headline"
+                                error={errors.headline}
+                                className="sm:col-span-2"
+                            >
+                                <input
+                                    id="page-headline"
+                                    type="text"
+                                    value={data.headline}
+                                    onChange={(event) =>
+                                        setData('headline', event.target.value)
+                                    }
+                                    placeholder="EchoMind servislerinin güncel durumu"
+                                    className="w-full"
+                                />
+                            </Field>
+
+                            <Field
+                                label="Açıklama"
+                                htmlFor="page-description"
+                                error={errors.description}
+                                className="sm:col-span-2"
+                            >
+                                <textarea
+                                    id="page-description"
+                                    rows={3}
+                                    value={data.description}
+                                    onChange={(event) =>
+                                        setData('description', event.target.value)
+                                    }
+                                    placeholder="Bu sayfa neyi gösteriyor?"
+                                    className="w-full"
+                                />
+                            </Field>
+                        </div>
+                    </Card>
+
+                    <Card>
+                        <h2 className="text-sm font-semibold text-slate-900">
+                            Görünüm
+                        </h2>
+
+                        <Field label="Vurgu rengi" error={errors.accent_color}>
+                            <div className="flex flex-wrap gap-2">
+                                {accentOptions.map((color) => (
+                                    <button
+                                        key={color}
+                                        type="button"
+                                        onClick={() => setData('accent_color', color)}
+                                        className={cn(
+                                            'h-8 w-8 rounded-full ring-2 ring-offset-2 transition',
+                                            data.accent_color === color
+                                                ? 'ring-slate-900'
+                                                : 'ring-transparent',
+                                        )}
+                                        style={{ backgroundColor: color }}
+                                        aria-label={color}
+                                    />
+                                ))}
+                            </div>
+                        </Field>
+
+                        <div className="mt-4">
+                            <Field
+                                label="Özel renk"
+                                htmlFor="accent-color"
+                                error={errors.accent_color}
+                            >
+                                <div className="flex items-center gap-3">
+                                    <input
+                                        id="accent-color"
+                                        type="color"
+                                        value={data.accent_color}
+                                        onChange={(event) =>
+                                            setData(
+                                                'accent_color',
+                                                event.target.value,
+                                            )
+                                        }
+                                        className="h-9 w-14 cursor-pointer rounded border-0 bg-transparent p-0"
+                                    />
+                                    <span className="font-mono text-xs text-slate-500">
+                                        {data.accent_color}
+                                    </span>
+                                </div>
+                            </Field>
+                        </div>
+
+                        <div className="mt-5 border-t border-slate-100 pt-4">
+                            <Toggle
+                                checked={data.is_published}
+                                onChange={(checked) =>
+                                    setData('is_published', checked)
+                                }
+                                label="Sayfa yayında"
+                                description="Kapalıyken ziyaretçiler 404 görür."
+                            />
+                        </div>
+
+                        {statusPage?.slug && (
+                            <div className="mt-4 rounded-lg bg-slate-50 px-3 py-2 font-mono text-[11px] break-all text-slate-500">
+                                {route('status.show', statusPage.slug)}
+                            </div>
+                        )}
+                    </Card>
+                </div>
+
+                <Card>
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <h2 className="text-sm font-semibold text-slate-900">
+                                Monitörler
+                            </h2>
+                            <p className="mt-1 text-xs text-slate-500">
+                                Sayfada gösterilecek monitörleri seç ve sırala.
+                            </p>
+                        </div>
+                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                            {data.monitors.length} seçili
+                        </span>
+                    </div>
+
+                    <div className="mt-4 grid gap-5 lg:grid-cols-2">
+                        <div>
+                            <div className="mb-2 text-[11px] font-medium uppercase tracking-wide text-slate-400">
+                                Tüm monitörler
+                            </div>
+                            <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
+                                {monitors.map((monitor) => {
+                                    const selected = data.monitors.includes(
+                                        monitor.id,
+                                    );
+
+                                    return (
+                                        <button
+                                            key={monitor.id}
+                                            type="button"
+                                            onClick={() =>
+                                                selected
+                                                    ? removeMonitor(monitor.id)
+                                                    : addMonitor(monitor.id)
+                                            }
+                                            className={cn(
+                                                'flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition',
+                                                selected
+                                                    ? 'border-slate-900 bg-slate-50'
+                                                    : 'border-slate-200 hover:border-slate-300',
+                                            )}
+                                        >
+                                            <span
+                                                className={cn(
+                                                    'flex h-5 w-5 shrink-0 items-center justify-center rounded border',
+                                                    selected
+                                                        ? 'border-slate-900 bg-slate-900 text-white'
+                                                        : 'border-slate-300 bg-white',
+                                                )}
+                                            >
+                                                {selected && (
+                                                    <Check className="h-3 w-3" />
+                                                )}
+                                            </span>
+                                            <span
+                                                className={cn(
+                                                    'h-2 w-2 shrink-0 rounded-full',
+                                                    monitor.status === 'up'
+                                                        ? 'bg-emerald-500'
+                                                        : monitor.status === 'down'
+                                                          ? 'bg-rose-500'
+                                                          : 'bg-amber-400',
+                                                )}
+                                            />
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block truncate text-sm font-medium text-slate-800">
+                                                    {monitor.name}
+                                                </span>
+                                                <span className="block truncate text-[11px] text-slate-400">
+                                                    {monitor.project
+                                                        ? `${monitor.project} · `
+                                                        : ''}
+                                                    {monitor.display_target}
+                                                </span>
+                                            </span>
+                                            {!selected && (
+                                                <Plus className="h-3.5 w-3.5 text-slate-400" />
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div className="mb-2 text-[11px] font-medium uppercase tracking-wide text-slate-400">
+                                Sayfada gösterilecekler (sıralı)
+                            </div>
+
+                            {selectedMonitors.length === 0 ? (
+                                <div className="flex h-32 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-400">
+                                    Soldan monitör ekle.
+                                </div>
+                            ) : (
+                                <div className="space-y-2">
+                                    {selectedMonitors.map((monitor, index) => (
+                                        <div
+                                            key={monitor.id}
+                                            className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5"
+                                        >
+                                            <GripVertical className="h-4 w-4 shrink-0 text-slate-300" />
+                                            <span className="w-5 shrink-0 text-center text-[11px] font-medium text-slate-400">
+                                                {index + 1}
+                                            </span>
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block truncate text-sm font-medium text-slate-800">
+                                                    {monitor.name}
+                                                </span>
+                                                <span className="block truncate text-[11px] text-slate-400">
+                                                    {monitor.project ?? '—'}
+                                                </span>
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() => moveMonitor(index, -1)}
+                                                disabled={index === 0}
+                                                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
+                                                title="Yukarı taşı"
+                                            >
+                                                <ArrowUp className="h-3.5 w-3.5" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => moveMonitor(index, 1)}
+                                                disabled={
+                                                    index ===
+                                                    selectedMonitors.length - 1
+                                                }
+                                                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
+                                                title="Aşağı taşı"
+                                            >
+                                                <ArrowDown className="h-3.5 w-3.5" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    removeMonitor(monitor.id)
+                                                }
+                                                className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                                                title="Kaldır"
+                                            >
+                                                <X className="h-3.5 w-3.5" />
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {errors.monitors && (
+                        <p className="mt-2 text-xs font-medium text-rose-600">
+                            {errors.monitors}
+                        </p>
+                    )}
+                </Card>
+
+                <div className="flex items-center justify-end gap-2">
+                    <Link href={route('status-pages.index')}>
+                        <Button variant="secondary" type="button">
+                            Vazgeç
+                        </Button>
+                    </Link>
+                    <Button type="submit" loading={processing}>
+                        {statusPage ? 'Değişiklikleri kaydet' : 'Sayfayı oluştur'}
+                    </Button>
+                </div>
+            </form>
+        </AppLayout>
+    );
+}

@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Enums\MonitorStatus;
+use App\Models\Monitor;
+use App\Monitoring\CheckResult;
+use App\Monitoring\ProcessCheckResult;
+use Illuminate\Console\Command;
+
+class CheckHeartbeats extends Command
+{
+    protected $signature = 'heartbeats:check';
+
+    protected $description = 'Zamanında ping almayan heartbeat monitörlerini kontrol eder';
+
+    public function handle(ProcessCheckResult $processor): int
+    {
+        $missed = 0;
+
+        Monitor::query()
+            ->heartbeats()
+            ->where('is_active', true)
+            ->whereNotNull('next_check_at')
+            ->where('next_check_at', '<=', now())
+            ->orderBy('id')
+            ->chunkById(100, function ($monitors) use ($processor, &$missed): void {
+                foreach ($monitors as $monitor) {
+                    if ($monitor->status === MonitorStatus::Down) {
+                        $monitor->forceFill(['next_check_at' => null])->save();
+
+                        continue;
+                    }
+
+                    $message = $monitor->last_ping_at === null
+                        ? 'Heartbeat monitörü henüz hiç ping almadı.'
+                        : 'Beklenen ping zamanında alınmadı. Son ping: '.$monitor->last_ping_at->format('d.m.Y H:i:s');
+
+                    $processor->handle($monitor, CheckResult::down('heartbeat', $message));
+                    $monitor->refresh();
+
+                    $monitor->forceFill([
+                        'next_check_at' => $monitor->status === MonitorStatus::Down
+                            ? null
+                            : now()->addSeconds($monitor->interval_seconds),
+                    ])->save();
+
+                    $missed++;
+                }
+            });
+
+        $this->info("{$missed} heartbeat kontrolü işlendi.");
+
+        return self::SUCCESS;
+    }
+}

@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\Check;
+use App\Models\MonitorDailyStat;
+use App\Models\NotificationLog;
+use Illuminate\Console\Command;
+
+class PruneChecks extends Command
+{
+    protected $signature = 'checks:prune {--days= : Saklama süresi (gün)}';
+
+    protected $description = 'Eski kontrol kayıtlarını ve bildirim günlüklerini temizler';
+
+    public function handle(): int
+    {
+        $days = (int) ($this->option('days') ?: config('uptime.check_retention_days', 90));
+        $cutoff = now()->subDays($days);
+
+        $checks = Check::query()->where('checked_at', '<', $cutoff)->delete();
+        $logs = NotificationLog::query()->where('created_at', '<', $cutoff)->delete();
+        $stats = MonitorDailyStat::query()->where('date', '<', now()->subDays(400)->startOfDay())->delete();
+
+        $this->info("{$checks} kontrol, {$logs} bildirim günlüğü ve {$stats} günlük istatistik silindi.");
+
+        return self::SUCCESS;
+    }
+}

@@ -1,0 +1,227 @@
+export interface User {
+    id: number;
+    name: string;
+    email: string;
+    is_admin: boolean;
+    email_verified_at?: string | null;
+}
+
+export type PageProps<
+    T extends Record<string, unknown> = Record<string, unknown>,
+> = T & {
+    auth: {
+        user: User | null;
+    };
+    flash: {
+        success?: string | null;
+        error?: string | null;
+    };
+    appName: string;
+};
+
+export type MonitorStatus = 'up' | 'down' | 'pending';
+
+export type MonitorType = 'http' | 'keyword' | 'port' | 'ssl' | 'heartbeat';
+
+export interface MaintenanceInfo {
+    id: number;
+    title: string;
+    description: string | null;
+    starts_at: string | null;
+    ends_at: string | null;
+}
+
+export interface MaintenanceWindow {
+    id: number;
+    title: string;
+    description: string | null;
+    starts_at: string | null;
+    ends_at: string | null;
+    status: 'active' | 'upcoming' | 'finished';
+    status_label: string;
+    monitor: {
+        id: number;
+        name: string;
+        project: ProjectRef | null;
+    };
+}
+
+export interface DailyStat {
+    date: string;
+    uptime: number | null;
+    avg_response_time_ms: number | null;
+    total_checks: number;
+    successful_checks: number;
+}
+
+export interface ProjectRef {
+    id: number;
+    name: string;
+    slug?: string;
+    color: string;
+}
+
+export interface Monitor {
+    id: number;
+    name: string;
+    type: MonitorType;
+    type_label: string;
+    url: string;
+    display_target: string;
+    status: MonitorStatus;
+    status_label: string;
+    in_maintenance: boolean;
+    maintenance: MaintenanceInfo | null;
+    is_active: boolean;
+    interval_seconds: number;
+    timeout_seconds: number;
+    last_checked_at: string | null;
+    last_status_code: number | null;
+    last_response_time_ms: number | null;
+    last_error: string | null;
+    uptime_today: number | null;
+    uptime_30d: number | null;
+    daily: DailyStat[];
+    project: ProjectRef | null;
+    uptime_7d?: number | null;
+    uptime_90d?: number | null;
+    headers?: Record<string, string> | null;
+    auth_type?: 'none' | 'basic' | 'bearer' | null;
+    auth_username?: string | null;
+    auth_password?: string | null;
+    post_body?: Array<Record<string, unknown>> | null;
+    max_response_time_ms?: number | null;
+    expected_body?: string | null;
+    expected_body_regex?: string | null;
+}
+
+export interface MonitorDetail extends Monitor {
+    method: string;
+    expected_status_code: number;
+    keyword: string | null;
+    keyword_case_sensitive: boolean;
+    port: number | null;
+    failure_threshold: number;
+    recovery_threshold: number;
+    verify_ssl: boolean;
+    follow_redirects: boolean;
+    ssl_expiry_threshold_days: number;
+    ssl_expires_at: string | null;
+    ssl_issuer: string | null;
+    heartbeat_url: string | null;
+    headers?: Record<string, string> | null;
+    auth_type?: 'none' | 'basic' | 'bearer' | null;
+    auth_username?: string | null;
+    auth_password?: string | null;
+    post_body?: Array<Record<string, unknown>> | null;
+    max_response_time_ms?: number | null;
+    expected_body?: string | null;
+    expected_body_regex?: string | null;
+    last_ping_at: string | null;
+    heartbeat_grace_seconds: number;
+    consecutive_failures: number;
+    consecutive_successes: number;
+    next_check_at: string | null;
+    maintenance_windows: MaintenanceWindow[];
+    channels: Array<{
+        id: number;
+        name: string;
+        type: string;
+        type_label: string;
+    }>;
+    sla_percentage?: number | null;
+    sla_breach?: boolean | null;
+}
+
+export type IncidentUpdateStatus =
+    | 'investigating'
+    | 'identified'
+    | 'monitoring'
+    | 'resolved';
+
+export interface IncidentUpdate {
+    id: number;
+    status: IncidentUpdateStatus;
+    status_label: string;
+    tone: string;
+    body: string;
+    is_public: boolean;
+    user_name: string | null;
+    created_at: string | null;
+}
+
+export interface Incident {
+    id: number;
+    status: 'open' | 'resolved';
+    status_label: string;
+    cause: string | null;
+    message: string | null;
+    started_at: string | null;
+    resolved_at: string | null;
+    duration_seconds: number | null;
+    updates: IncidentUpdate[];
+    monitor: {
+        id: number;
+        name: string;
+        display_target: string;
+        status: MonitorStatus;
+        project: ProjectRef | null;
+    } | null;
+}
+
+export interface Project {
+    id: number;
+    name: string;
+    slug: string;
+    description: string | null;
+    color: string;
+    monitors_count?: number;
+    down_count?: number;
+    paused_count?: number;
+    uptime_30d?: number | null;
+}
+
+export interface NotificationChannel {
+    id: number;
+    name: string;
+    type: 'email' | 'telegram' | 'webhook' | 'slack' | 'discord' | 'ntfy';
+    type_label: string;
+    summary: string;
+    is_active: boolean;
+    monitors_count?: number;
+    config?: Record<string, string | null>;
+}
+
+export interface StatusPage {
+    id: number;
+    name: string;
+    slug: string;
+    headline: string | null;
+    description: string | null;
+    accent_color: string;
+    is_published: boolean;
+    monitors_count?: number;
+    subscribers_count?: number;
+    public_url?: string;
+    monitors?: number[];
+}
+
+export interface PaginationLink {
+    url: string | null;
+    label: string;
+    active: boolean;
+}
+
+export interface Paginated<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+    links: PaginationLink[];
+    prev_page_url?: string | null;
+    next_page_url?: string | null;
+}
+

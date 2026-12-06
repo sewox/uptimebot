@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ApiToken;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+
+class ApiTokenController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $tokens = ApiToken::query()
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->get();
+
+        return response()->json([
+            'data' => $tokens->map(function (ApiToken $token): array {
+                return [
+                    'id' => $token->id,
+                    'name' => $token->name,
+                    'expires_at' => $token->expires_at?->toIso8601String(),
+                    'last_used_at' => $token->last_used_at?->toIso8601String(),
+                    'created_at' => $token->created_at?->toIso8601String(),
+                ];
+            })->values(),
+        ]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'expires_at' => ['nullable', 'date'],
+        ]);
+
+        $token = Str::random(48);
+
+        $apiToken = ApiToken::query()->create([
+            'user_id' => $request->user()->id,
+            'name' => $validated['name'],
+            'token_hash' => hash('sha256', $token),
+            'expires_at' => isset($validated['expires_at'])
+                ? Carbon::parse($validated['expires_at'])
+                : null,
+        ]);
+
+        return response()->json([
+            'token' => $token,
+            'id' => $apiToken->id,
+            'name' => $apiToken->name,
+        ], 201);
+    }
+
+    public function destroy(Request $request, int $token): JsonResponse
+    {
+        $apiToken = ApiToken::query()
+            ->where('user_id', $request->user()->id)
+            ->findOrFail($token);
+
+        $apiToken->delete();
+
+        return response()->json(['message' => 'Token deleted.']);
+    }
+}

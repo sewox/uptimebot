@@ -1,0 +1,76 @@
+<?php
+
+use App\Http\Controllers\CommunicationController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HeartbeatController;
+use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\IncidentUpdateController;
+use App\Http\Controllers\MaintenanceWindowController;
+use App\Http\Controllers\MonitorController;
+use App\Http\Controllers\NotificationChannelController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\PublicStatusPageController;
+use App\Http\Controllers\StatusPageController;
+use App\Http\Controllers\StatusPageSubscriptionController;
+use App\Http\Controllers\TeamController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return auth()->check()
+        ? redirect()->route('dashboard')
+        : redirect()->route('login');
+})->name('home');
+
+Route::get('/status/{slug}', PublicStatusPageController::class)->name('status.show');
+Route::post('/status/{slug}/subscribe', [StatusPageSubscriptionController::class, 'subscribe'])
+    ->middleware('throttle:10,1')
+    ->name('status.subscribe');
+Route::get('/status/subscribe/verify/{token}', [StatusPageSubscriptionController::class, 'verify'])
+    ->name('status.subscribe.verify');
+Route::get('/status/subscribe/unsubscribe/{token}', [StatusPageSubscriptionController::class, 'unsubscribe'])
+    ->name('status.subscribe.unsubscribe');
+Route::get('/ping/{token}', HeartbeatController::class)->name('heartbeat.ping');
+
+Route::middleware('auth')->group(function (): void {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::resource('projects', ProjectController::class);
+    Route::resource('monitors', MonitorController::class);
+    Route::resource('maintenance-windows', MaintenanceWindowController::class)
+        ->except(['show'])
+        ->parameters(['maintenance-windows' => 'maintenanceWindow']);
+
+    Route::post('monitors/{monitor}/toggle', [MonitorController::class, 'toggle'])->name('monitors.toggle');
+    Route::post('monitors/{monitor}/check', [MonitorController::class, 'checkNow'])->name('monitors.check');
+
+    Route::get('incidents', [IncidentController::class, 'index'])->name('incidents.index');
+    Route::get('incidents/{incident}', [IncidentController::class, 'show'])->name('incidents.show');
+    Route::post('incidents/{incident}/updates', [IncidentUpdateController::class, 'store'])
+        ->name('incidents.updates.store');
+
+    Route::get('notifications', [NotificationChannelController::class, 'index'])->name('notifications.index');
+    Route::get('notifications/create', [NotificationChannelController::class, 'create'])->name('notifications.create');
+    Route::post('notifications', [NotificationChannelController::class, 'store'])->name('notifications.store');
+    Route::get('notifications/{channel}/edit', [NotificationChannelController::class, 'edit'])->name('notifications.edit');
+    Route::put('notifications/{channel}', [NotificationChannelController::class, 'update'])->name('notifications.update');
+    Route::delete('notifications/{channel}', [NotificationChannelController::class, 'destroy'])->name('notifications.destroy');
+    Route::post('notifications/{channel}/test', [NotificationChannelController::class, 'test'])->name('notifications.test');
+
+    Route::resource('status-pages', StatusPageController::class)->except(['show']);
+
+    Route::get('/communication', CommunicationController::class)->name('communication.index');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::middleware('admin')->group(function (): void {
+        Route::get('team', [TeamController::class, 'index'])->name('team.index');
+        Route::post('team', [TeamController::class, 'store'])->name('team.store');
+        Route::patch('team/{user}', [TeamController::class, 'update'])->name('team.update');
+        Route::delete('team/{user}', [TeamController::class, 'destroy'])->name('team.destroy');
+    });
+});
+
+require __DIR__.'/auth.php';

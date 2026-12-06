@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Jobs\RunMonitorCheck;
+use App\Models\Monitor;
+use Illuminate\Console\Command;
+
+class DispatchMonitorChecks extends Command
+{
+    protected $signature = 'monitors:dispatch';
+
+    protected $description = 'Zamanı gelen monitör kontrollerini kuyruğa ekler';
+
+    public function handle(): int
+    {
+        $dispatched = 0;
+
+        Monitor::query()
+            ->due()
+            ->orderBy('id')
+            ->chunkById(100, function ($monitors) use (&$dispatched): void {
+                foreach ($monitors as $monitor) {
+                    $monitor->forceFill([
+                        'next_check_at' => now()->addSeconds($monitor->interval_seconds),
+                    ])->save();
+
+                    RunMonitorCheck::dispatch($monitor);
+                    $dispatched++;
+                }
+            });
+
+        $this->info("{$dispatched} monitör kontrolü kuyruğa eklendi.");
+
+        return self::SUCCESS;
+    }
+}
