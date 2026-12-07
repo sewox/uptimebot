@@ -27,9 +27,13 @@
 
 - [x] SLA hedefi (%): Monitör bazlı SLA yüzdesi, 30 günlük uptime ile karşılaştırma, SLA ihlali bildirimi (presenter + UI).
 
+## Çok konumlu kontrol / agent
+
+- [x] MVP — Bölgeler (regions) tabanlı kontrol fan-out’u: `monitor_regions` tablosu, region bilgili check kayıtları, per-region `RunMonitorCheck` dispatch’ı ve varsayılan bölge backfill’i.
+
 ## En büyük fark yaratacak ama daha büyük iş
 
-- [ ] Çok konumlu kontrol / agent yapısı. Farklı bölgelerden kontrol edip çoğunluk oyuyla karar vermek yanlış pozitifleri ciddi azaltır. Ama agent mimarisi, merkezi sonuç toplama ve zamanlama senkronizasyonu gerektirir; 1–2 haftalık iş.
+- [ ] Çok konumlu kontrol / agent yapısı: Farklı bölgelerden kontrol edip çoğunluk oyuyla karar vermek yanlış pozitifleri ciddi azaltır. Ama agent mimarisi, merkezi sonuç toplama ve zamanlama senkronizasyonu gerektirir; 1–2 haftalık iş.
 
 ## Bu tur eklenen tamamlandı maddeleri
 

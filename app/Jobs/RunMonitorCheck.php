@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Enums\MonitorType;
 use App\Models\Monitor;
+use App\Models\MonitorRegion;
 use App\Monitoring\MonitorChecker;
 use App\Monitoring\ProcessCheckResult;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -20,11 +21,11 @@ class RunMonitorCheck implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 120;
 
-    public function __construct(public Monitor $monitor) {}
+    public function __construct(public Monitor $monitor, public ?MonitorRegion $region = null) {}
 
     public function uniqueId(): string
     {
-        return 'monitor-'.$this->monitor->id;
+        return 'monitor-'.$this->monitor->id.'-'.$this->region?->id;
     }
 
     public function handle(MonitorChecker $checker, ProcessCheckResult $processor): void
@@ -39,6 +40,6 @@ class RunMonitorCheck implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        $processor->handle($monitor, $checker->check($monitor));
+        $processor->handle($monitor, $checker->check($monitor), $this->region);
     }
 }
