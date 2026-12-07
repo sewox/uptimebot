@@ -17,6 +17,7 @@ export type PageProps<
         error?: string | null;
     };
     appName: string;
+    appVersion: string;
 };
 
 export type MonitorStatus = 'up' | 'down' | 'pending';

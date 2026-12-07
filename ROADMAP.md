@@ -18,6 +18,7 @@
 ## Teknik olarak güçlendirenler
 
 - [x] API ve kişisel erişim token’ları: Sanctum zaten kurulu. Monitör oluşturma, sonuç okuma, incident listeleme ve status page verisi için REST API.
+- [x] Kendi kendini güncelleme: `app:check-updates` (6 saatte bir) + `app:update`, `app_versions` tablosu, Inertia `appVersion` paylaşımı ve admin UI’da sürüm göstergesi.
 
 ## Gelişmiş HTTP kontrolleri
 

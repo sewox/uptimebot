@@ -158,6 +158,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     </div>
                 </div>
             )}
+
+            <div className="border-t border-white/5 px-3 pb-3 pt-2">
+                <div className="text-center text-[10px] uppercase tracking-widest text-slate-500">
+                    v{page.props.appVersion}
+                </div>
+            </div>
         </div>
     );
 
@@ -192,6 +198,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         <Activity className="h-4 w-4 text-emerald-600" />
                         <span className="text-sm font-semibold text-slate-900">
                             UptimeBot
+                        </span>
+                        <span className="ml-auto text-[10px] font-medium uppercase tracking-widest text-slate-500">
+                            v{page.props.appVersion}
                         </span>
                     </div>
                 </header>
