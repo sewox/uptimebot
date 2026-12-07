@@ -30,7 +30,7 @@ return new class extends Migration
         });
 
         Schema::table('checks', function (Blueprint $table): void {
-            $table->dropNullable('region_id');
+            $table->dropColumn('region_id');
         });
     }
 };

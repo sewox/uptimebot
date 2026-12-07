@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\AppVersion;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 
 class AppUpdater
 {
@@ -40,12 +41,49 @@ class AppUpdater
             return;
         }
 
-        Artisan::call('migrate', ['--force' => true]);
-        Artisan::call('optimize:clear');
+        $exitCode = Artisan::call('migrate', ['--force' => true]);
+
+        if ($exitCode !== 0) {
+            throw new RuntimeException("Migration update failed: v{$version}");
+        }
 
         AppVersion::query()->updateOrCreate(
             ['version' => $version],
             ['version' => $version, 'applied_at' => now()],
         );
+    }
+
+    public function rollback(string $version): void
+    {
+        $current = $this->currentVersion();
+
+        if (version_compare($version, $current, '>=')) {
+            return;
+        }
+
+        $exitCode = Artisan::call('migrate:rollback', ['--force' => true]);
+
+        if ($exitCode !== 0) {
+            throw new RuntimeException("Migration rollback failed: v{$version}");
+        }
+
+        $record = AppVersion::query()->latest('id')->first();
+
+        if ($record === null) {
+            return;
+        }
+
+        $record->forceFill(['version' => $version, 'applied_at' => now()])->save();
+    }
+
+    public function previousVersion(): ?string
+    {
+        $records = AppVersion::query()->orderByDesc('id')->get();
+
+        if ($records->isEmpty() || $records->count() < 2) {
+            return null;
+        }
+
+        return (string) $records->get(1)->version;
     }
 }

@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\AppVersion;
 use App\Models\User;
+use App\Support\AppUpdater;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
@@ -49,5 +51,25 @@ class AppUpdateTest extends TestCase
         $this->artisan('app:check-updates')->assertSuccessful();
 
         $this->assertDatabaseHas('app_versions', ['version' => '1.0.0']);
+    }
+
+    public function test_rollback_reverts_the_stored_version_to_the_previous_version(): void
+    {
+        AppVersion::factory()->create(['version' => '2.0.0']);
+
+        Artisan::shouldReceive('call')->once()->with('migrate:rollback', ['--force' => true])->andReturn(0);
+
+        app(AppUpdater::class)->rollback('1.0.0');
+
+        $this->assertDatabaseHas('app_versions', ['version' => '1.0.0']);
+    }
+
+    public function test_rollback_is_skipped_when_the_version_is_current_or_newer(): void
+    {
+        AppVersion::factory()->create(['version' => '2.0.0']);
+
+        app(AppUpdater::class)->rollback('2.0.0');
+
+        $this->assertDatabaseHas('app_versions', ['version' => '2.0.0']);
     }
 }
