@@ -32,7 +32,17 @@ class CheckAppUpdates extends Command
 
         $this->info("Yeni sürüm yakalandı: v{$current} → v{$latest}");
 
-        $updater->update($latest);
+        try {
+            $updater->update($latest);
+        } catch (\Throwable) {
+            $updater->rollback($current);
+
+            $this->error("Güncelleme başarısız oldu; v{$current} sürümüne geri dönüldü.");
+
+            return self::FAILURE;
+        }
+
+        $this->info("Uygulama güncellendi: v{$latest}");
 
         return self::SUCCESS;
     }
