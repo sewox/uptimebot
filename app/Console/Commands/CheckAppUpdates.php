@@ -22,6 +22,8 @@ class CheckAppUpdates extends Command
             return self::SUCCESS;
         }
 
+        $updater->rememberLatestVersion($latest);
+
         $current = $updater->currentVersion();
 
         if (version_compare($latest, $current, '<=')) {
