@@ -14,6 +14,7 @@ use App\Http\Controllers\PublicStatusPageController;
 use App\Http\Controllers\StatusPageController;
 use App\Http\Controllers\StatusPageSubscriptionController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\UpdateController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -70,6 +71,9 @@ Route::middleware('auth')->group(function (): void {
         Route::post('team', [TeamController::class, 'store'])->name('team.store');
         Route::patch('team/{user}', [TeamController::class, 'update'])->name('team.update');
         Route::delete('team/{user}', [TeamController::class, 'destroy'])->name('team.destroy');
+
+        Route::post('updates/check', [UpdateController::class, 'check'])->name('updates.check');
+        Route::post('updates/apply', [UpdateController::class, 'apply'])->name('updates.apply');
     });
 });
 

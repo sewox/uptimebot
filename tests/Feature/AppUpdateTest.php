@@ -72,4 +72,62 @@ class AppUpdateTest extends TestCase
 
         $this->assertDatabaseHas('app_versions', ['version' => '2.0.0']);
     }
+
+    public function test_admin_can_check_for_updates_from_the_dashboard(): void
+    {
+        Http::fake([
+            'https://api.github.com/*' => Http::response(['tag_name' => 'v2.0.0']),
+        ]);
+        AppVersion::factory()->create(['version' => '1.0.0']);
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->actingAs($admin)
+            ->from(route('dashboard'))
+            ->post(route('updates.check'));
+
+        $response->assertRedirect(route('dashboard'));
+        $response->assertSessionHas('success', fn (string $message): bool => str_contains($message, 'v2.0.0'));
+        $this->assertDatabaseHas('app_versions', ['version' => '1.0.0']);
+    }
+
+    public function test_admin_can_start_an_update_from_the_dashboard(): void
+    {
+        Http::fake([
+            'https://api.github.com/*' => Http::response(['tag_name' => 'v2.0.0']),
+        ]);
+        AppVersion::factory()->create(['version' => '1.0.0']);
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->actingAs($admin)
+            ->from(route('dashboard'))
+            ->post(route('updates.apply'));
+
+        $response->assertRedirect(route('dashboard'));
+        $response->assertSessionHas('success');
+        $this->assertDatabaseHas('app_versions', ['version' => '2.0.0']);
+    }
+
+    public function test_apply_reports_when_the_app_is_already_up_to_date(): void
+    {
+        Http::fake([
+            'https://api.github.com/*' => Http::response(['tag_name' => 'v1.0.0']),
+        ]);
+        AppVersion::factory()->create(['version' => '1.0.0']);
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->actingAs($admin)
+            ->from(route('dashboard'))
+            ->post(route('updates.apply'));
+
+        $response->assertRedirect(route('dashboard'));
+        $response->assertSessionHas('success', fn (string $message): bool => str_contains($message, 'güncel'));
+    }
+
+    public function test_non_admin_cannot_manage_updates(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('updates.check'))->assertForbidden();
+        $this->actingAs($user)->post(route('updates.apply'))->assertForbidden();
+    }
 }

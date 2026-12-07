@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\AppVersion;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -31,6 +32,18 @@ class AppUpdater
         }
 
         return ltrim($tag, 'v');
+    }
+
+    public function rememberedLatestVersion(): ?string
+    {
+        $version = Cache::get('app-latest-version');
+
+        return is_string($version) && $version !== '' ? $version : null;
+    }
+
+    public function rememberLatestVersion(string $version): void
+    {
+        Cache::put('app-latest-version', $version, now()->addDays(7));
     }
 
     public function update(string $version): void
