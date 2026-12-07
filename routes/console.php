@@ -27,3 +27,8 @@ Schedule::command('checks:prune')
     ->daily()
     ->withoutOverlapping()
     ->onOneServer();
+
+Schedule::command('app:check-updates')
+    ->everySixHours()
+    ->withoutOverlapping()
+    ->onOneServer();

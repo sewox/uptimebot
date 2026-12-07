@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\AppVersion;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -39,6 +40,7 @@ class HandleInertiaRequests extends Middleware
                 'error' => $request->session()->get('error'),
             ],
             'appName' => config('app.name', 'UptimeBot'),
+            'appVersion' => (string) (AppVersion::current()?->version ?? config('app.version')),
         ];
     }
 }
