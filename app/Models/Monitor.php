@@ -128,6 +128,14 @@ class Monitor extends Model
     }
 
     /**
+     * @return HasMany<MonitorRegion, $this>
+     */
+    public function regions(): HasMany
+    {
+        return $this->hasMany(MonitorRegion::class);
+    }
+
+    /**
      * @return HasMany<Incident, $this>
      */
     public function incidents(): HasMany

@@ -9,6 +9,7 @@ use App\Models\Check;
 use App\Models\Incident;
 use App\Models\Monitor;
 use App\Models\MonitorDailyStat;
+use App\Models\MonitorRegion;
 use Illuminate\Support\Facades\DB;
 
 class ProcessCheckResult
@@ -18,15 +19,16 @@ class ProcessCheckResult
         private readonly StatusPageNotifier $statusPages,
     ) {}
 
-    public function handle(Monitor $monitor, CheckResult $result): Check
+    public function handle(Monitor $monitor, CheckResult $result, ?MonitorRegion $region = null): Check
     {
         $inMaintenance = $monitor->isInMaintenance();
 
         /** @var array{check: Check, opened: Incident|null, resolved: Incident|null} $outcome */
-        $outcome = DB::transaction(function () use ($monitor, $result, $inMaintenance): array {
+        $outcome = DB::transaction(function () use ($monitor, $result, $inMaintenance, $region): array {
             $now = now();
 
             $check = $monitor->checks()->create([
+                'region_id' => $region?->id,
                 'status' => $result->status,
                 'status_code' => $result->statusCode,
                 'response_time_ms' => $result->responseTimeMs,

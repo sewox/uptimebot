@@ -6,6 +6,7 @@ use App\Enums\MonitorStatus;
 use App\Jobs\RunMonitorCheck;
 use App\Models\Check;
 use App\Models\Monitor;
+use App\Models\MonitorRegion;
 use App\Monitoring\MonitorChecker;
 use App\Monitoring\ProcessCheckResult;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -54,5 +55,32 @@ class RunMonitorCheckTest extends TestCase
 
         $this->assertDatabaseCount('checks', 0);
         Http::assertNothingSent();
+    }
+
+    public function test_region_check_stores_the_check_with_its_region(): void
+    {
+        Http::fake([
+            'https://example.com*' => Http::response('ok', 200),
+        ]);
+
+        $monitor = Monitor::factory()->create([
+            'url' => 'https://example.com',
+            'status' => MonitorStatus::Up,
+            'consecutive_successes' => 1,
+        ]);
+
+        $region = MonitorRegion::factory()->create([
+            'monitor_id' => $monitor->id,
+            'code' => 'eu',
+        ]);
+
+        $job = new RunMonitorCheck($monitor, $region);
+        $job->handle(app(MonitorChecker::class), app(ProcessCheckResult::class));
+
+        $this->assertDatabaseHas('checks', [
+            'monitor_id' => $monitor->id,
+            'region_id' => $region->id,
+            'status' => 'up',
+        ]);
     }
 }

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['monitor_id', 'status', 'status_code', 'response_time_ms', 'error_message', 'checked_at'])]
+#[Fillable(['monitor_id', 'region_id', 'status', 'status_code', 'response_time_ms', 'error_message', 'checked_at'])]
 class Check extends Model
 {
     /** @use HasFactory<CheckFactory> */
@@ -34,5 +34,10 @@ class Check extends Model
     public function monitor(): BelongsTo
     {
         return $this->belongsTo(Monitor::class);
+    }
+
+    public function region(): BelongsTo
+    {
+        return $this->belongsTo(MonitorRegion::class);
     }
 }

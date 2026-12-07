@@ -9,6 +9,7 @@ use App\Jobs\RunMonitorCheck;
 use App\Models\Check;
 use App\Models\Incident;
 use App\Models\Monitor;
+use App\Models\MonitorRegion;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -226,6 +227,37 @@ class NewMonitorTypesTest extends TestCase
         Queue::assertNotPushed(
             RunMonitorCheck::class,
             fn (RunMonitorCheck $job): bool => $job->monitor->id === $heartbeat->id,
+        );
+    }
+
+    public function test_dispatch_dispatches_one_job_per_monitor_region(): void
+    {
+        Queue::fake();
+
+        $http = Monitor::factory()->create([
+            'status' => MonitorStatus::Up,
+            'next_check_at' => now()->subMinute(),
+        ]);
+        MonitorRegion::factory()->create([
+            'monitor_id' => $http->id,
+            'code' => 'eu',
+            'is_active' => true,
+        ]);
+        MonitorRegion::factory()->create([
+            'monitor_id' => $http->id,
+            'code' => 'us',
+            'is_active' => true,
+        ]);
+
+        $this->artisan('monitors:dispatch')->assertSuccessful();
+
+        Queue::assertPushed(
+            RunMonitorCheck::class,
+            fn (RunMonitorCheck $job): bool => $job->monitor->id === $http->id && $job->region?->code === 'eu',
+        );
+        Queue::assertPushed(
+            RunMonitorCheck::class,
+            fn (RunMonitorCheck $job): bool => $job->monitor->id === $http->id && $job->region?->code === 'us',
         );
     }
 }
