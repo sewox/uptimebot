@@ -22,5 +22,6 @@ return [
     */
     'updates' => [
         'repository' => env('UPTIMEBOT_UPDATE_REPOSITORY', 'sewox/uptimebot'),
+        'check_interval' => env('UPTIMEBOT_UPDATE_CHECK_CRON', '0 23 * * 0'),
     ],
 ];

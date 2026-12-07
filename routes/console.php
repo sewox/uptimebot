@@ -29,6 +29,6 @@ Schedule::command('checks:prune')
     ->onOneServer();
 
 Schedule::command('app:check-updates')
-    ->everySixHours()
+    ->cron(config('uptime.updates.check_interval', '0 23 * * 0'))
     ->withoutOverlapping()
     ->onOneServer();
