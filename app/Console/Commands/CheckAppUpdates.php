@@ -23,6 +23,7 @@ class CheckAppUpdates extends Command
         }
 
         $updater->rememberLatestVersion($latest);
+        $updater->rememberCheckTime();
 
         $current = $updater->currentVersion();
 

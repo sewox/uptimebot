@@ -74,7 +74,7 @@ class AppUpdateTest extends TestCase
         $this->assertDatabaseHas('app_versions', ['version' => '2.0.0']);
     }
 
-    public function test_admin_can_check_for_updates_from_the_dashboard(): void
+    public function test_admin_can_check_for_updates_from_the_settings_page(): void
     {
         Http::fake([
             'https://api.github.com/*' => Http::response(['tag_name' => 'v2.0.0']),
@@ -83,15 +83,17 @@ class AppUpdateTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $response = $this->actingAs($admin)
-            ->from(route('dashboard'))
+            ->from(route('settings.index'))
             ->post(route('updates.check'));
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('settings.index'));
         $response->assertSessionHas('success', fn (string $message): bool => str_contains($message, 'v2.0.0'));
         $this->assertDatabaseHas('app_versions', ['version' => '1.0.0']);
+        $this->assertTrue(Cache::has('app-latest-version'));
+        $this->assertTrue(Cache::has('app-latest-checked-at'));
     }
 
-    public function test_admin_can_start_an_update_from_the_dashboard(): void
+    public function test_admin_can_start_an_update_from_the_settings_page(): void
     {
         Http::fake([
             'https://api.github.com/*' => Http::response(['tag_name' => 'v2.0.0']),
@@ -100,10 +102,10 @@ class AppUpdateTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $response = $this->actingAs($admin)
-            ->from(route('dashboard'))
+            ->from(route('settings.index'))
             ->post(route('updates.apply'));
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('settings.index'));
         $response->assertSessionHas('success');
         $this->assertDatabaseHas('app_versions', ['version' => '2.0.0']);
     }
@@ -117,10 +119,10 @@ class AppUpdateTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $response = $this->actingAs($admin)
-            ->from(route('dashboard'))
+            ->from(route('settings.index'))
             ->post(route('updates.apply'));
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('settings.index'));
         $response->assertSessionHas('success', fn (string $message): bool => str_contains($message, 'güncel'));
     }
 
@@ -136,6 +138,7 @@ class AppUpdateTest extends TestCase
     {
         AppVersion::factory()->create(['version' => '1.0.0']);
         Cache::put('app-latest-version', '2.0.0', now()->addDays(7));
+        Cache::put('app-latest-checked-at', '2026-12-08T10:00:00+00:00', now()->addDays(7));
         $admin = User::factory()->admin()->create();
 
         $response = $this->actingAs($admin)->get(route('settings.index'));
@@ -144,7 +147,8 @@ class AppUpdateTest extends TestCase
             $page->component('Settings/Index')
                 ->where('update.current_version', '1.0.0')
                 ->where('update.latest_version', '2.0.0')
-                ->where('update.available', true);
+                ->where('update.available', true)
+                ->where('update.last_checked_at', '2026-12-08T10:00:00+00:00');
 
             return true;
         });

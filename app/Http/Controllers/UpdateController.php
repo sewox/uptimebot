@@ -21,6 +21,7 @@ class UpdateController extends Controller
         }
 
         $updater->rememberLatestVersion($latest);
+        $updater->rememberCheckTime();
 
         if (version_compare($latest, $current, '<=')) {
             return back()->with('success', "Uygulama güncel: v{$current}");
@@ -43,6 +44,7 @@ class UpdateController extends Controller
         }
 
         $updater->rememberLatestVersion($latest);
+        $updater->rememberCheckTime();
 
         if (version_compare($latest, $current, '<=')) {
             return back()->with('success', "Uygulama zaten güncel: v{$current}");

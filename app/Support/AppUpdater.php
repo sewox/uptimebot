@@ -46,8 +46,20 @@ class AppUpdater
         Cache::put('app-latest-version', $version, now()->addDays(7));
     }
 
+    public function rememberedCheckTime(): ?string
+    {
+        $checkedAt = Cache::get('app-latest-checked-at');
+
+        return is_string($checkedAt) && $checkedAt !== '' ? $checkedAt : null;
+    }
+
+    public function rememberCheckTime(): void
+    {
+        Cache::put('app-latest-checked-at', now()->toIso8601String(), now()->addDays(7));
+    }
+
     /**
-     * @return array{current_version: string, latest_version: string|null, available: bool}
+     * @return array{current_version: string, latest_version: string|null, available: bool, last_checked_at: string|null}
      */
     public function status(): array
     {
@@ -58,6 +70,7 @@ class AppUpdater
             'current_version' => $current,
             'latest_version' => $latest,
             'available' => $latest !== null && version_compare($latest, $current, '>'),
+            'last_checked_at' => $this->rememberedCheckTime(),
         ];
     }
 
