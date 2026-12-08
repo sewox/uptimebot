@@ -49,6 +49,10 @@
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
         ],
+        "local:deploy": [
+            "Composer\\Config::disableProcessTimeout",
+            "APP_PORT=8001 APP_URL=http://localhost:8001 docker compose up -d --build --wait --wait-timeout 300"
+        ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
