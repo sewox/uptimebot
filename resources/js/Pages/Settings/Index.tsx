@@ -2,6 +2,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import PageHeader from '@/Components/ui/PageHeader';
+import { timeAgo } from '@/lib/utils';
 import { Head, router } from '@inertiajs/react';
 import { Download, Package, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
@@ -11,6 +12,7 @@ interface SettingsProps {
         current_version: string;
         latest_version: string | null;
         available: boolean;
+        last_checked_at: string | null;
     };
     checkInterval: string;
     repository: string;
@@ -99,6 +101,14 @@ export default function Settings({
                                             {' · '}Bilinen son sürüm:{' '}
                                             <span className="font-medium text-slate-700">
                                                 v{update.latest_version}
+                                            </span>
+                                        </>
+                                    )}
+                                    {update.last_checked_at && (
+                                        <>
+                                            {' · '}Son kontrol:{' '}
+                                            <span className="font-medium text-slate-700">
+                                                {timeAgo(update.last_checked_at)}
                                             </span>
                                         </>
                                     )}
