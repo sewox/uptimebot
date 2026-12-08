@@ -6,7 +6,6 @@ use App\Enums\MonitorStatus;
 use App\Models\Check;
 use App\Models\Incident;
 use App\Models\Monitor;
-use App\Support\AppUpdater;
 use App\Support\IncidentPresenter;
 use App\Support\MonitorPresenter;
 use Inertia\Inertia;
@@ -48,10 +47,6 @@ class DashboardController extends Controller
             ->limit(8)
             ->get();
 
-        $updater = app(AppUpdater::class);
-        $currentVersion = $updater->currentVersion();
-        $latestVersion = $updater->rememberedLatestVersion();
-
         return Inertia::render('Dashboard', [
             'monitors' => $monitors->map(fn (Monitor $monitor): array => MonitorPresenter::payload($monitor, 30))->values(),
             'stats' => [
@@ -72,11 +67,6 @@ class DashboardController extends Controller
             ],
             'openIncidents' => $openIncidents->map(fn (Incident $incident): array => IncidentPresenter::payload($incident))->values(),
             'recentIncidents' => $recentIncidents->map(fn (Incident $incident): array => IncidentPresenter::payload($incident))->values(),
-            'update' => [
-                'current_version' => $currentVersion,
-                'latest_version' => $latestVersion,
-                'available' => $latestVersion !== null && version_compare($latestVersion, $currentVersion, '>'),
-            ],
             'serverTime' => now()->toIso8601String(),
         ]);
     }

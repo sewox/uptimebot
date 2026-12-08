@@ -46,6 +46,21 @@ class AppUpdater
         Cache::put('app-latest-version', $version, now()->addDays(7));
     }
 
+    /**
+     * @return array{current_version: string, latest_version: string|null, available: bool}
+     */
+    public function status(): array
+    {
+        $current = $this->currentVersion();
+        $latest = $this->rememberedLatestVersion();
+
+        return [
+            'current_version' => $current,
+            'latest_version' => $latest,
+            'available' => $latest !== null && version_compare($latest, $current, '>'),
+        ];
+    }
+
     public function update(string $version): void
     {
         $current = $this->currentVersion();

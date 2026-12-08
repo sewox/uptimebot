@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\AppUpdater;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
@@ -129,5 +130,30 @@ class AppUpdateTest extends TestCase
 
         $this->actingAs($user)->post(route('updates.check'))->assertForbidden();
         $this->actingAs($user)->post(route('updates.apply'))->assertForbidden();
+    }
+
+    public function test_admin_can_view_update_settings(): void
+    {
+        AppVersion::factory()->create(['version' => '1.0.0']);
+        Cache::put('app-latest-version', '2.0.0', now()->addDays(7));
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->actingAs($admin)->get(route('settings.index'));
+
+        $response->assertInertia(function (AssertableInertia $page): bool {
+            $page->component('Settings/Index')
+                ->where('update.current_version', '1.0.0')
+                ->where('update.latest_version', '2.0.0')
+                ->where('update.available', true);
+
+            return true;
+        });
+    }
+
+    public function test_non_admin_cannot_view_update_settings(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('settings.index'))->assertForbidden();
     }
 }

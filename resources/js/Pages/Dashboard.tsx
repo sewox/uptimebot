@@ -5,21 +5,19 @@ import Card from '@/Components/ui/Card';
 import EmptyState from '@/Components/ui/EmptyState';
 import PageHeader from '@/Components/ui/PageHeader';
 import { formatDateTime, formatDuration, formatTime, timeAgo } from '@/lib/utils';
-import type { Incident, Monitor, PageProps } from '@/types';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import type { Incident, Monitor } from '@/types';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     Activity,
     ArrowUpRight,
     CircleCheck,
     Clock3,
-    Download,
     Gauge,
-    Package,
     Plus,
     RefreshCw,
     TriangleAlert,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 interface DashboardProps {
     monitors: Monitor[];
@@ -38,11 +36,6 @@ interface DashboardProps {
     openIncidents: Incident[];
     recentIncidents: Incident[];
     serverTime: string;
-    update: {
-        current_version: string;
-        latest_version: string | null;
-        available: boolean;
-    };
 }
 
 export default function Dashboard({
@@ -51,36 +44,7 @@ export default function Dashboard({
     openIncidents,
     recentIncidents,
     serverTime,
-    update,
 }: DashboardProps) {
-    const { auth } = usePage<PageProps>().props;
-    const [checkingUpdates, setCheckingUpdates] = useState(false);
-    const [updatingApp, setUpdatingApp] = useState(false);
-
-    const checkForUpdates = (): void => {
-        setCheckingUpdates(true);
-        router.post(
-            route('updates.check'),
-            {},
-            {
-                preserveScroll: true,
-                onFinish: () => setCheckingUpdates(false),
-            },
-        );
-    };
-
-    const applyUpdate = (): void => {
-        setUpdatingApp(true);
-        router.post(
-            route('updates.apply'),
-            {},
-            {
-                preserveScroll: true,
-                onFinish: () => setUpdatingApp(false),
-            },
-        );
-    };
-
     const refresh = () => {
         router.reload({
             only: ['monitors', 'stats', 'openIncidents', 'recentIncidents', 'serverTime'],
@@ -191,75 +155,6 @@ export default function Dashboard({
                     );
                 })}
             </div>
-
-            {auth.user?.is_admin && (
-                <Card className="mt-6">
-                    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                        <div className="flex items-start gap-3">
-                            <span
-                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                                    update.available
-                                        ? 'bg-amber-50 text-amber-600'
-                                        : 'bg-slate-100 text-slate-500'
-                                }`}
-                            >
-                                <Package className="h-4 w-4" />
-                            </span>
-                            <div>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <h2 className="text-sm font-semibold text-slate-900">
-                                        Uygulama Güncellemesi
-                                    </h2>
-                                    {update.available ? (
-                                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
-                                            Yeni sürüm
-                                        </span>
-                                    ) : update.latest_version === null ? (
-                                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                                            Kontrol edilmedi
-                                        </span>
-                                    ) : (
-                                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
-                                            Güncel
-                                        </span>
-                                    )}
-                                </div>
-                                <p className="mt-1 text-xs text-slate-500">
-                                    Mevcut sürüm:{' '}
-                                    <span className="font-medium text-slate-700">
-                                        v{update.current_version}
-                                    </span>
-                                    {update.latest_version && (
-                                        <>
-                                            {' · '}Bilinen son sürüm:{' '}
-                                            <span className="font-medium text-slate-700">
-                                                v{update.latest_version}
-                                            </span>
-                                        </>
-                                    )}
-                                    {' · '}Otomatik kontrol haftalık olarak çalışır.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-2">
-                            <Button
-                                variant="secondary"
-                                size="sm"
-                                loading={checkingUpdates}
-                                onClick={checkForUpdates}
-                            >
-                                <RefreshCw className="h-3.5 w-3.5" />
-                                Güncellemeleri Kontrol Et
-                            </Button>
-                            <Button size="sm" loading={updatingApp} onClick={applyUpdate}>
-                                <Download className="h-3.5 w-3.5" />
-                                Şimdi Güncelle
-                            </Button>
-                        </div>
-                    </div>
-                </Card>
-            )}
 
             {openIncidents.length > 0 && (
                 <Card className="mt-6 border-rose-200 bg-rose-50/50">

@@ -38,6 +38,7 @@ const navigation: NavItem[] = [
     { label: 'Durum Sayfaları', href: '/status-pages', icon: Globe2 },
     { label: 'Bildirimler', href: '/notifications', icon: BellRing },
     { label: 'Ekip', href: '/team', icon: Users, adminOnly: true },
+    { label: 'Ayarlar', href: '/settings', icon: Settings, adminOnly: true },
 ];
 
 function initials(name: string): string {

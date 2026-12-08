@@ -11,6 +11,7 @@ use App\Http\Controllers\NotificationChannelController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PublicStatusPageController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StatusPageController;
 use App\Http\Controllers\StatusPageSubscriptionController;
 use App\Http\Controllers\TeamController;
@@ -72,6 +73,7 @@ Route::middleware('auth')->group(function (): void {
         Route::patch('team/{user}', [TeamController::class, 'update'])->name('team.update');
         Route::delete('team/{user}', [TeamController::class, 'destroy'])->name('team.destroy');
 
+        Route::get('settings', SettingsController::class)->name('settings.index');
         Route::post('updates/check', [UpdateController::class, 'check'])->name('updates.check');
         Route::post('updates/apply', [UpdateController::class, 'apply'])->name('updates.apply');
     });
