@@ -13,6 +13,9 @@ mkdir -p \
 
 chown -R www-data:www-data bootstrap/cache storage
 
+# Yüklenen logoların /storage altından sunulması için sembolik bağ gerekli.
+php artisan storage:link --force >/dev/null 2>&1 || true
+
 if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
     attempt=1
 

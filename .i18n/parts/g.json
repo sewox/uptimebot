@@ -37,5 +37,8 @@
     "Destek": "Support",
     "Projeye göre grupla": "Group by project",
     "Projeye bağlı olmayanlar": "No project",
-    ":count kesinti": ":count down"
+    ":count kesinti": ":count down",
+    "Logo yükle": "Upload logo",
+    "Logoyu kaldır": "Remove logo",
+    "PNG, JPG veya WebP · en fazla 2 MB": "PNG, JPG or WebP · max 2 MB"
 }

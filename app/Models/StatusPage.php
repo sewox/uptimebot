@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'name', 'slug', 'headline', 'description', 'accent_color', 'is_published',
@@ -36,6 +37,26 @@ class StatusPage extends Model
             'show_subscribe_form' => 'boolean',
             'show_powered_by' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::deleting(function (StatusPage $statusPage): void {
+            $statusPage->deleteLogoFile();
+        });
+    }
+
+    public function deleteLogoFile(): void
+    {
+        if (! $this->logo_url || ! str_contains($this->logo_url, '/storage/status-logos/')) {
+            return;
+        }
+
+        $path = substr($this->logo_url, strpos($this->logo_url, '/storage/') + strlen('/storage/'));
+
+        if ($path !== false && $path !== '') {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     public function isPublic(): bool

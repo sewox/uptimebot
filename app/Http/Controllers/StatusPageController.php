@@ -6,6 +6,8 @@ use App\Http\Requests\StatusPageRequest;
 use App\Models\Monitor;
 use App\Models\StatusPage;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -47,10 +49,15 @@ class StatusPageController extends Controller
     {
         $data = $request->validated();
         $monitorIds = $data['monitors'] ?? [];
-        unset($data['monitors']);
+        $logoFile = $data['logo_file'] ?? null;
+        unset($data['monitors'], $data['logo_file'], $data['logo_remove']);
 
         if (blank($data['slug'] ?? null)) {
             unset($data['slug']);
+        }
+
+        if ($logoFile instanceof UploadedFile) {
+            $data['logo_url'] = $this->storeLogo($logoFile);
         }
 
         $statusPage = StatusPage::create($data);
@@ -91,16 +98,38 @@ class StatusPageController extends Controller
     {
         $data = $request->validated();
         $monitorIds = $data['monitors'] ?? [];
-        unset($data['monitors']);
+        $logoFile = $data['logo_file'] ?? null;
+        $logoRemove = (bool) ($data['logo_remove'] ?? false);
+        unset($data['monitors'], $data['logo_file'], $data['logo_remove']);
 
         if (blank($data['slug'] ?? null)) {
             unset($data['slug']);
         }
 
+        $previous = clone $statusPage;
+
+        if ($logoFile instanceof UploadedFile) {
+            $data['logo_url'] = $this->storeLogo($logoFile);
+        } elseif ($logoRemove) {
+            $data['logo_url'] = null;
+        }
+
         $statusPage->update($data);
+
+        if ($logoFile instanceof UploadedFile || $logoRemove) {
+            $previous->deleteLogoFile();
+        }
+
         $this->syncMonitors($statusPage, $monitorIds);
 
         return redirect()->route('status-pages.index')->with('success', __('Durum sayfası güncellendi.'));
+    }
+
+    private function storeLogo(UploadedFile $file): string
+    {
+        $path = Storage::disk('public')->putFile('status-logos', $file);
+
+        return Storage::disk('public')->url($path);
     }
 
     public function destroy(StatusPage $statusPage): RedirectResponse
