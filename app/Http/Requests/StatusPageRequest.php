@@ -36,6 +36,8 @@ class StatusPageRequest extends FormRequest
             'is_published' => ['boolean'],
             'visibility' => ['sometimes', Rule::enum(StatusPageVisibility::class)],
             'logo_url' => ['nullable', 'url', 'max:2048'],
+            'logo_file' => ['nullable', 'file', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'logo_remove' => ['boolean'],
             'support_url' => ['nullable', 'url', 'max:2048'],
             'announcement' => ['nullable', 'string', 'max:500'],
             'footer_text' => ['nullable', 'string', 'max:500'],
@@ -63,6 +65,7 @@ class StatusPageRequest extends FormRequest
     {
         $this->merge([
             'is_published' => $this->boolean('is_published'),
+            'logo_remove' => $this->boolean('logo_remove'),
             'show_uptime_bars' => $this->boolean('show_uptime_bars', true),
             'show_incident_history' => $this->boolean('show_incident_history', true),
             'show_maintenance' => $this->boolean('show_maintenance', true),

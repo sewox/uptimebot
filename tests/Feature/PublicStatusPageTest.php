@@ -8,6 +8,8 @@ use App\Models\Monitor;
 use App\Models\StatusPage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -213,6 +215,103 @@ class PublicStatusPageTest extends TestCase
             'show_powered_by' => false,
             'custom_css' => '.card { border-radius: 4px; }',
         ]);
+    }
+
+    public function test_admin_can_upload_status_page_logo(): void
+    {
+        Storage::fake('public');
+
+        $statusPage = StatusPage::factory()->create(['is_published' => true]);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->put(route('status-pages.update', $statusPage), [
+                'name' => $statusPage->name,
+                'slug' => $statusPage->slug,
+                'accent_color' => '#0ea5e9',
+                'is_published' => true,
+                'logo_url' => 'https://example.com/typed.png',
+                'logo_file' => UploadedFile::fake()->image('logo.png'),
+                'monitors' => [],
+            ])
+            ->assertRedirect(route('status-pages.index'));
+
+        $statusPage->refresh();
+
+        $this->assertStringContainsString('/storage/status-logos/', (string) $statusPage->logo_url);
+        Storage::disk('public')->assertExists(
+            substr((string) $statusPage->logo_url, strpos((string) $statusPage->logo_url, '/storage/') + strlen('/storage/')),
+        );
+    }
+
+    public function test_replacing_status_page_logo_removes_the_old_file(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('status-logos/old.png', 'old');
+
+        $statusPage = StatusPage::factory()->create([
+            'is_published' => true,
+            'logo_url' => asset('storage/status-logos/old.png'),
+        ]);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->put(route('status-pages.update', $statusPage), [
+                'name' => $statusPage->name,
+                'slug' => $statusPage->slug,
+                'accent_color' => '#0ea5e9',
+                'is_published' => true,
+                'logo_file' => UploadedFile::fake()->image('new.png'),
+                'monitors' => [],
+            ])
+            ->assertRedirect(route('status-pages.index'));
+
+        Storage::disk('public')->assertMissing('status-logos/old.png');
+    }
+
+    public function test_admin_can_remove_status_page_logo(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('status-logos/old.png', 'old');
+
+        $statusPage = StatusPage::factory()->create([
+            'is_published' => true,
+            'logo_url' => asset('storage/status-logos/old.png'),
+        ]);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->put(route('status-pages.update', $statusPage), [
+                'name' => $statusPage->name,
+                'slug' => $statusPage->slug,
+                'accent_color' => '#0ea5e9',
+                'is_published' => true,
+                'logo_remove' => true,
+                'monitors' => [],
+            ])
+            ->assertRedirect(route('status-pages.index'));
+
+        $this->assertNull($statusPage->refresh()->logo_url);
+        Storage::disk('public')->assertMissing('status-logos/old.png');
+    }
+
+    public function test_logo_upload_rejects_non_image_files(): void
+    {
+        Storage::fake('public');
+
+        $statusPage = StatusPage::factory()->create(['is_published' => true]);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->put(route('status-pages.update', $statusPage), [
+                'name' => $statusPage->name,
+                'slug' => $statusPage->slug,
+                'accent_color' => '#0ea5e9',
+                'is_published' => true,
+                'logo_file' => UploadedFile::fake()->create('notes.txt', 10, 'text/plain'),
+                'monitors' => [],
+            ])
+            ->assertSessionHasErrors('logo_file');
     }
 
     public function test_custom_css_cannot_break_out_of_style_tag(): void

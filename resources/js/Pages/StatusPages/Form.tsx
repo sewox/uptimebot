@@ -78,6 +78,8 @@ export default function StatusPageForm({
         is_published: statusPage?.is_published ?? true,
         visibility: statusPage?.visibility ?? 'public',
         logo_url: statusPage?.logo_url ?? '',
+        logo_file: null as File | null,
+        logo_remove: false,
         support_url: statusPage?.support_url ?? '',
         announcement: statusPage?.announcement ?? '',
         footer_text: statusPage?.footer_text ?? '',
@@ -418,7 +420,8 @@ export default function StatusPageForm({
                         <Field
                             label={t('Logo URL')}
                             htmlFor="page-logo-url"
-                            error={errors.logo_url}
+                            error={errors.logo_file ?? errors.logo_url}
+                            hint={t('PNG, JPG veya WebP · en fazla 2 MB')}
                         >
                             <input
                                 id="page-logo-url"
@@ -430,7 +433,43 @@ export default function StatusPageForm({
                                 placeholder="https://example.com/logo.png"
                                 className="w-full"
                             />
-                            {data.logo_url && (
+                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-900">
+                                    {t('Logo yükle')}
+                                    <input
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/webp"
+                                        className="sr-only"
+                                        onChange={(event) => {
+                                            const file = event.target.files?.[0] ?? null;
+                                            setData('logo_file', file);
+                                            if (file) {
+                                                setData('logo_remove', false);
+                                            }
+                                        }}
+                                    />
+                                </label>
+                                {data.logo_file && (
+                                    <span className="max-w-full truncate text-xs text-slate-500">
+                                        {data.logo_file.name}
+                                    </span>
+                                )}
+                                {(statusPage?.logo_url || data.logo_url) &&
+                                !data.logo_remove ? (
+                                    <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-rose-600 hover:text-rose-800">
+                                        <input
+                                            type="checkbox"
+                                            checked={data.logo_remove}
+                                            onChange={(event) =>
+                                                setData('logo_remove', event.target.checked)
+                                            }
+                                            className="rounded border-slate-300"
+                                        />
+                                        {t('Logoyu kaldır')}
+                                    </label>
+                                ) : null}
+                            </div>
+                            {data.logo_url && !data.logo_remove && (
                                 <img
                                     src={data.logo_url}
                                     alt=""
