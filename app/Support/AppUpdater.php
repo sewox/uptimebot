@@ -59,7 +59,44 @@ class AppUpdater
     }
 
     /**
-     * @return array{current_version: string, code_version: string, needs_rebuild: bool, latest_version: string|null, available: bool, last_checked_at: string|null}
+     * Detect where the app is running: 'kubernetes', 'docker' or 'other'.
+     */
+    public function runtimeEnvironment(): string
+    {
+        if (env('KUBERNETES_SERVICE_HOST') || is_file('/var/run/secrets/kubernetes.io/serviceaccount/token')) {
+            return 'kubernetes';
+        }
+
+        if (is_file('/.dockerenv')) {
+            return 'docker';
+        }
+
+        return 'other';
+    }
+
+    /**
+     * Command the admin should run on the server/host to activate new code.
+     * An explicit UPTIMEBOT_UPDATE_DEPLOY_COMMAND always wins; otherwise the
+     * suggestion follows the detected runtime so Kubernetes and bare-metal
+     * installs are not pointed at Docker Compose commands.
+     */
+    public function deployCommand(): string
+    {
+        $configured = config('uptime.updates.deploy_command');
+
+        if (is_string($configured) && trim($configured) !== '') {
+            return $configured;
+        }
+
+        return match ($this->runtimeEnvironment()) {
+            'kubernetes' => 'kubectl rollout restart deployment/uptimebot',
+            'docker' => 'git pull && docker compose up -d --build --wait',
+            default => 'git pull',
+        };
+    }
+
+    /**
+     * @return array{current_version: string, code_version: string, needs_rebuild: bool, environment: string, deploy_command: string, latest_version: string|null, available: bool, last_checked_at: string|null}
      */
     public function status(): array
     {
@@ -71,6 +108,8 @@ class AppUpdater
             'current_version' => $current,
             'code_version' => $codeVersion,
             'needs_rebuild' => version_compare($current, $codeVersion, '>'),
+            'environment' => $this->runtimeEnvironment(),
+            'deploy_command' => $this->deployCommand(),
             'latest_version' => $latest,
             'available' => $latest !== null && version_compare($latest, $current, '>'),
             'last_checked_at' => $this->rememberedCheckTime(),

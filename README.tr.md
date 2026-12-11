@@ -99,6 +99,8 @@ git pull
 docker compose up -d --build
 ```
 
+Docker Compose kurulumları bunun yerine yardımcı betiği kullanabilir: `./scripts/deploy.sh` (çekme, derleme, açılış sağlık kontrolü). Kubernetes'te yeni imajı build edip push edin ve deployment'ı güncelleyin — Ayarlar sayfası çalışma ortamını algılar ve uygun komutu gösterir (`.env` içinde `UPTIMEBOT_UPDATE_DEPLOY_COMMAND` ile özelleştirebilirsiniz).
+
 Veriler Docker volume'larında (`uptimebot-db`, `uptimebot-storage`) saklanır ve yeniden derlemelerde korunur.
 
 ## 🧪 Testler

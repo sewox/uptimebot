@@ -180,4 +180,33 @@ class AppUpdateTest extends TestCase
 
         $this->actingAs($user)->get(route('settings.index'))->assertForbidden();
     }
+
+    public function test_status_exposes_runtime_environment_and_deploy_command(): void
+    {
+        $status = app(AppUpdater::class)->status();
+
+        $this->assertContains($status['environment'], ['kubernetes', 'docker', 'other']);
+        $this->assertNotSame('', $status['deploy_command']);
+    }
+
+    public function test_configured_deploy_command_wins_over_runtime_default(): void
+    {
+        config(['uptime.updates.deploy_command' => '~/uptimebot/deploy.sh']);
+
+        $this->assertSame('~/uptimebot/deploy.sh', app(AppUpdater::class)->deployCommand());
+    }
+
+    public function test_kubernetes_environment_is_detected_from_service_host(): void
+    {
+        $_SERVER['KUBERNETES_SERVICE_HOST'] = '10.96.0.1';
+
+        try {
+            $updater = app(AppUpdater::class);
+
+            $this->assertSame('kubernetes', $updater->runtimeEnvironment());
+            $this->assertStringContainsString('kubectl rollout restart', $updater->deployCommand());
+        } finally {
+            unset($_SERVER['KUBERNETES_SERVICE_HOST']);
+        }
+    }
 }
