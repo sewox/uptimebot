@@ -10,8 +10,8 @@ enum IncidentStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Open => 'Devam ediyor',
-            self::Resolved => 'Çözüldü',
+            self::Open => __('Devam ediyor'),
+            self::Resolved => __('Çözüldü'),
         };
     }
 }

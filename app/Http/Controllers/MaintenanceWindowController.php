@@ -46,7 +46,7 @@ class MaintenanceWindowController extends Controller
 
         return redirect()
             ->route('maintenance-windows.index')
-            ->with('success', 'Bakım penceresi planlandı.');
+            ->with('success', __('Bakım penceresi planlandı.'));
     }
 
     public function edit(MaintenanceWindow $maintenanceWindow): Response
@@ -63,14 +63,14 @@ class MaintenanceWindowController extends Controller
 
         return redirect()
             ->route('maintenance-windows.index')
-            ->with('success', 'Bakım penceresi güncellendi.');
+            ->with('success', __('Bakım penceresi güncellendi.'));
     }
 
     public function destroy(MaintenanceWindow $maintenanceWindow): RedirectResponse
     {
         $maintenanceWindow->delete();
 
-        return back()->with('success', 'Bakım penceresi silindi.');
+        return back()->with('success', __('Bakım penceresi silindi.'));
     }
 
     /**

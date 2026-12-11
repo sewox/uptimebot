@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { formatTime } from '@/lib/utils';
 import {
     Area,
@@ -23,7 +24,7 @@ export default function ResponseChart({ data }: ResponseChartProps) {
     if (data.length === 0) {
         return (
             <div className="flex h-56 items-center justify-center rounded-xl border border-dashed border-slate-200 text-sm text-slate-400">
-                Henüz yanıt süresi verisi yok.
+                {t('Henüz yanıt süresi verisi yok.')}
             </div>
         );
     }
@@ -66,7 +67,7 @@ export default function ResponseChart({ data }: ResponseChartProps) {
                             boxShadow: '0 8px 24px rgba(15,23,42,0.08)',
                         }}
                         labelFormatter={(value) => formatTime(String(value))}
-                        formatter={(value) => [`${value} ms`, 'Yanıt süresi']}
+                        formatter={(value) => [`${value} ms`, t('Yanıt süresi')]}
                     />
                     <Area
                         type="monotone"

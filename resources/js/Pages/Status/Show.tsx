@@ -1,4 +1,6 @@
+import LanguageSwitcher from '@/Components/LanguageSwitcher';
 import UptimeBar from '@/Components/UptimeBar';
+import { t } from '@/lib/i18n';
 import {
     formatDateTime,
     formatDuration,
@@ -57,20 +59,22 @@ interface StatusShowProps {
 
 function monitorStatusLabel(monitor: Monitor): string {
     if (!monitor.is_active) {
-        return 'Duraklatıldı';
+        return t('Duraklatıldı');
     }
 
     if (monitor.in_maintenance) {
         return monitor.maintenance?.title
-            ? `Planlı bakım: ${monitor.maintenance.title}`
-            : 'Planlı bakım';
+            ? t('Planlı bakım: :title', {
+                  title: monitor.maintenance.title,
+              })
+            : t('Planlı bakım');
     }
 
     return monitor.status === 'up'
-        ? 'Çalışıyor'
+        ? t('Çalışıyor')
         : monitor.status === 'down'
-          ? 'Kesinti'
-          : 'Bekliyor';
+          ? t('Kesinti')
+          : t('Bekliyor');
 }
 
 function monitorStatusColor(monitor: Monitor): string {
@@ -143,8 +147,8 @@ export default function StatusShow({
 
     const overall = {
         operational: {
-            title: 'Tüm sistemler çalışıyor',
-            description: 'Şu anda bilinen bir kesinti bulunmuyor.',
+            title: t('Tüm sistemler çalışıyor'),
+            description: t('Şu anda bilinen bir kesinti bulunmuyor.'),
             icon: CheckCircle2,
             iconClass: 'text-emerald-600',
             ringClass: 'border-emerald-200 bg-emerald-50',
@@ -152,8 +156,10 @@ export default function StatusShow({
             badgeClass: 'bg-emerald-100 text-emerald-700',
         },
         down: {
-            title: 'Kesinti tespit edildi',
-            description: 'Bazı servislerde sorun yaşanıyor. Ekip inceliyor.',
+            title: t('Kesinti tespit edildi'),
+            description: t(
+                'Bazı servislerde sorun yaşanıyor. Ekip inceliyor.',
+            ),
             icon: AlertTriangle,
             iconClass: 'text-rose-600',
             ringClass: 'border-rose-200 bg-rose-50',
@@ -161,8 +167,10 @@ export default function StatusShow({
             badgeClass: 'bg-rose-100 text-rose-700',
         },
         maintenance: {
-            title: 'Planlı bakım sürüyor',
-            description: 'Bazı servislerde planlı bakım çalışması yapılıyor.',
+            title: t('Planlı bakım sürüyor'),
+            description: t(
+                'Bazı servislerde planlı bakım çalışması yapılıyor.',
+            ),
             icon: Wrench,
             iconClass: 'text-amber-600',
             ringClass: 'border-amber-200 bg-amber-50',
@@ -170,8 +178,10 @@ export default function StatusShow({
             badgeClass: 'bg-amber-100 text-amber-700',
         },
         empty: {
-            title: 'Henüz yayınlanmış servis yok',
-            description: 'Bu durum sayfasında gösterilecek bir monitör bulunmuyor.',
+            title: t('Henüz yayınlanmış servis yok'),
+            description: t(
+                'Bu durum sayfasında gösterilecek bir monitör bulunmuyor.',
+            ),
             icon: Globe2,
             iconClass: 'text-slate-500',
             ringClass: 'border-slate-200 bg-slate-50',
@@ -205,18 +215,23 @@ export default function StatusShow({
                                 {statusPage.name}
                             </div>
                             <div className="text-[11px] text-slate-400">
-                                Sistem durumu
+                                {t('Sistem durumu')}
                             </div>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3 text-[11px] text-slate-400">
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
                         <span className="inline-flex items-center gap-1">
                             <RefreshCw className="h-3 w-3" />
-                            60 saniyede bir yenilenir
+                            {t('60 saniyede bir yenilenir')}
                         </span>
                         <span>·</span>
-                        <span>Güncellendi {timeAgo(updatedAt)}</span>
+                        <span>
+                            {t('Güncellendi :time', {
+                                time: timeAgo(updatedAt),
+                            })}
+                        </span>
+                        <LanguageSwitcher className="ml-2" />
                     </div>
                 </div>
             </header>
@@ -242,7 +257,7 @@ export default function StatusShow({
                             type="button"
                             onClick={() => setFlashVisible(false)}
                             className="ml-auto rounded p-0.5 opacity-60 transition hover:opacity-100"
-                            aria-label="Bildirimi kapat"
+                            aria-label={t('Bildirimi kapat')}
                         >
                             <X className="h-3.5 w-3.5" />
                         </button>
@@ -270,12 +285,12 @@ export default function StatusShow({
                             className={`self-start rounded-full px-3 py-1 text-xs font-medium ${overall.badgeClass}`}
                         >
                             {overallStatus === 'operational'
-                                ? 'Operasyonel'
+                                ? t('Operasyonel')
                                 : overallStatus === 'down'
-                                  ? 'Kesinti'
+                                  ? t('Kesinti')
                                   : overallStatus === 'maintenance'
-                                    ? 'Bakım'
-                                    : 'Beklemede'}
+                                    ? t('Bakım')
+                                    : t('Beklemede')}
                         </span>
                     </div>
 
@@ -298,16 +313,16 @@ export default function StatusShow({
                 <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                         <h2 className="text-sm font-semibold text-slate-900">
-                            Servisler
+                            {t('Servisler')}
                         </h2>
                         <span className="text-[11px] text-slate-400">
-                            {monitors.length} servis
+                            {t(':count servis', { count: monitors.length })}
                         </span>
                     </div>
 
                     {monitors.length === 0 ? (
                         <p className="px-5 py-10 text-center text-sm text-slate-400">
-                            Henüz servis eklenmemiş.
+                            {t('Henüz servis eklenmemiş.')}
                         </p>
                     ) : (
                         <div className="divide-y divide-slate-100">
@@ -352,7 +367,7 @@ export default function StatusShow({
                                     <div className="grid shrink-0 grid-cols-3 gap-5 text-right lg:w-52">
                                         <div>
                                             <div className="text-[10px] uppercase tracking-wide text-slate-400">
-                                                Bugün
+                                                {t('Bugün')}
                                             </div>
                                             <div className="mt-0.5 text-xs font-semibold tabular-nums text-slate-700">
                                                 {formatUptime(monitor.uptime_today)}
@@ -360,7 +375,7 @@ export default function StatusShow({
                                         </div>
                                         <div>
                                             <div className="text-[10px] uppercase tracking-wide text-slate-400">
-                                                7 gün
+                                                {t('7 gün')}
                                             </div>
                                             <div className="mt-0.5 text-xs font-semibold tabular-nums text-slate-700">
                                                 {formatUptime(monitor.uptime_7d)}
@@ -368,7 +383,7 @@ export default function StatusShow({
                                         </div>
                                         <div>
                                             <div className="text-[10px] uppercase tracking-wide text-slate-400">
-                                                90 gün
+                                                {t('90 gün')}
                                             </div>
                                             <div className="mt-0.5 text-xs font-semibold tabular-nums text-slate-700">
                                                 {formatUptime(monitor.uptime_90d)}
@@ -385,10 +400,12 @@ export default function StatusShow({
                     <section className="mt-6 overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-sm">
                         <div className="flex items-center justify-between border-b border-amber-100 bg-amber-50/60 px-5 py-4">
                             <h2 className="text-sm font-semibold text-amber-900">
-                                Planlı bakım
+                                {t('Planlı bakım')}
                             </h2>
                             <span className="text-[11px] text-amber-700">
-                                {maintenanceWindows.length} kayıt
+                                {t(':count kayıt', {
+                                    count: maintenanceWindows.length,
+                                })}
                             </span>
                         </div>
 
@@ -448,15 +465,18 @@ export default function StatusShow({
                             </span>
                             <div>
                                 <h2 className="text-sm font-semibold text-slate-900">
-                                    Kesinti ve bakım bildirimleri
+                                    {t('Kesinti ve bakım bildirimleri')}
                                 </h2>
                                 <p className="mt-0.5 text-xs leading-5 text-slate-500">
-                                    E-posta adresini bırak, kesinti ve bakım
-                                    duyurularını kaçırma.
+                                    {t(
+                                        'E-posta adresini bırak, kesinti ve bakım duyurularını kaçırma.',
+                                    )}
                                     {statusPage.subscribers_count > 0 && (
                                         <>
                                             {' '}
-                                            {statusPage.subscribers_count} kişi abone.
+                                            {t(':count kişi abone.', {
+                                                count: statusPage.subscribers_count,
+                                            })}
                                         </>
                                     )}
                                 </p>
@@ -473,7 +493,7 @@ export default function StatusShow({
                                 onChange={(event) =>
                                     setSubscribeData('email', event.target.value)
                                 }
-                                placeholder="eposta@example.com"
+                                placeholder={t('eposta@example.com')}
                                 className="w-full"
                                 required
                             />
@@ -483,7 +503,7 @@ export default function StatusShow({
                                 className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 <Send className="h-3.5 w-3.5" />
-                                {subscribing ? 'Gönderiliyor' : 'Abone ol'}
+                                {subscribing ? t('Gönderiliyor') : t('Abone ol')}
                             </button>
                         </form>
                     </div>
@@ -498,17 +518,17 @@ export default function StatusShow({
                 <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                         <h2 className="text-sm font-semibold text-slate-900">
-                            Kesinti geçmişi
+                            {t('Kesinti geçmişi')}
                         </h2>
                         <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
                             <Clock3 className="h-3 w-3" />
-                            Son 14 gün
+                            {t('Son 14 gün')}
                         </span>
                     </div>
 
                     {incidents.length === 0 ? (
                         <p className="px-5 py-10 text-center text-sm text-slate-400">
-                            Son 14 günde kayıtlı kesinti yok.
+                            {t('Son 14 günde kayıtlı kesinti yok.')}
                         </p>
                     ) : (
                         <div className="divide-y divide-slate-100">
@@ -536,13 +556,13 @@ export default function StatusShow({
                                                         }`}
                                                     >
                                                         {incident.status === 'open'
-                                                            ? 'Devam ediyor'
-                                                            : 'Çözüldü'}
+                                                            ? t('Devam ediyor')
+                                                            : t('Çözüldü')}
                                                     </span>
                                                 </div>
                                                 <p className="mt-0.5 text-xs text-slate-500">
                                                     {incident.message ||
-                                                        'Bilinmeyen hata'}
+                                                        t('Bilinmeyen hata')}
                                                 </p>
                                             </div>
                                         </div>
@@ -552,7 +572,7 @@ export default function StatusShow({
                                             </div>
                                             <div className="mt-0.5">
                                                 {incident.status === 'open'
-                                                    ? 'Sürüyor'
+                                                    ? t('Sürüyor')
                                                     : formatDuration(
                                                           incident.duration_seconds,
                                                       )}
@@ -606,7 +626,7 @@ export default function StatusShow({
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                         <Activity className="h-3 w-3" />
-                        UptimeBot ile izleniyor
+                        {t('UptimeBot ile izleniyor')}
                     </span>
                 </footer>
             </main>

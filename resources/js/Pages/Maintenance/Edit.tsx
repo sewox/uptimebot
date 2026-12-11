@@ -1,6 +1,7 @@
 import AppLayout from '@/Layouts/AppLayout';
 import MaintenanceForm from '@/Pages/Maintenance/Form';
 import PageHeader from '@/Components/ui/PageHeader';
+import { t } from '@/lib/i18n';
 import type {
     MaintenanceFormMonitor,
     MaintenanceFormWindow,
@@ -15,13 +16,13 @@ interface MaintenanceEditProps {
 export default function MaintenanceEdit({ window, monitors }: MaintenanceEditProps) {
     return (
         <AppLayout>
-            <Head title={`${window.title} düzenle`} />
+            <Head title={t(':title düzenle', { title: window.title })} />
 
             <PageHeader
-                title="Bakım penceresini düzenle"
+                title={t('Bakım penceresini düzenle')}
                 description={window.monitor.name}
                 backHref={route('maintenance-windows.index')}
-                backLabel="Bakım"
+                backLabel={t('Bakım')}
             />
 
             <MaintenanceForm
@@ -29,7 +30,7 @@ export default function MaintenanceEdit({ window, monitors }: MaintenanceEditPro
                 monitors={monitors}
                 action={route('maintenance-windows.update', window.id)}
                 method="put"
-                submitLabel="Değişiklikleri kaydet"
+                submitLabel={t('Değişiklikleri kaydet')}
                 cancelHref={route('maintenance-windows.index')}
             />
         </AppLayout>

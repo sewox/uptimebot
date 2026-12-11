@@ -55,7 +55,7 @@ class StatusPageController extends Controller
         $statusPage = StatusPage::create($data);
         $this->syncMonitors($statusPage, $monitorIds);
 
-        return redirect()->route('status-pages.index')->with('success', 'Durum sayfası oluşturuldu.');
+        return redirect()->route('status-pages.index')->with('success', __('Durum sayfası oluşturuldu.'));
     }
 
     public function edit(StatusPage $statusPage): Response
@@ -88,14 +88,14 @@ class StatusPageController extends Controller
         $statusPage->update($data);
         $this->syncMonitors($statusPage, $monitorIds);
 
-        return redirect()->route('status-pages.index')->with('success', 'Durum sayfası güncellendi.');
+        return redirect()->route('status-pages.index')->with('success', __('Durum sayfası güncellendi.'));
     }
 
     public function destroy(StatusPage $statusPage): RedirectResponse
     {
         $statusPage->delete();
 
-        return back()->with('success', 'Durum sayfası silindi.');
+        return back()->with('success', __('Durum sayfası silindi.'));
     }
 
     /**

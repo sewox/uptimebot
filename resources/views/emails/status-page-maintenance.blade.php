@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <title>{{ $statusPage->name }} bakım bildirimi</title>
+    <title>{{ __(':name bakım bildirimi', ['name' => $statusPage->name]) }}</title>
 </head>
 <body style="margin:0;padding:0;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f172a;">
     @php
         $monitor = $window->monitor;
-        $heading = $event === 'started' ? 'Planlı bakım başladı' : 'Planlı bakım tamamlandı';
+        $heading = $event === 'started' ? __('Planlı bakım başladı') : __('Planlı bakım tamamlandı');
     @endphp
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:32px 16px;">
@@ -36,23 +36,23 @@
 
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;border-top:1px solid #e2e8f0;">
                                 <tr>
-                                    <td style="padding:10px 0;font-size:13px;color:#64748b;width:140px;">Başlangıç</td>
+                                    <td style="padding:10px 0;font-size:13px;color:#64748b;width:140px;">{{ __('Başlangıç') }}</td>
                                     <td style="padding:10px 0;font-size:13px;font-weight:600;">{{ $window->starts_at?->format('d.m.Y H:i') }}</td>
                                 </tr>
                                 <tr>
-                                    <td style="padding:10px 0;font-size:13px;color:#64748b;border-top:1px solid #f1f5f9;">Bitiş</td>
+                                    <td style="padding:10px 0;font-size:13px;color:#64748b;border-top:1px solid #f1f5f9;">{{ __('Bitiş') }}</td>
                                     <td style="padding:10px 0;font-size:13px;border-top:1px solid #f1f5f9;">{{ $window->ends_at?->format('d.m.Y H:i') }}</td>
                                 </tr>
                             </table>
 
                             <a href="{{ route('status.show', $statusPage->slug) }}" style="display:inline-block;margin-top:24px;background:#0f172a;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;padding:11px 18px;border-radius:10px;">
-                                Durum sayfasını aç
+                                {{ __('Durum sayfasını aç') }}
                             </a>
                         </td>
                     </tr>
                 </table>
                 <div style="font-size:11px;color:#94a3b8;margin-top:16px;">
-                    Bu bildirimlere <a href="{{ $subscriber->unsubscribeUrl() }}" style="color:#64748b;">aboneliğini iptal ederek</a> son verebilirsin.
+                    {{ __('Bu bildirimlere') }} <a href="{{ $subscriber->unsubscribeUrl() }}" style="color:#64748b;">{{ __('aboneliğini iptal ederek') }}</a> {{ __('son verebilirsin.') }}
                 </div>
             </td>
         </tr>

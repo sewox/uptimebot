@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
-#[Fillable(['status_page_id', 'email', 'token', 'verified_at', 'unsubscribed_at'])]
+#[Fillable(['status_page_id', 'email', 'locale', 'token', 'verified_at', 'unsubscribed_at'])]
 class StatusPageSubscriber extends Model
 {
     /** @use HasFactory<StatusPageSubscriberFactory> */

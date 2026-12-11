@@ -3,6 +3,7 @@ export interface User {
     name: string;
     email: string;
     is_admin: boolean;
+    locale?: string | null;
     email_verified_at?: string | null;
 }
 
@@ -18,6 +19,8 @@ export type PageProps<
     };
     appName: string;
     appVersion: string;
+    locale: string;
+    availableLocales: string[];
 };
 
 export type MonitorStatus = 'up' | 'down' | 'pending';

@@ -4,6 +4,7 @@ import Card from '@/Components/ui/Card';
 import Field from '@/Components/ui/Field';
 import PageHeader from '@/Components/ui/PageHeader';
 import Toggle from '@/Components/ui/Toggle';
+import { t } from '@/lib/i18n';
 import {
     formatDateTime,
     formatDuration,
@@ -80,7 +81,7 @@ function UpdateRow({
                     {!update.is_public && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500">
                             <Lock className="h-2.5 w-2.5" />
-                            İç not
+                            {t('İç not')}
                         </span>
                     )}
                     <span className="text-[11px] text-slate-400">
@@ -130,13 +131,17 @@ export default function IncidentShow({
 
     return (
         <AppLayout>
-            <Head title={`${incident.monitor?.name ?? 'Kesinti'} güncellemeleri`} />
+            <Head
+                title={t(':name güncellemeleri', {
+                    name: incident.monitor?.name ?? t('Kesinti'),
+                })}
+            />
 
             <PageHeader
-                title="Kesinti detayı"
-                description="Kesinti zaman çizelgesini yönet, ekip notlarını kaydet ve abonelere güncelleme gönder."
+                title={t('Kesinti detayı')}
+                description={t('Kesinti zaman çizelgesini yönet, ekip notlarını kaydet ve abonelere güncelleme gönder.')}
                 backHref={route('incidents.index')}
-                backLabel="Kesintiler"
+                backLabel={t('Kesintiler')}
             />
 
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -153,7 +158,7 @@ export default function IncidentShow({
                                 <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <h2 className="truncate text-lg font-semibold text-slate-900">
-                                            {incident.monitor?.name ?? 'Bilinmeyen monitör'}
+                                            {incident.monitor?.name ?? t('Bilinmeyen monitör')}
                                         </h2>
                                         <span
                                             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
@@ -168,8 +173,8 @@ export default function IncidentShow({
                                                 <CheckCircle2 className="h-3 w-3" />
                                             )}
                                             {incident.status === 'open'
-                                                ? 'Devam ediyor'
-                                                : 'Çözüldü'}
+                                                ? t('Devam ediyor')
+                                                : t('Çözüldü')}
                                         </span>
                                     </div>
                                     <div className="mt-1 truncate text-xs text-slate-500">
@@ -179,11 +184,15 @@ export default function IncidentShow({
 
                                 <div className="shrink-0 text-left sm:text-right">
                                     <div className="text-[11px] text-slate-500">
-                                        {formatDateTime(incident.started_at)} başladı
+                                        {t(':time başladı', {
+                                            time: formatDateTime(incident.started_at),
+                                        })}
                                     </div>
                                     <div className="mt-0.5 text-sm font-semibold text-slate-800">
                                         {incident.status === 'open'
-                                            ? `${timeAgo(incident.started_at)} sürüyor`
+                                            ? t(':time sürüyor', {
+                                                  time: timeAgo(incident.started_at),
+                                              })
                                             : formatDuration(
                                                   incident.duration_seconds,
                                               )}
@@ -199,7 +208,7 @@ export default function IncidentShow({
                                         </div>
                                     )}
                                     <p className="mt-1 text-sm leading-6 text-slate-700">
-                                        {incident.message ?? 'Bilinmeyen hata'}
+                                        {incident.message ?? t('Bilinmeyen hata')}
                                     </p>
                                 </div>
                             )}
@@ -210,10 +219,10 @@ export default function IncidentShow({
                         <div className="flex items-center justify-between">
                             <div>
                                 <h2 className="text-sm font-semibold text-slate-900">
-                                    Zaman çizelgesi
+                                    {t('Zaman çizelgesi')}
                                 </h2>
                                 <p className="mt-0.5 text-xs text-slate-500">
-                                    Herkese açık güncellemeler durum sayfasında görünür.
+                                    {t('Herkese açık güncellemeler durum sayfasında görünür.')}
                                 </p>
                             </div>
                             <Clock3 className="h-4 w-4 text-slate-300" />
@@ -222,7 +231,7 @@ export default function IncidentShow({
                         <div className="mt-5">
                             {incident.updates.length === 0 ? (
                                 <p className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-400">
-                                    Henüz güncelleme eklenmemiş.
+                                    {t('Henüz güncelleme eklenmemiş.')}
                                 </p>
                             ) : (
                                 incident.updates.map((update, index) => (
@@ -242,14 +251,14 @@ export default function IncidentShow({
                 <div className="space-y-5">
                     <Card>
                         <h2 className="text-sm font-semibold text-slate-900">
-                            Güncelleme ekle
+                            {t('Güncelleme ekle')}
                         </h2>
                         <p className="mt-0.5 text-xs text-slate-500">
-                            Herkese açık güncellemeler abonelere e-posta ile gönderilir.
+                            {t('Herkese açık güncellemeler abonelere e-posta ile gönderilir.')}
                         </p>
 
                         <form onSubmit={submit} className="mt-4 space-y-4">
-                            <Field label="Durum" htmlFor="update-status" error={errors.status}>
+                            <Field label={t('Durum')} htmlFor="update-status" error={errors.status}>
                                 <select
                                     id="update-status"
                                     value={data.status}
@@ -267,10 +276,10 @@ export default function IncidentShow({
                             </Field>
 
                             <Field
-                                label="Açıklama"
+                                label={t('Açıklama')}
                                 htmlFor="update-body"
                                 error={errors.body}
-                                hint="Ne yapıldığını, hangi adımda olduğunuzu kısaca yaz."
+                                hint={t('Ne yapıldığını, hangi adımda olduğunuzu kısaca yaz.')}
                             >
                                 <textarea
                                     id="update-body"
@@ -279,7 +288,7 @@ export default function IncidentShow({
                                         setData('body', event.target.value)
                                     }
                                     rows={4}
-                                    placeholder="Örn. Veritabanı bağlantı havuzu yeniden oluşturuluyor."
+                                    placeholder={t('Örn. Veritabanı bağlantı havuzu yeniden oluşturuluyor.')}
                                     className="w-full"
                                 />
                             </Field>
@@ -289,8 +298,8 @@ export default function IncidentShow({
                                 onChange={(checked) =>
                                     setData('is_public', checked)
                                 }
-                                label="Herkese açık"
-                                description="Kapalıysa sadece ekip görür, abonelere gönderilmez."
+                                label={t('Herkese açık')}
+                                description={t('Kapalıysa sadece ekip görür, abonelere gönderilmez.')}
                             />
 
                             <Button
@@ -299,14 +308,14 @@ export default function IncidentShow({
                                 className="w-full justify-center"
                             >
                                 <Send className="h-4 w-4" />
-                                Güncellemeyi yayınla
+                                {t('Güncellemeyi yayınla')}
                             </Button>
                         </form>
                     </Card>
 
                     <Card>
                         <h2 className="text-sm font-semibold text-slate-900">
-                            Monitör
+                            {t('Monitör')}
                         </h2>
 
                         {incident.monitor ? (
@@ -341,19 +350,17 @@ export default function IncidentShow({
                                 )}
                             </div>
                         ) : (
-                            <p className="mt-3 text-sm text-slate-400">Monitör bulunamadı.</p>
+                            <p className="mt-3 text-sm text-slate-400">{t('Monitör bulunamadı.')}</p>
                         )}
                     </Card>
 
                     <div className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-500">
                         <div className="flex items-center gap-2 font-medium text-slate-700">
                             <Lock className="h-3.5 w-3.5" />
-                            İç notlar
+                            {t('İç notlar')}
                         </div>
                         <p className="mt-1.5 leading-5">
-                            “Herkese açık” seçeneğini kapatırsan güncelleme yalnızca
-                            yönetim panelinde görünür; durum sayfasında ve abone
-                            e-postalarında yer almaz.
+                            {t('“Herkese açık” seçeneğini kapatırsan güncelleme yalnızca yönetim panelinde görünür; durum sayfasında ve abone e-postalarında yer almaz.')}
                         </p>
                     </div>
                 </div>

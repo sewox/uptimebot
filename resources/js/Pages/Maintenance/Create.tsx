@@ -1,6 +1,7 @@
 import AppLayout from '@/Layouts/AppLayout';
 import MaintenanceForm from '@/Pages/Maintenance/Form';
 import PageHeader from '@/Components/ui/PageHeader';
+import { t } from '@/lib/i18n';
 import type { MaintenanceFormMonitor } from '@/Pages/Maintenance/Form';
 import { Head } from '@inertiajs/react';
 
@@ -19,13 +20,15 @@ export default function MaintenanceCreate({
 }: MaintenanceCreateProps) {
     return (
         <AppLayout>
-            <Head title="Yeni Bakım Penceresi" />
+            <Head title={t('Yeni Bakım Penceresi')} />
 
             <PageHeader
-                title="Yeni Bakım Penceresi"
-                description="Planlı çalışma sırasında kesinti ve bildirimleri bastır."
+                title={t('Yeni Bakım Penceresi')}
+                description={t(
+                    'Planlı çalışma sırasında kesinti ve bildirimleri bastır.',
+                )}
                 backHref={route('maintenance-windows.index')}
-                backLabel="Bakım"
+                backLabel={t('Bakım')}
             />
 
             <MaintenanceForm
@@ -35,7 +38,7 @@ export default function MaintenanceCreate({
                 defaultEndsAt={defaultEndsAt}
                 action={route('maintenance-windows.store')}
                 method="post"
-                submitLabel="Bakımı planla"
+                submitLabel={t('Bakımı planla')}
                 cancelHref={route('maintenance-windows.index')}
             />
         </AppLayout>

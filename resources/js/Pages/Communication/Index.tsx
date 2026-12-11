@@ -12,6 +12,7 @@ import {
     Users,
     Wrench,
 } from 'lucide-react';
+import { t } from '@/lib/i18n';
 import { formatDateTime, formatDuration, timeAgo } from '@/lib/utils';
 import type { Incident, NotificationChannel, StatusPage } from '@/types';
 
@@ -57,7 +58,7 @@ function IncidentRow({ incident }: { incident: Incident }) {
                 <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-medium text-slate-900">
-                            {incident.monitor?.name ?? 'Bilinmeyen monitör'}
+                            {incident.monitor?.name ?? t('Bilinmeyen monitör')}
                         </span>
                         <span
                             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
@@ -72,17 +73,18 @@ function IncidentRow({ incident }: { incident: Incident }) {
                                 <CheckCircle2 className="h-2.5 w-2.5" />
                             )}
                             {incident.status === 'open'
-                                ? 'Devam ediyor'
-                                : 'Çözüldü'}
+                                ? t('Devam ediyor')
+                                : t('Çözüldü')}
                         </span>
                     </div>
                     <p className="mt-1 text-xs leading-5 text-slate-600">
-                        {incident.message ?? 'Bilinmeyen hata'}
+                        {incident.message ?? t('Bilinmeyen hata')}
                     </p>
                     {latestUpdate && (
                         <p className="mt-1.5 text-[11px] leading-5 text-slate-500">
                             <span className="font-semibold text-slate-600">
-                                Son güncelleme · {latestUpdate.status_label}:
+                                {t('Son güncelleme')} ·{' '}
+                                {latestUpdate.status_label}:
                             </span>{' '}
                             {latestUpdate.body}
                         </p>
@@ -90,7 +92,9 @@ function IncidentRow({ incident }: { incident: Incident }) {
                     <div className="mt-1.5 text-[11px] text-slate-400">
                         {formatDateTime(incident.started_at)}
                         {incident.status === 'open' &&
-                            ` · ${timeAgo(incident.started_at)} sürüyor`}
+                            ` · ${t(':time sürüyor', {
+                                time: timeAgo(incident.started_at),
+                            })}`}
                         {incident.status === 'resolved' &&
                             ` · ${formatDuration(incident.duration_seconds)}`}
                     </div>
@@ -140,13 +144,15 @@ export default function CommunicationIndex({
 
     return (
         <AppLayout>
-            <Head title="İletişim" />
+            <Head title={t('İletişim')} />
 
             <PageHeader
-                title="İletişim"
-                description="Kesinti akışları, durum sayfası aboneleri ve bildirim kanallarını tek yerden takip et."
+                title={t('İletişim')}
+                description={t(
+                    'Kesinti akışları, durum sayfası aboneleri ve bildirim kanallarını tek yerden takip et.',
+                )}
                 backHref={route('dashboard')}
-                backLabel="Genel Bakış"
+                backLabel={t('Genel Bakış')}
             />
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -161,7 +167,7 @@ export default function CommunicationIndex({
                         >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-medium text-slate-500">
-                                    {stat.label}
+                                    {t(stat.label)}
                                 </span>
                                 <span
                                     className={`flex h-9 w-9 items-center justify-center rounded-xl ${stat.tone}`}
@@ -182,10 +188,10 @@ export default function CommunicationIndex({
                     <div className="flex items-center justify-between">
                         <div>
                             <h2 className="text-sm font-semibold text-slate-900">
-                                Kesinti yönetimi
+                                {t('Kesinti yönetimi')}
                             </h2>
                             <p className="mt-0.5 text-xs text-slate-500">
-                                Şu an açık olan kesintiler ve son güncellemeleri.
+                                {t('Şu an açık olan kesintiler ve son güncellemeleri.')}
                             </p>
                         </div>
                         <Button
@@ -193,7 +199,7 @@ export default function CommunicationIndex({
                             size="sm"
                             onClick={() => router.visit(route('incidents.index'))}
                         >
-                            Tümünü gör
+                            {t('Tümünü gör')}
                         </Button>
                     </div>
 
@@ -201,8 +207,10 @@ export default function CommunicationIndex({
                         {openIncidents.length === 0 ? (
                             <EmptyState
                                 icon={CheckCircle2}
-                                title="Açık kesinti yok"
-                                description="Şu anda izleme ekibinin ilgilendiği bir kesinti bulunmuyor."
+                                title={t('Açık kesinti yok')}
+                                description={t(
+                                    'Şu anda izleme ekibinin ilgilendiği bir kesinti bulunmuyor.',
+                                )}
                             />
                         ) : (
                             <div className="space-y-3">
@@ -221,10 +229,12 @@ export default function CommunicationIndex({
                     <div className="flex items-center justify-between">
                         <div>
                             <h2 className="text-sm font-semibold text-slate-900">
-                                Durum sayfaları ve aboneler
+                                {t('Durum sayfaları ve aboneler')}
                             </h2>
                             <p className="mt-0.5 text-xs text-slate-500">
-                                Her durum sayfasının abone kitlesi ve yayın durumu.
+                                {t(
+                                    'Her durum sayfasının abone kitlesi ve yayın durumu.',
+                                )}
                             </p>
                         </div>
                         <Button
@@ -234,7 +244,7 @@ export default function CommunicationIndex({
                                 router.visit(route('status-pages.index'))
                             }
                         >
-                            Durum sayfalarını yönet
+                            {t('Durum sayfalarını yönet')}
                         </Button>
                     </div>
 
@@ -242,8 +252,10 @@ export default function CommunicationIndex({
                         {statusPages.length === 0 ? (
                             <EmptyState
                                 icon={Globe2}
-                                title="Durum sayfası yok"
-                                description="Henüz yayınlanmış bir durum sayfası oluşturmadınız."
+                                title={t('Durum sayfası yok')}
+                                description={t(
+                                    'Henüz yayınlanmış bir durum sayfası oluşturmadınız.',
+                                )}
                             />
                         ) : (
                             statusPages.map((page) => (
@@ -266,14 +278,22 @@ export default function CommunicationIndex({
                                                     }`}
                                                 >
                                                     {page.is_published
-                                                        ? 'Yayınlıyor'
-                                                        : 'Taslak'}
+                                                        ? t('Yayınlıyor')
+                                                        : t('Taslak')}
                                                 </span>
                                             </div>
                                             <div className="mt-1 text-[11px] text-slate-400">
                                                 /status/{page.slug} ·{' '}
-                                                {page.monitors_count ?? 0} monitör
-                                                · {page.subscribers_count ?? 0} abone
+                                                {t(':count monitör', {
+                                                    count:
+                                                        page.monitors_count ?? 0,
+                                                })}{' '}
+                                                ·{' '}
+                                                {t(':count abone', {
+                                                    count:
+                                                        page.subscribers_count ??
+                                                        0,
+                                                })}
                                             </div>
                                         </div>
                                     </div>
@@ -288,10 +308,10 @@ export default function CommunicationIndex({
                         <div className="flex items-center justify-between">
                             <div>
                                 <h2 className="text-sm font-semibold text-slate-900">
-                                    Bildirim kanalları
+                                    {t('Bildirim kanalları')}
                                 </h2>
                                 <p className="mt-0.5 text-xs text-slate-500">
-                                    Aktif ve geçici bildirim kanalları.
+                                    {t('Aktif ve geçici bildirim kanalları.')}
                                 </p>
                             </div>
                             <Button
@@ -301,7 +321,7 @@ export default function CommunicationIndex({
                                     router.visit(route('notifications.index'))
                                 }
                             >
-                                Kanalları yönet
+                                {t('Kanalları yönet')}
                             </Button>
                         </div>
 
@@ -309,8 +329,10 @@ export default function CommunicationIndex({
                             {notificationChannels.length === 0 ? (
                                 <EmptyState
                                     icon={BellRing}
-                                    title="Bildirim kanalı yok"
-                                    description="Henüz bildirim kanalı oluşturmadınız."
+                                    title={t('Bildirim kanalı yok')}
+                                    description={t(
+                                        'Henüz bildirim kanalı oluşturmadınız.',
+                                    )}
                                 />
                             ) : (
                                 notificationChannels.map((channel) => (
@@ -341,8 +363,8 @@ export default function CommunicationIndex({
                                                 }`}
                                             >
                                                 {channel.is_active
-                                                    ? 'Aktif'
-                                                    : 'Pasif'}
+                                                    ? t('Aktif')
+                                                    : t('Pasif')}
                                             </span>
                                         </div>
                                     </Link>
@@ -355,10 +377,10 @@ export default function CommunicationIndex({
                         <div className="flex items-center justify-between">
                             <div>
                                 <h2 className="text-sm font-semibold text-slate-900">
-                                    Planlı bakım
+                                    {t('Planlı bakım')}
                                 </h2>
                                 <p className="mt-0.5 text-xs text-slate-500">
-                                    Devam eden veya yaklaşan bakım pencereleri.
+                                    {t('Devam eden veya yaklaşan bakım pencereleri.')}
                                 </p>
                             </div>
                             <Button
@@ -370,7 +392,7 @@ export default function CommunicationIndex({
                                     )
                                 }
                             >
-                                Bakımı yönet
+                                {t('Bakımı yönet')}
                             </Button>
                         </div>
 
@@ -378,8 +400,8 @@ export default function CommunicationIndex({
                             {maintenanceWindows.length === 0 ? (
                                 <EmptyState
                                     icon={Wrench}
-                                    title="Devam eden bakım yok"
-                                    description="Şu anda planlı bakım penceresi aktif değil."
+                                    title={t('Devam eden bakım yok')}
+                                    description={t('Şu anda planlı bakım penceresi aktif değil.')}
                                 />
                             ) : (
                                 maintenanceWindows.map((window) => (

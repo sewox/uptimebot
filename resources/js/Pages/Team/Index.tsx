@@ -6,6 +6,7 @@ import Field from '@/Components/ui/Field';
 import Modal from '@/Components/ui/Modal';
 import PageHeader from '@/Components/ui/PageHeader';
 import Toggle from '@/Components/ui/Toggle';
+import { t } from '@/lib/i18n';
 import { formatDateTime } from '@/lib/utils';
 import type { User } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
@@ -57,15 +58,17 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
 
     return (
         <AppLayout>
-            <Head title="Ekip" />
+            <Head title={t('Ekip')} />
 
             <PageHeader
-                title="Ekip"
-                description="UptimeBot'a erişebilecek kullanıcıları yönet. Yalnızca yöneticiler kullanıcı ekleyebilir."
+                title={t('Ekip')}
+                description={t(
+                    "UptimeBot'a erişebilecek kullanıcıları yönet. Yalnızca yöneticiler kullanıcı ekleyebilir.",
+                )}
                 actions={
                     <Button onClick={() => setShowModal(true)}>
                         <Plus className="h-4 w-4" />
-                        Yeni Kullanıcı
+                        {t('Yeni Kullanıcı')}
                     </Button>
                 }
             />
@@ -73,12 +76,14 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
             {users.length === 0 ? (
                 <EmptyState
                     icon={Users}
-                    title="Henüz kullanıcı yok"
-                    description="İlk kullanıcıyı ekleyerek ekibini oluştur."
+                    title={t('Henüz kullanıcı yok')}
+                    description={t(
+                        'İlk kullanıcıyı ekleyerek ekibini oluştur.',
+                    )}
                     action={
                         <Button onClick={() => setShowModal(true)}>
                             <Plus className="h-4 w-4" />
-                            Kullanıcı Ekle
+                            {t('Kullanıcı Ekle')}
                         </Button>
                     }
                 />
@@ -88,11 +93,17 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
                         <table className="min-w-full divide-y divide-slate-100 text-sm">
                             <thead className="bg-slate-50/70">
                                 <tr className="text-left text-[11px] uppercase tracking-wide text-slate-400">
-                                    <th className="px-5 py-3 font-medium">Kullanıcı</th>
-                                    <th className="px-5 py-3 font-medium">Rol</th>
-                                    <th className="px-5 py-3 font-medium">Katılım</th>
+                                    <th className="px-5 py-3 font-medium">
+                                        {t('Kullanıcı')}
+                                    </th>
+                                    <th className="px-5 py-3 font-medium">
+                                        {t('Rol')}
+                                    </th>
+                                    <th className="px-5 py-3 font-medium">
+                                        {t('Katılım')}
+                                    </th>
                                     <th className="px-5 py-3 text-right font-medium">
-                                        İşlem
+                                        {t('İşlem')}
                                     </th>
                                 </tr>
                             </thead>
@@ -114,7 +125,7 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
                                                             </span>
                                                             {user.is_self && (
                                                                 <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-700">
-                                                                    Sen
+                                                                    {t('Sen')}
                                                                 </span>
                                                             )}
                                                         </div>
@@ -138,8 +149,8 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
                                                         <Shield className="h-3 w-3" />
                                                     )}
                                                     {user.is_admin
-                                                        ? 'Yönetici'
-                                                        : 'Üye'}
+                                                        ? t('Yönetici')
+                                                        : t('Üye')}
                                                 </span>
                                             </td>
                                             <td className="whitespace-nowrap px-5 py-4 text-xs text-slate-400">
@@ -155,10 +166,12 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
                                                         }
                                                         title={
                                                             user.is_self
-                                                                ? 'Kendi rolünü değiştiremezsin'
+                                                                ? t(
+                                                                      'Kendi rolünü değiştiremezsin',
+                                                                  )
                                                                 : isLastAdmin
-                                                                  ? 'Son yönetici'
-                                                                  : 'Rolü değiştir'
+                                                                  ? t('Son yönetici')
+                                                                  : t('Rolü değiştir')
                                                         }
                                                         onClick={() => {
                                                             router.patch(
@@ -177,8 +190,8 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
                                                         }}
                                                     >
                                                         {user.is_admin
-                                                            ? 'Üye yap'
-                                                            : 'Yönetici yap'}
+                                                            ? t('Üye yap')
+                                                            : t('Yönetici yap')}
                                                     </Button>
                                                     <Button
                                                         variant="ghost"
@@ -190,7 +203,12 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
                                                         onClick={() => {
                                                             if (
                                                                 window.confirm(
-                                                                    `${user.name} kullanıcısı silinecek. Emin misin?`,
+                                                                    t(
+                                                                        ':name kullanıcısı silinecek. Emin misin?',
+                                                                        {
+                                                                            name: user.name,
+                                                                        },
+                                                                    ),
                                                                 )
                                                             ) {
                                                                 router.delete(
@@ -221,36 +239,46 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
             <Modal
                 show={showModal}
                 onClose={() => setShowModal(false)}
-                title="Yeni kullanıcı"
-                description="Kullanıcı oluşturulduğunda e-posta doğrulaması otomatik yapılır."
+                title={t('Yeni kullanıcı')}
+                description={t(
+                    'Kullanıcı oluşturulduğunda e-posta doğrulaması otomatik yapılır.',
+                )}
             >
                 <form onSubmit={submit} className="space-y-4">
-                    <Field label="Ad soyad" htmlFor="user-name" error={errors.name}>
+                    <Field
+                        label={t('Ad soyad')}
+                        htmlFor="user-name"
+                        error={errors.name}
+                    >
                         <input
                             id="user-name"
                             type="text"
                             value={data.name}
                             onChange={(event) => setData('name', event.target.value)}
-                            placeholder="Örn. Ayşe Yılmaz"
+                            placeholder={t('Örn. Ayşe Yılmaz')}
                             className="w-full"
                             autoFocus
                         />
                     </Field>
 
-                    <Field label="E-posta" htmlFor="user-email" error={errors.email}>
+                    <Field
+                        label={t('E-posta')}
+                        htmlFor="user-email"
+                        error={errors.email}
+                    >
                         <input
                             id="user-email"
                             type="email"
                             value={data.email}
                             onChange={(event) => setData('email', event.target.value)}
-                            placeholder="ayse@example.com"
+                            placeholder={t('ayse@example.com')}
                             className="w-full"
                         />
                     </Field>
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Field
-                            label="Parola"
+                            label={t('Parola')}
                             htmlFor="user-password"
                             error={errors.password}
                         >
@@ -267,7 +295,7 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
                         </Field>
 
                         <Field
-                            label="Parola (tekrar)"
+                            label={t('Parola (tekrar)')}
                             htmlFor="user-password-confirmation"
                         >
                             <input
@@ -289,8 +317,10 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
                     <Toggle
                         checked={data.is_admin}
                         onChange={(checked) => setData('is_admin', checked)}
-                        label="Yönetici yetkisi"
-                        description="Ekip sayfasına erişebilir ve kullanıcı yönetebilir."
+                        label={t('Yönetici yetkisi')}
+                        description={t(
+                            'Ekip sayfasına erişebilir ve kullanıcı yönetebilir.',
+                        )}
                     />
 
                     <div className="flex justify-end gap-2 pt-2">
@@ -299,10 +329,10 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
                             variant="secondary"
                             onClick={() => setShowModal(false)}
                         >
-                            Vazgeç
+                            {t('Vazgeç')}
                         </Button>
                         <Button type="submit" loading={processing}>
-                            Kullanıcı oluştur
+                            {t('Kullanıcı oluştur')}
                         </Button>
                     </div>
                 </form>

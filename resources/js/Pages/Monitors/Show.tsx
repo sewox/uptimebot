@@ -5,6 +5,7 @@ import Card from '@/Components/ui/Card';
 import PageHeader from '@/Components/ui/PageHeader';
 import StatusBadge from '@/Components/ui/StatusBadge';
 import UptimeBar from '@/Components/UptimeBar';
+import { t } from '@/lib/i18n';
 import {
     formatDateTime,
     formatDuration,
@@ -107,10 +108,10 @@ export default function MonitorShow({
     }, [responseSeries]);
 
     const uptimeCards = [
-        { label: 'Bugün', value: uptime.today },
-        { label: '7 gün', value: uptime['7d'] },
-        { label: '30 gün', value: uptime['30d'] },
-        { label: '90 gün', value: uptime['90d'] },
+        { label: t('Bugün'), value: uptime.today },
+        { label: t('7 gün'), value: uptime['7d'] },
+        { label: t('30 gün'), value: uptime['30d'] },
+        { label: t('90 gün'), value: uptime['90d'] },
     ];
 
     const targetHref =
@@ -129,9 +130,9 @@ export default function MonitorShow({
     const eventLabel = (event: string): string => {
         switch (event) {
             case 'incident_opened':
-                return 'Kesinti';
+                return t('Kesinti');
             case 'incident_resolved':
-                return 'Düzelme';
+                return t('Düzelme');
             case 'test':
                 return 'Test';
             default:
@@ -147,11 +148,13 @@ export default function MonitorShow({
                 title={monitor.name}
                 description={
                     monitor.type === 'heartbeat'
-                        ? `Heartbeat · ${formatInterval(monitor.interval_seconds)} aralıkla ping beklenir`
+                        ? t('Heartbeat · :interval aralıkla ping beklenir', {
+                              interval: formatInterval(monitor.interval_seconds),
+                          })
                         : monitor.display_target
                 }
                 backHref={route('monitors.index')}
-                backLabel="Monitörler"
+                backLabel={t('Monitörler')}
                 actions={
                     <>
                         {monitor.type !== 'heartbeat' && (
@@ -163,7 +166,7 @@ export default function MonitorShow({
                                 }
                             >
                                 <RefreshCw className="h-3.5 w-3.5" />
-                                Şimdi kontrol et
+                                {t('Şimdi kontrol et')}
                             </Button>
                         )}
                         <Button
@@ -174,19 +177,19 @@ export default function MonitorShow({
                             {monitor.is_active ? (
                                 <>
                                     <Pause className="h-3.5 w-3.5" />
-                                    Duraklat
+                                    {t('Duraklat')}
                                 </>
                             ) : (
                                 <>
                                     <Play className="h-3.5 w-3.5" />
-                                    Devam et
+                                    {t('Devam et')}
                                 </>
                             )}
                         </Button>
                         <Link href={route('monitors.edit', monitor.id)}>
                             <Button size="sm">
                                 <Pencil className="h-3.5 w-3.5" />
-                                Düzenle
+                                {t('Düzenle')}
                             </Button>
                         </Link>
                         <Link
@@ -196,7 +199,7 @@ export default function MonitorShow({
                         >
                             <Button variant="secondary" size="sm">
                                 <Wrench className="h-3.5 w-3.5" />
-                                Bakım planla
+                                {t('Bakım planla')}
                             </Button>
                         </Link>
                         <Button
@@ -205,7 +208,9 @@ export default function MonitorShow({
                             onClick={() => {
                                 if (
                                     window.confirm(
-                                        `${monitor.name} monitörü ve tüm geçmişi silinecek. Emin misin?`,
+                                        t(':name monitörü ve tüm geçmişi silinecek. Emin misin?', {
+                                            name: monitor.name,
+                                        }),
                                     )
                                 ) {
                                     router.delete(route('monitors.destroy', monitor.id));
@@ -238,7 +243,7 @@ export default function MonitorShow({
                     </Link>
                 )}
                 <span className="text-xs text-slate-400">
-                    {monitor.type === 'heartbeat' ? 'Son ping' : 'Son kontrol'}{' '}
+                    {monitor.type === 'heartbeat' ? t('Son ping') : t('Son kontrol')}{' '}
                     {timeAgo(monitor.last_checked_at)}
                 </span>
                 {monitor.last_response_time_ms !== null && (
@@ -252,7 +257,7 @@ export default function MonitorShow({
             {!monitor.is_active && (
                 <div className="mb-5 flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                     <Pause className="h-4 w-4 shrink-0" />
-                    Bu monitör duraklatıldı. Yeni kontrol yapılmıyor.
+                    {t('Bu monitör duraklatıldı. Yeni kontrol yapılmıyor.')}
                 </div>
             )}
 
@@ -261,12 +266,13 @@ export default function MonitorShow({
                     <Clock3 className="mt-0.5 h-4 w-4 shrink-0" />
                     <div>
                         <div className="font-medium">
-                            Planlı bakım: {monitor.maintenance.title}
+                            {t('Planlı bakım: :title', { title: monitor.maintenance.title })}
                         </div>
                         <div className="mt-0.5 text-xs text-amber-800">
-                            {formatDateTime(monitor.maintenance.starts_at)} –{' '}
-                            {formatDateTime(monitor.maintenance.ends_at)} arasında yeni
-                            kesinti ve bildirim oluşturulmaz.
+                            {t(':starts – :ends arasında yeni kesinti ve bildirim oluşturulmaz.', {
+                                starts: formatDateTime(monitor.maintenance.starts_at),
+                                ends: formatDateTime(monitor.maintenance.ends_at),
+                            })}
                         </div>
                         {monitor.maintenance.description && (
                             <div className="mt-1 text-xs text-amber-800">
@@ -281,10 +287,12 @@ export default function MonitorShow({
                 <div className="mb-5 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
                     <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
                     <div>
-                        <div className="font-medium">Monitör çevrimdışı</div>
+                        <div className="font-medium">{t('Monitör çevrimdışı')}</div>
                         <div className="mt-0.5 text-xs text-rose-700">
-                            {monitor.last_error || 'Bilinmeyen hata'} ·{' '}
-                            {monitor.consecutive_failures} başarısız kontrol
+                            {t(':error · :count başarısız kontrol', {
+                                error: monitor.last_error || t('Bilinmeyen hata'),
+                                count: monitor.consecutive_failures,
+                            })}
                         </div>
                     </div>
                 </div>
@@ -296,11 +304,10 @@ export default function MonitorShow({
                         <div className="min-w-0">
                             <div className="flex items-center gap-2 text-sm font-semibold text-sky-950">
                                 <HeartPulse className="h-4 w-4 text-sky-600" />
-                                Heartbeat ping adresi
+                                {t('Heartbeat ping adresi')}
                             </div>
                             <p className="mt-1 text-xs text-sky-800">
-                                Cron veya iş akışının sonunda bu adrese GET isteği gönder.
-                                Her ping monitörü çalışıyor olarak işaretler.
+                                {t('Cron veya iş akışının sonunda bu adrese GET isteği gönder. Her ping monitörü çalışıyor olarak işaretler.')}
                             </p>
                             <code className="mt-3 block break-all rounded-lg bg-white px-3 py-2 text-[11px] text-slate-700 ring-1 ring-sky-200">
                                 {monitor.heartbeat_url}
@@ -316,12 +323,12 @@ export default function MonitorShow({
                             {copied ? (
                                 <>
                                     <Check className="h-3.5 w-3.5" />
-                                    Kopyalandı
+                                    {t('Kopyalandı')}
                                 </>
                             ) : (
                                 <>
                                     <Copy className="h-3.5 w-3.5" />
-                                    Kopyala
+                                    {t('Kopyala')}
                                 </>
                             )}
                         </Button>
@@ -359,13 +366,13 @@ export default function MonitorShow({
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <h2 className="text-sm font-semibold text-slate-900">
-                                        Yanıt süresi
+                                        {t('Yanıt süresi')}
                                     </h2>
-                                    <p className="text-xs text-slate-500">Son 24 saat</p>
+                                    <p className="text-xs text-slate-500">{t('Son 24 saat')}</p>
                                 </div>
                                 <div className="flex gap-4 text-xs text-slate-500">
                                     <span>
-                                        Ort.{' '}
+                                        {t('Ort.')}{' '}
                                         <strong className="text-slate-800">
                                             {responseStats.avg ?? '—'} ms
                                         </strong>
@@ -377,7 +384,7 @@ export default function MonitorShow({
                                         </strong>
                                     </span>
                                     <span>
-                                        Maks{' '}
+                                        {t('Maks')}{' '}
                                         <strong className="text-slate-800">
                                             {responseStats.max ?? '—'} ms
                                         </strong>
@@ -392,11 +399,10 @@ export default function MonitorShow({
 
                     <Card>
                         <h2 className="text-sm font-semibold text-slate-900">
-                            90 günlük uptime
+                            {t('90 günlük uptime')}
                         </h2>
                         <p className="mt-1 text-xs text-slate-500">
-                            Her çubuk bir günü temsil eder. Yeşil: %99,5+, sarı: %95+,
-                            kırmızı: altı.
+                            {t('Her çubuk bir günü temsil eder. Yeşil: %99,5+, sarı: %95+, kırmızı: altı.')}
                         </p>
                         <div className="mt-4">
                             <UptimeBar
@@ -411,19 +417,19 @@ export default function MonitorShow({
                     <Card>
                         <div className="flex items-center justify-between">
                             <h2 className="text-sm font-semibold text-slate-900">
-                                Kesinti geçmişi
+                                {t('Kesinti geçmişi')}
                             </h2>
                             <Link
                                 href={route('incidents.index', { monitor: monitor.id })}
                                 className="text-xs font-medium text-slate-500 hover:text-slate-900"
                             >
-                                Tümü →
+                                {t('Tümü →')}
                             </Link>
                         </div>
 
                         {incidents.length === 0 ? (
                             <p className="mt-5 text-sm text-slate-400">
-                                Bu monitör için kayıtlı kesinti yok.
+                                {t('Bu monitör için kayıtlı kesinti yok.')}
                             </p>
                         ) : (
                             <div className="mt-4 divide-y divide-slate-100">
@@ -443,8 +449,8 @@ export default function MonitorShow({
                                                 />
                                                 <span className="text-sm font-medium text-slate-800">
                                                     {incident.status === 'open'
-                                                        ? 'Devam ediyor'
-                                                        : 'Çözüldü'}
+                                                        ? t('Devam ediyor')
+                                                        : t('Çözüldü')}
                                                 </span>
                                                 <span className="text-xs text-slate-400">
                                                     {formatDateTime(incident.started_at)}
@@ -471,13 +477,13 @@ export default function MonitorShow({
                         <div className="flex items-center gap-2">
                             <Settings2 className="h-4 w-4 text-slate-400" />
                             <h2 className="text-sm font-semibold text-slate-900">
-                                Detaylar
+                                {t('Detaylar')}
                             </h2>
                         </div>
 
                         <dl className="mt-4 space-y-3 text-sm">
                             <div className="flex items-start justify-between gap-3">
-                                <dt className="text-xs text-slate-500">Hedef</dt>
+                                <dt className="text-xs text-slate-500">{t('Hedef')}</dt>
                                 <dd className="max-w-[60%] break-all text-right text-xs font-medium text-slate-800">
                                     {targetHref ? (
                                         <a
@@ -501,7 +507,7 @@ export default function MonitorShow({
                                 </dd>
                             </div>
                             <div className="flex items-center justify-between">
-                                <dt className="text-xs text-slate-500">Tip</dt>
+                                <dt className="text-xs text-slate-500">{t('Tip')}</dt>
                                 <dd className="text-xs font-medium text-slate-800">
                                     {monitor.type_label}
                                 </dd>
@@ -509,7 +515,7 @@ export default function MonitorShow({
                             {(monitor.type === 'http' || monitor.type === 'keyword') && (
                                 <>
                                     <div className="flex items-center justify-between">
-                                        <dt className="text-xs text-slate-500">Metot</dt>
+                                        <dt className="text-xs text-slate-500">{t('Metot')}</dt>
                                         <dd className="text-xs font-medium text-slate-800">
                                             {monitor.method} · {monitor.expected_status_code}
                                         </dd>
@@ -517,7 +523,7 @@ export default function MonitorShow({
                                     {monitor.keyword && (
                                         <div className="flex items-start justify-between gap-3">
                                             <dt className="text-xs text-slate-500">
-                                                Anahtar kelime
+                                                {t('Anahtar kelime')}
                                             </dt>
                                             <dd className="max-w-[60%] break-all text-right text-xs font-medium text-slate-800">
                                                 {monitor.keyword}
@@ -538,14 +544,14 @@ export default function MonitorShow({
                                 <>
                                     <div className="flex items-center justify-between">
                                         <dt className="text-xs text-slate-500">
-                                            Sertifika bitişi
+                                            {t('Sertifika bitişi')}
                                         </dt>
                                         <dd className="text-xs font-medium text-slate-800">
                                             {formatDateTime(monitor.ssl_expires_at)}
                                         </dd>
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <dt className="text-xs text-slate-500">Kalan gün</dt>
+                                        <dt className="text-xs text-slate-500">{t('Kalan gün')}</dt>
                                         <dd
                                             className={`text-xs font-medium ${
                                                 sslDaysRemaining === null
@@ -557,13 +563,13 @@ export default function MonitorShow({
                                             }`}
                                         >
                                             {sslDaysRemaining === null
-                                                ? 'Henüz kontrol edilmedi'
-                                                : `${sslDaysRemaining} gün`}
+                                                ? t('Henüz kontrol edilmedi')
+                                                : t(':count gün', { count: sslDaysRemaining })}
                                         </dd>
                                     </div>
                                     <div className="flex items-center justify-between">
                                         <dt className="text-xs text-slate-500">
-                                            Sertifika sağlayıcı
+                                            {t('Sertifika sağlayıcı')}
                                         </dt>
                                         <dd className="max-w-[60%] break-all text-right text-xs font-medium text-slate-800">
                                             {monitor.ssl_issuer ?? '—'}
@@ -571,10 +577,12 @@ export default function MonitorShow({
                                     </div>
                                     <div className="flex items-center justify-between">
                                         <dt className="text-xs text-slate-500">
-                                            Uyarı eşiği
+                                            {t('Uyarı eşiği')}
                                         </dt>
                                         <dd className="text-xs font-medium text-slate-800">
-                                            {monitor.ssl_expiry_threshold_days} gün
+                                            {t(':count gün', {
+                                                count: monitor.ssl_expiry_threshold_days,
+                                            })}
                                         </dd>
                                     </div>
                                 </>
@@ -584,14 +592,16 @@ export default function MonitorShow({
                                     <div className="flex items-center gap-2">
                                         <Settings2 className="h-4 w-4 text-slate-400" />
                                         <h3 className="text-xs font-semibold text-slate-700">
-                                            Gelişmiş kontroller
+                                            {t('Gelişmiş kontroller')}
                                         </h3>
                                     </div>
                                     <div className="mt-3 space-y-2 text-xs">
                                         {monitor.headers &&
                                             Object.keys(monitor.headers).length > 0 && (
                                                 <div className="flex items-start justify-between gap-3">
-                                                    <dt className="text-slate-500">Header'lar</dt>
+                                                    <dt className="text-slate-500">
+                                                        {t("Header'lar")}
+                                                    </dt>
                                                     <dd className="max-w-[60%] break-all text-right font-medium text-slate-800">
                                                         {Object.entries(monitor.headers)
                                                             .map(([key, value]) => `${key}: ${value}`)
@@ -606,12 +616,14 @@ export default function MonitorShow({
                                                     ? `Basic Auth (${monitor.auth_username ?? '—'})`
                                                     : monitor.auth_type === 'bearer'
                                                       ? 'Bearer Token'
-                                                      : 'Yok'}
+                                                      : t('Yok')}
                                             </dd>
                                         </div>
                                         {monitor.post_body && monitor.post_body.length > 0 && (
                                             <div className="flex items-start justify-between gap-3">
-                                                <dt className="text-slate-500">POST gövdesi</dt>
+                                                <dt className="text-slate-500">
+                                                    {t('POST gövdesi')}
+                                                </dt>
                                                 <dd className="max-w-[60%] break-all text-right font-medium text-slate-800">
                                                     {JSON.stringify(monitor.post_body)}
                                                 </dd>
@@ -620,7 +632,7 @@ export default function MonitorShow({
                                         {monitor.max_response_time_ms && (
                                             <div className="flex items-center justify-between">
                                                 <dt className="text-slate-500">
-                                                    Maksimum yanıt süresi
+                                                    {t('Maksimum yanıt süresi')}
                                                 </dt>
                                                 <dd className="text-slate-800">
                                                     {monitor.max_response_time_ms} ms
@@ -629,7 +641,9 @@ export default function MonitorShow({
                                         )}
                                         {monitor.expected_body && (
                                             <div className="flex items-start justify-between gap-3">
-                                                <dt className="text-slate-500">Beklenen yanıt</dt>
+                                                <dt className="text-slate-500">
+                                                    {t('Beklenen yanıt')}
+                                                </dt>
                                                 <dd className="max-w-[60%] break-all text-right font-medium text-slate-800">
                                                     {monitor.expected_body}
                                                 </dd>
@@ -637,7 +651,9 @@ export default function MonitorShow({
                                         )}
                                         {monitor.expected_body_regex && (
                                             <div className="flex items-center justify-between">
-                                                <dt className="text-slate-500">Beklenen regex</dt>
+                                                <dt className="text-slate-500">
+                                                    {t('Beklenen regex')}
+                                                </dt>
                                                 <dd className="text-slate-800">
                                                     {monitor.expected_body_regex}
                                                 </dd>
@@ -648,7 +664,9 @@ export default function MonitorShow({
                             )}
                             <div className="flex items-center justify-between">
                                 <dt className="text-xs text-slate-500">
-                                    {monitor.type === 'heartbeat' ? 'Beklenen ping' : 'Aralık'}
+                                    {monitor.type === 'heartbeat'
+                                        ? t('Beklenen ping')
+                                        : t('Aralık')}
                                 </dt>
                                 <dd className="text-xs font-medium text-slate-800">
                                     {formatInterval(monitor.interval_seconds)}
@@ -656,32 +674,41 @@ export default function MonitorShow({
                             </div>
                             {monitor.type !== 'heartbeat' && (
                                 <div className="flex items-center justify-between">
-                                    <dt className="text-xs text-slate-500">Zaman aşımı</dt>
+                                    <dt className="text-xs text-slate-500">{t('Zaman aşımı')}</dt>
                                     <dd className="text-xs font-medium text-slate-800">
-                                        {monitor.timeout_seconds} sn
+                                        {t(':count sn', { count: monitor.timeout_seconds })}
                                     </dd>
                                 </div>
                             )}
                             {monitor.type === 'heartbeat' && (
                                 <div className="flex items-center justify-between">
-                                    <dt className="text-xs text-slate-500">Gecikme toleransı</dt>
+                                    <dt className="text-xs text-slate-500">
+                                        {t('Gecikme toleransı')}
+                                    </dt>
                                     <dd className="text-xs font-medium text-slate-800">
-                                        {monitor.heartbeat_grace_seconds} sn
+                                        {t(':count sn', {
+                                            count: monitor.heartbeat_grace_seconds,
+                                        })}
                                     </dd>
                                 </div>
                             )}
                             <div className="flex items-center justify-between">
-                                <dt className="text-xs text-slate-500">Eşikler</dt>
+                                <dt className="text-xs text-slate-500">{t('Eşikler')}</dt>
                                 <dd className="text-xs font-medium text-slate-800">
                                     {monitor.failure_threshold}{' '}
-                                    {monitor.type === 'heartbeat' ? 'kaçırılan ping' : 'hata'} /{' '}
+                                    {monitor.type === 'heartbeat'
+                                        ? t('kaçırılan ping')
+                                        : t('hata')}{' '}
+                                    /{' '}
                                     {monitor.recovery_threshold}{' '}
-                                    {monitor.type === 'heartbeat' ? 'ping' : 'düzelme'}
+                                    {monitor.type === 'heartbeat' ? 'ping' : t('düzelme')}
                                 </dd>
                             </div>
                             <div className="flex items-center justify-between">
                                 <dt className="text-xs text-slate-500">
-                                    {monitor.type === 'heartbeat' ? 'Son ping' : 'Son kontrol'}
+                                    {monitor.type === 'heartbeat'
+                                        ? t('Son ping')
+                                        : t('Son kontrol')}
                                 </dt>
                                 <dd className="text-xs font-medium text-slate-800">
                                     {formatDateTime(
@@ -693,7 +720,9 @@ export default function MonitorShow({
                             </div>
                             <div className="flex items-center justify-between">
                                 <dt className="text-xs text-slate-500">
-                                    {monitor.type === 'heartbeat' ? 'Ping son tarihi' : 'Sıradaki'}
+                                    {monitor.type === 'heartbeat'
+                                        ? t('Ping son tarihi')
+                                        : t('Sıradaki')}
                                 </dt>
                                 <dd className="text-xs font-medium text-slate-800">
                                     {monitor.is_active
@@ -703,10 +732,12 @@ export default function MonitorShow({
                             </div>
                             {monitor.sla_percentage ? (
                                 <div className="flex items-center justify-between">
-                                    <dt className="text-xs text-slate-500">SLA hedefi</dt>
+                                    <dt className="text-xs text-slate-500">{t('SLA hedefi')}</dt>
                                     <dd className="text-xs font-medium text-slate-800">
                                         {`${monitor.sla_percentage}%`}
-                                        {monitor.sla_breach ? ' · İhlal var' : ' · İhlal yok'}
+                                        {monitor.sla_breach
+                                            ? ` · ${t('İhlal var')}`
+                                            : ` · ${t('İhlal yok')}`}
                                     </dd>
                                 </div>
                             ) : null}
@@ -717,13 +748,13 @@ export default function MonitorShow({
                         <div className="flex items-center gap-2">
                             <BellRing className="h-4 w-4 text-slate-400" />
                             <h2 className="text-sm font-semibold text-slate-900">
-                                Bildirim kanalları
+                                {t('Bildirim kanalları')}
                             </h2>
                         </div>
 
                         {monitor.channels.length === 0 ? (
                             <p className="mt-3 text-xs text-slate-500">
-                                Bu monitör için kanal seçilmemiş. Düzenleyerek ekleyebilirsin.
+                                {t('Bu monitör için kanal seçilmemiş. Düzenleyerek ekleyebilirsin.')}
                             </p>
                         ) : (
                             <div className="mt-3 flex flex-wrap gap-2">
@@ -742,12 +773,12 @@ export default function MonitorShow({
 
                     <Card>
                         <h2 className="text-sm font-semibold text-slate-900">
-                            Son bildirimler
+                            {t('Son bildirimler')}
                         </h2>
 
                         {logs.length === 0 ? (
                             <p className="mt-3 text-xs text-slate-500">
-                                Henüz bildirim gönderilmedi.
+                                {t('Henüz bildirim gönderilmedi.')}
                             </p>
                         ) : (
                             <div className="mt-3 space-y-2">
@@ -790,21 +821,18 @@ export default function MonitorShow({
                     <div className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-500">
                         <div className="flex items-center gap-2 font-medium text-slate-700">
                             <Clock3 className="h-3.5 w-3.5" />
-                            90 günlük geçmiş
+                            {t('90 günlük geçmiş')}
                         </div>
                         <p className="mt-1.5 leading-5">
                             {monitor.type === 'heartbeat' ? (
-                                <>
-                                    Her {formatInterval(monitor.interval_seconds)} bir ping
-                                    beklenir; {monitor.heartbeat_grace_seconds} sn gecikme
-                                    toleransı vardır. Ham ping kayıtları 90 gün saklanır.
-                                </>
+                                t('Her :interval bir ping beklenir; :grace sn gecikme toleransı vardır. Ham ping kayıtları 90 gün saklanır.', {
+                                    interval: formatInterval(monitor.interval_seconds),
+                                    grace: monitor.heartbeat_grace_seconds,
+                                })
                             ) : (
-                                <>
-                                    Kontroller her{' '}
-                                    {formatInterval(monitor.interval_seconds)} bir yapılır.
-                                    Ham kontrol kayıtları 90 gün saklanır.
-                                </>
+                                t('Kontroller her :interval bir yapılır. Ham kontrol kayıtları 90 gün saklanır.', {
+                                    interval: formatInterval(monitor.interval_seconds),
+                                })
                             )}
                         </p>
                     </div>

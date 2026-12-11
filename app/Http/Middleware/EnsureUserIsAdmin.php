@@ -10,7 +10,7 @@ class EnsureUserIsAdmin
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->isAdmin(), 403, 'Bu sayfa için yönetici yetkisi gerekiyor.');
+        abort_unless($request->user()?->isAdmin(), 403, __('Bu sayfa için yönetici yetkisi gerekiyor.'));
 
         return $next($request);
     }

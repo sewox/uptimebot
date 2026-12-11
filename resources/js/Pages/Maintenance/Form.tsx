@@ -1,6 +1,7 @@
 import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import Field from '@/Components/ui/Field';
+import { t } from '@/lib/i18n';
 import { Link, useForm } from '@inertiajs/react';
 import { CalendarClock, Save } from 'lucide-react';
 import type { FormEventHandler } from 'react';
@@ -98,18 +99,19 @@ export default function MaintenanceForm({
                     </div>
                     <div>
                         <h2 className="text-sm font-semibold text-slate-900">
-                            Bakım bilgileri
+                            {t('Bakım bilgileri')}
                         </h2>
                         <p className="mt-1 text-xs text-slate-500">
-                            Bakım süresince yeni kesinti ve bildirim oluşturulmaz;
-                            monitör planlı bakım olarak gösterilir.
+                            {t(
+                                'Bakım süresince yeni kesinti ve bildirim oluşturulmaz; monitör planlı bakım olarak gösterilir.',
+                            )}
                         </p>
                     </div>
                 </div>
 
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     <Field
-                        label="Monitör"
+                        label={t('Monitör')}
                         htmlFor="monitor_id"
                         error={errors.monitor_id}
                         className="sm:col-span-2"
@@ -122,7 +124,7 @@ export default function MaintenanceForm({
                             }
                             className="w-full"
                         >
-                            <option value="">Monitör seç…</option>
+                            <option value="">{t('Monitör seç…')}</option>
                             {monitors.map((monitor) => (
                                 <option key={monitor.id} value={monitor.id}>
                                     {monitor.name}
@@ -133,7 +135,7 @@ export default function MaintenanceForm({
                     </Field>
 
                     <Field
-                        label="Başlık"
+                        label={t('Başlık')}
                         htmlFor="title"
                         error={errors.title}
                         className="sm:col-span-2"
@@ -143,13 +145,13 @@ export default function MaintenanceForm({
                             type="text"
                             value={data.title}
                             onChange={(event) => setData('title', event.target.value)}
-                            placeholder="Örn. Veritabanı yükseltmesi"
+                            placeholder={t('Örn. Veritabanı yükseltmesi')}
                             className="w-full"
                         />
                     </Field>
 
                     <Field
-                        label="Başlangıç"
+                        label={t('Başlangıç')}
                         htmlFor="starts_at"
                         error={errors.starts_at}
                     >
@@ -164,7 +166,7 @@ export default function MaintenanceForm({
                         />
                     </Field>
 
-                    <Field label="Bitiş" htmlFor="ends_at" error={errors.ends_at}>
+                    <Field label={t('Bitiş')} htmlFor="ends_at" error={errors.ends_at}>
                         <input
                             id="ends_at"
                             type="datetime-local"
@@ -175,10 +177,10 @@ export default function MaintenanceForm({
                     </Field>
 
                     <Field
-                        label="Açıklama"
+                        label={t('Açıklama')}
                         htmlFor="description"
                         error={errors.description}
-                        hint="İsteğe bağlı. Status sayfasında gösterilmez."
+                        hint={t('İsteğe bağlı. Status sayfasında gösterilmez.')}
                         className="sm:col-span-2"
                     >
                         <textarea
@@ -188,7 +190,9 @@ export default function MaintenanceForm({
                             onChange={(event) =>
                                 setData('description', event.target.value)
                             }
-                            placeholder="Bakım kapsamı, etkilenen servisler veya iletişim bilgisi…"
+                            placeholder={t(
+                                'Bakım kapsamı, etkilenen servisler veya iletişim bilgisi…',
+                            )}
                             className="w-full"
                         />
                     </Field>
@@ -198,12 +202,12 @@ export default function MaintenanceForm({
             <div className="flex items-center justify-end gap-2">
                 <Link href={cancelHref}>
                     <Button variant="secondary" type="button">
-                        Vazgeç
+                        {t('Vazgeç')}
                     </Button>
                 </Link>
                 <Button type="submit" disabled={processing}>
                     <Save className="h-4 w-4" />
-                    {processing ? 'Kaydediliyor…' : submitLabel}
+                    {processing ? t('Kaydediliyor…') : submitLabel}
                 </Button>
             </div>
         </form>

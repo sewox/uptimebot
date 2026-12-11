@@ -75,9 +75,9 @@ class MaintenanceWindow extends Model
     public function statusLabel(): string
     {
         return match ($this->status()) {
-            'active' => 'Devam ediyor',
-            'upcoming' => 'Planlandı',
-            default => 'Tamamlandı',
+            'active' => __('Devam ediyor'),
+            'upcoming' => __('Planlandı'),
+            default => __('Tamamlandı'),
         };
     }
 }

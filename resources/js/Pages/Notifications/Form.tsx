@@ -4,6 +4,7 @@ import Card from '@/Components/ui/Card';
 import Field from '@/Components/ui/Field';
 import PageHeader from '@/Components/ui/PageHeader';
 import Toggle from '@/Components/ui/Toggle';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { Head, Link, useForm } from '@inertiajs/react';
 import {
@@ -41,32 +42,32 @@ const typeMeta: Record<
 > = {
     email: {
         icon: Mail,
-        description: 'Bir veya birden fazla e-posta adresine gönder',
+        description: t('Bir veya birden fazla e-posta adresine gönder'),
         tone: 'bg-sky-50 text-sky-600',
     },
     telegram: {
         icon: Send,
-        description: 'Telegram botu üzerinden mesaj gönder',
+        description: t('Telegram botu üzerinden mesaj gönder'),
         tone: 'bg-indigo-50 text-indigo-600',
     },
     webhook: {
         icon: Webhook,
-        description: 'JSON payload ile HTTP POST gönder',
+        description: t('JSON payload ile HTTP POST gönder'),
         tone: 'bg-amber-50 text-amber-600',
     },
     slack: {
         icon: MessageSquare,
-        description: 'Slack kanalına webhook ile gönder',
+        description: t('Slack kanalına webhook ile gönder'),
         tone: 'bg-fuchsia-50 text-fuchsia-600',
     },
     discord: {
         icon: MessagesSquare,
-        description: 'Discord kanalına webhook ile gönder',
+        description: t('Discord kanalına webhook ile gönder'),
         tone: 'bg-indigo-50 text-indigo-600',
     },
     ntfy: {
         icon: Bell,
-        description: 'ntfy topic üzerinden anlık bildirim',
+        description: t('ntfy topic üzerinden anlık bildirim'),
         tone: 'bg-emerald-50 text-emerald-600',
     },
 };
@@ -102,24 +103,30 @@ export default function NotificationForm({
 
     return (
         <AppLayout>
-            <Head title={channel ? 'Kanalı düzenle' : 'Yeni bildirim kanalı'} />
+            <Head
+                title={
+                    channel ? t('Kanalı düzenle') : t('Yeni bildirim kanalı')
+                }
+            />
 
             <PageHeader
-                title={channel ? 'Kanalı düzenle' : 'Yeni bildirim kanalı'}
-                description="Kesinti başladığında ve çözüldüğünde nereye haber verilsin?"
+                title={channel ? t('Kanalı düzenle') : t('Yeni bildirim kanalı')}
+                description={t(
+                    'Kesinti başladığında ve çözüldüğünde nereye haber verilsin?',
+                )}
                 backHref={route('notifications.index')}
-                backLabel="Bildirimler"
+                backLabel={t('Bildirimler')}
             />
 
             <form onSubmit={submit} className="mx-auto max-w-3xl space-y-5">
                 <Card>
                     <h2 className="text-sm font-semibold text-slate-900">
-                        Kanal bilgileri
+                        {t('Kanal bilgileri')}
                     </h2>
 
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                         <Field
-                            label="Kanal adı"
+                            label={t('Kanal adı')}
                             htmlFor="channel-name"
                             error={errors.name}
                         >
@@ -130,7 +137,7 @@ export default function NotificationForm({
                                 onChange={(event) =>
                                     setData('name', event.target.value)
                                 }
-                                placeholder="Örn. Ekip E-postası"
+                                placeholder={t('Örn. Ekip E-postası')}
                                 className="w-full"
                                 autoFocus
                             />
@@ -140,15 +147,17 @@ export default function NotificationForm({
                             <Toggle
                                 checked={data.is_active}
                                 onChange={(checked) => setData('is_active', checked)}
-                                label="Kanal aktif"
-                                description="Pasif kanallara bildirim gönderilmez."
+                                label={t('Kanal aktif')}
+                                description={t(
+                                    'Pasif kanallara bildirim gönderilmez.',
+                                )}
                             />
                         </div>
                     </div>
 
                     <div className="mt-5">
                         <span className="block text-sm font-medium text-slate-700">
-                            Kanal tipi
+                            {t('Kanal tipi')}
                         </span>
                         <div className="mt-2 grid gap-3 sm:grid-cols-3">
                             {types.map((type) => {
@@ -205,16 +214,18 @@ export default function NotificationForm({
 
                 <Card>
                     <h2 className="text-sm font-semibold text-slate-900">
-                        Bağlantı ayarları
+                        {t('Bağlantı ayarları')}
                     </h2>
 
                     <div className="mt-4 space-y-4">
                         {data.type === 'email' && (
                             <Field
-                                label="Alıcılar"
+                                label={t('Alıcılar')}
                                 htmlFor="recipients"
                                 error={errors.recipients}
-                                hint="Birden fazla adresi virgülle ayır. Örn. ekip@example.com, nöbetçi@example.com"
+                                hint={t(
+                                    'Birden fazla adresi virgülle ayır. Örn. ekip@example.com, nöbetçi@example.com',
+                                )}
                             >
                                 <input
                                     id="recipients"
@@ -235,7 +246,7 @@ export default function NotificationForm({
                                     label="Bot token"
                                     htmlFor="bot_token"
                                     error={errors.bot_token}
-                                    hint="@BotFather üzerinden aldığın token."
+                                    hint={t('@BotFather üzerinden aldığın token.')}
                                 >
                                     <input
                                         id="bot_token"
@@ -253,7 +264,9 @@ export default function NotificationForm({
                                     label="Chat ID"
                                     htmlFor="chat_id"
                                     error={errors.chat_id}
-                                    hint="Kanal veya grup ID'si. Örn. -1001234567890"
+                                    hint={t(
+                                        "Kanal veya grup ID'si. Örn. -1001234567890",
+                                    )}
                                 >
                                     <input
                                         id="chat_id"
@@ -275,7 +288,9 @@ export default function NotificationForm({
                                     label="Webhook URL"
                                     htmlFor="webhook-url"
                                     error={errors.url}
-                                    hint="UptimeBot bu adrese JSON POST isteği gönderir."
+                                    hint={t(
+                                        'UptimeBot bu adrese JSON POST isteği gönderir.',
+                                    )}
                                 >
                                     <input
                                         id="webhook-url"
@@ -290,10 +305,12 @@ export default function NotificationForm({
                                 </Field>
 
                                 <Field
-                                    label="İmza anahtarı (opsiyonel)"
+                                    label={t('İmza anahtarı (opsiyonel)')}
                                     htmlFor="webhook-secret"
                                     error={errors.secret}
-                                    hint="Doldurursan istekler X-UptimeBot-Signature başlığı ile HMAC-SHA256 imzalanır."
+                                    hint={t(
+                                        'Doldurursan istekler X-UptimeBot-Signature başlığı ile HMAC-SHA256 imzalanır.',
+                                    )}
                                 >
                                     <input
                                         id="webhook-secret"
@@ -302,7 +319,7 @@ export default function NotificationForm({
                                         onChange={(event) =>
                                             setData('secret', event.target.value)
                                         }
-                                        placeholder="Uzun ve rastgele bir anahtar"
+                                        placeholder={t('Uzun ve rastgele bir anahtar')}
                                         className="w-full font-mono"
                                     />
                                 </Field>
@@ -316,8 +333,12 @@ export default function NotificationForm({
                                 error={errors.webhook_url}
                                 hint={
                                     data.type === 'slack'
-                                        ? 'Slack uygulamasında Incoming Webhooks ile oluşturduğun URL.'
-                                        : 'Discord kanal ayarlarında Integrations > Webhooks ile oluşturduğun URL.'
+                                        ? t(
+                                              'Slack uygulamasında Incoming Webhooks ile oluşturduğun URL.',
+                                          )
+                                        : t(
+                                              'Discord kanal ayarlarında Integrations > Webhooks ile oluşturduğun URL.',
+                                          )
                                 }
                             >
                                 <input
@@ -340,10 +361,12 @@ export default function NotificationForm({
                         {data.type === 'ntfy' && (
                             <>
                                 <Field
-                                    label="Sunucu adresi"
+                                    label={t('Sunucu adresi')}
                                     htmlFor="ntfy-server"
                                     error={errors.ntfy_server}
-                                    hint="Varsayılan genel sunucu: https://ntfy.sh"
+                                    hint={t(
+                                        'Varsayılan genel sunucu: https://ntfy.sh',
+                                    )}
                                 >
                                     <input
                                         id="ntfy-server"
@@ -361,7 +384,9 @@ export default function NotificationForm({
                                     label="Topic"
                                     htmlFor="ntfy-topic"
                                     error={errors.ntfy_topic}
-                                    hint="Sadece harf, rakam, tire ve alt çizgi kullanılabilir."
+                                    hint={t(
+                                        'Sadece harf, rakam, tire ve alt çizgi kullanılabilir.',
+                                    )}
                                 >
                                     <input
                                         id="ntfy-topic"
@@ -370,16 +395,18 @@ export default function NotificationForm({
                                         onChange={(event) =>
                                             setData('ntfy_topic', event.target.value)
                                         }
-                                        placeholder="uptime-bildirimleri"
+                                        placeholder={t('uptime-bildirimleri')}
                                         className="w-full font-mono"
                                     />
                                 </Field>
 
                                 <Field
-                                    label="Erişim tokenı (opsiyonel)"
+                                    label={t('Erişim tokenı (opsiyonel)')}
                                     htmlFor="ntfy-token"
                                     error={errors.ntfy_token}
-                                    hint="Korumalı ntfy sunucuları için Bearer token."
+                                    hint={t(
+                                        'Korumalı ntfy sunucuları için Bearer token.',
+                                    )}
                                 >
                                     <input
                                         id="ntfy-token"
@@ -400,11 +427,13 @@ export default function NotificationForm({
                 <div className="flex items-center justify-end gap-2">
                     <Link href={route('notifications.index')}>
                         <Button variant="secondary" type="button">
-                            Vazgeç
+                            {t('Vazgeç')}
                         </Button>
                     </Link>
                     <Button type="submit" loading={processing}>
-                        {channel ? 'Değişiklikleri kaydet' : 'Kanal oluştur'}
+                        {channel
+                            ? t('Değişiklikleri kaydet')
+                            : t('Kanal oluştur')}
                     </Button>
                 </div>
             </form>

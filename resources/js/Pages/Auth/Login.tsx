@@ -1,6 +1,7 @@
 import Button from '@/Components/ui/Button';
 import Field from '@/Components/ui/Field';
 import GuestLayout from '@/Layouts/GuestLayout';
+import { t } from '@/lib/i18n';
 import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEventHandler } from 'react';
 
@@ -27,14 +28,14 @@ export default function Login({
 
     return (
         <GuestLayout>
-            <Head title="Giriş" />
+            <Head title={t('Giriş')} />
 
             <div className="mb-7">
                 <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-                    Tekrar hoş geldin
+                    {t('Tekrar hoş geldin')}
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
-                    Devam etmek için hesabına giriş yap.
+                    {t('Devam etmek için hesabına giriş yap.')}
                 </p>
             </div>
 
@@ -45,7 +46,7 @@ export default function Login({
             )}
 
             <form onSubmit={submit} className="space-y-4">
-                <Field label="E-posta" htmlFor="email" error={errors.email}>
+                <Field label={t('E-posta')} htmlFor="email" error={errors.email}>
                     <input
                         id="email"
                         type="email"
@@ -59,7 +60,7 @@ export default function Login({
                     />
                 </Field>
 
-                <Field label="Parola" htmlFor="password" error={errors.password}>
+                <Field label={t('Parola')} htmlFor="password" error={errors.password}>
                     <input
                         id="password"
                         type="password"
@@ -83,7 +84,7 @@ export default function Login({
                             }
                             className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900/20"
                         />
-                        Beni hatırla
+                        {t('Beni hatırla')}
                     </label>
 
                     {canResetPassword && (
@@ -91,19 +92,20 @@ export default function Login({
                             href={route('password.request')}
                             className="text-xs font-medium text-slate-500 underline-offset-2 hover:text-slate-900 hover:underline"
                         >
-                            Parolanı mı unuttun?
+                            {t('Parolanı mı unuttun?')}
                         </Link>
                     )}
                 </div>
 
                 <Button type="submit" className="w-full" loading={processing}>
-                    Giriş yap
+                    {t('Giriş yap')}
                 </Button>
             </form>
 
             <p className="mt-6 text-center text-xs leading-5 text-slate-400">
-                Hesabın yok mu? Kullanıcılar yönetici tarafından oluşturulur.
-                Erişim için yöneticinden davet iste.
+                {t(
+                    'Hesabın yok mu? Kullanıcılar yönetici tarafından oluşturulur. Erişim için yöneticinden davet iste.',
+                )}
             </p>
         </GuestLayout>
     );

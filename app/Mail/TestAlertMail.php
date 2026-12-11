@@ -16,7 +16,7 @@ class TestAlertMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'UptimeBot test bildirimi');
+        return new Envelope(subject: __('UptimeBot test bildirimi'));
     }
 
     public function content(): Content

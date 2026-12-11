@@ -1,4 +1,6 @@
 import FlashMessages from '@/Components/FlashMessages';
+import LanguageSwitcher from '@/Components/LanguageSwitcher';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { PageProps } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
@@ -29,16 +31,16 @@ interface NavItem {
 }
 
 const navigation: NavItem[] = [
-    { label: 'Genel Bakış', href: '/dashboard', icon: LayoutDashboard },
-    { label: 'Monitörler', href: '/monitors', icon: Activity },
-    { label: 'Bakım', href: '/maintenance-windows', icon: Wrench },
-    { label: 'Projeler', href: '/projects', icon: FolderKanban },
-    { label: 'Kesintiler', href: '/incidents', icon: TriangleAlert },
-    { label: 'İletişim', href: '/communication', icon: MessageSquare },
-    { label: 'Durum Sayfaları', href: '/status-pages', icon: Globe2 },
-    { label: 'Bildirimler', href: '/notifications', icon: BellRing },
-    { label: 'Ekip', href: '/team', icon: Users, adminOnly: true },
-    { label: 'Ayarlar', href: '/settings', icon: Settings, adminOnly: true },
+    { label: t('Genel Bakış'), href: '/dashboard', icon: LayoutDashboard },
+    { label: t('Monitörler'), href: '/monitors', icon: Activity },
+    { label: t('Bakım'), href: '/maintenance-windows', icon: Wrench },
+    { label: t('Projeler'), href: '/projects', icon: FolderKanban },
+    { label: t('Kesintiler'), href: '/incidents', icon: TriangleAlert },
+    { label: t('İletişim'), href: '/communication', icon: MessageSquare },
+    { label: t('Durum Sayfaları'), href: '/status-pages', icon: Globe2 },
+    { label: t('Bildirimler'), href: '/notifications', icon: BellRing },
+    { label: t('Ekip'), href: '/team', icon: Users, adminOnly: true },
+    { label: t('Ayarlar'), href: '/settings', icon: Settings, adminOnly: true },
 ];
 
 function initials(name: string): string {
@@ -96,7 +98,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
             <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
                 <div className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-600">
-                    İzleme
+                    {t('İzleme')}
                 </div>
                 {items.map((item) => {
                     const Icon = item.icon;
@@ -144,7 +146,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         <Link
                             href={route('profile.edit')}
                             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
-                            title="Profil"
+                            title={t('Profil')}
                         >
                             <Settings className="h-4 w-4" />
                         </Link>
@@ -152,13 +154,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                             type="button"
                             onClick={() => router.post(route('logout'))}
                             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
-                            title="Çıkış yap"
+                            title={t('Çıkış yap')}
                         >
                             <LogOut className="h-4 w-4" />
                         </button>
                     </div>
                 </div>
             )}
+
+            <div className="border-t border-white/5 px-3 py-2">
+                <LanguageSwitcher tone="dark" className="w-full justify-between" />
+            </div>
 
             <div className="border-t border-white/5 px-3 pb-3 pt-2">
                 <div className="text-center text-[10px] uppercase tracking-widest text-slate-500">
@@ -178,7 +184,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 <div className="fixed inset-0 z-50 lg:hidden">
                     <button
                         type="button"
-                        aria-label="Menüyü kapat"
+                        aria-label={t('Menüyü kapat')}
                         onClick={() => setOpen(false)}
                         className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
                     />

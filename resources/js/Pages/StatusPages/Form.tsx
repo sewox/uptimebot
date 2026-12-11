@@ -4,6 +4,7 @@ import Card from '@/Components/ui/Card';
 import Field from '@/Components/ui/Field';
 import PageHeader from '@/Components/ui/PageHeader';
 import Toggle from '@/Components/ui/Toggle';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { Head, Link, useForm } from '@inertiajs/react';
 import {
@@ -112,17 +113,23 @@ export default function StatusPageForm({
         <AppLayout>
             <Head
                 title={
-                    statusPage ? 'Durum sayfasını düzenle' : 'Yeni durum sayfası'
+                    statusPage
+                        ? t('Durum sayfasını düzenle')
+                        : t('Yeni durum sayfası')
                 }
             />
 
             <PageHeader
                 title={
-                    statusPage ? 'Durum sayfasını düzenle' : 'Yeni durum sayfası'
+                    statusPage
+                        ? t('Durum sayfasını düzenle')
+                        : t('Yeni durum sayfası')
                 }
-                description="Herkese açık, markalı bir durum sayfası oluştur."
+                description={t(
+                    'Herkese açık, markalı bir durum sayfası oluştur.',
+                )}
                 backHref={route('status-pages.index')}
-                backLabel="Durum sayfaları"
+                backLabel={t('Durum sayfaları')}
                 actions={
                     statusPage?.slug ? (
                         <a
@@ -132,7 +139,7 @@ export default function StatusPageForm({
                         >
                             <Button variant="secondary" size="sm">
                                 <ExternalLink className="h-3.5 w-3.5" />
-                                Sayfayı aç
+                                {t('Sayfayı aç')}
                             </Button>
                         </a>
                     ) : undefined
@@ -143,12 +150,12 @@ export default function StatusPageForm({
                 <div className="grid gap-5 lg:grid-cols-3">
                     <Card className="lg:col-span-2">
                         <h2 className="text-sm font-semibold text-slate-900">
-                            Sayfa bilgileri
+                            {t('Sayfa bilgileri')}
                         </h2>
 
                         <div className="mt-4 grid gap-4 sm:grid-cols-2">
                             <Field
-                                label="Sayfa adı"
+                                label={t('Sayfa adı')}
                                 htmlFor="page-name"
                                 error={errors.name}
                             >
@@ -159,16 +166,18 @@ export default function StatusPageForm({
                                     onChange={(event) =>
                                         setData('name', event.target.value)
                                     }
-                                    placeholder="Örn. EchoMind Durumu"
+                                    placeholder={t('Örn. EchoMind Durumu')}
                                     className="w-full"
                                 />
                             </Field>
 
                             <Field
-                                label="URL adresi"
+                                label={t('URL adresi')}
                                 htmlFor="page-slug"
                                 error={errors.slug}
-                                hint="Boş bırakılırsa sayfa adından üretilir."
+                                hint={t(
+                                    'Boş bırakılırsa sayfa adından üretilir.',
+                                )}
                             >
                                 <div className="flex items-center rounded-lg border border-slate-300 bg-white shadow-sm focus-within:border-slate-400 focus-within:ring-2 focus-within:ring-slate-900/10">
                                     <span className="pl-3 text-xs text-slate-400">
@@ -188,7 +197,7 @@ export default function StatusPageForm({
                             </Field>
 
                             <Field
-                                label="Başlık"
+                                label={t('Başlık')}
                                 htmlFor="page-headline"
                                 error={errors.headline}
                                 className="sm:col-span-2"
@@ -200,13 +209,15 @@ export default function StatusPageForm({
                                     onChange={(event) =>
                                         setData('headline', event.target.value)
                                     }
-                                    placeholder="EchoMind servislerinin güncel durumu"
+                                    placeholder={t(
+                                        'EchoMind servislerinin güncel durumu',
+                                    )}
                                     className="w-full"
                                 />
                             </Field>
 
                             <Field
-                                label="Açıklama"
+                                label={t('Açıklama')}
                                 htmlFor="page-description"
                                 error={errors.description}
                                 className="sm:col-span-2"
@@ -218,7 +229,7 @@ export default function StatusPageForm({
                                     onChange={(event) =>
                                         setData('description', event.target.value)
                                     }
-                                    placeholder="Bu sayfa neyi gösteriyor?"
+                                    placeholder={t('Bu sayfa neyi gösteriyor?')}
                                     className="w-full"
                                 />
                             </Field>
@@ -227,10 +238,13 @@ export default function StatusPageForm({
 
                     <Card>
                         <h2 className="text-sm font-semibold text-slate-900">
-                            Görünüm
+                            {t('Görünüm')}
                         </h2>
 
-                        <Field label="Vurgu rengi" error={errors.accent_color}>
+                        <Field
+                            label={t('Vurgu rengi')}
+                            error={errors.accent_color}
+                        >
                             <div className="flex flex-wrap gap-2">
                                 {accentOptions.map((color) => (
                                     <button
@@ -252,7 +266,7 @@ export default function StatusPageForm({
 
                         <div className="mt-4">
                             <Field
-                                label="Özel renk"
+                                label={t('Özel renk')}
                                 htmlFor="accent-color"
                                 error={errors.accent_color}
                             >
@@ -282,8 +296,10 @@ export default function StatusPageForm({
                                 onChange={(checked) =>
                                     setData('is_published', checked)
                                 }
-                                label="Sayfa yayında"
-                                description="Kapalıyken ziyaretçiler 404 görür."
+                                label={t('Sayfa yayında')}
+                                description={t(
+                                    'Kapalıyken ziyaretçiler 404 görür.',
+                                )}
                             />
                         </div>
 
@@ -299,21 +315,23 @@ export default function StatusPageForm({
                     <div className="flex items-center justify-between">
                         <div>
                             <h2 className="text-sm font-semibold text-slate-900">
-                                Monitörler
+                                {t('Monitörler')}
                             </h2>
                             <p className="mt-1 text-xs text-slate-500">
-                                Sayfada gösterilecek monitörleri seç ve sırala.
+                                {t('Sayfada gösterilecek monitörleri seç ve sırala.')}
                             </p>
                         </div>
                         <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-                            {data.monitors.length} seçili
+                            {t(':count seçili', {
+                                count: data.monitors.length,
+                            })}
                         </span>
                     </div>
 
                     <div className="mt-4 grid gap-5 lg:grid-cols-2">
                         <div>
                             <div className="mb-2 text-[11px] font-medium uppercase tracking-wide text-slate-400">
-                                Tüm monitörler
+                                {t('Tüm monitörler')}
                             </div>
                             <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
                                 {monitors.map((monitor) => {
@@ -381,12 +399,12 @@ export default function StatusPageForm({
 
                         <div>
                             <div className="mb-2 text-[11px] font-medium uppercase tracking-wide text-slate-400">
-                                Sayfada gösterilecekler (sıralı)
+                                {t('Sayfada gösterilecekler (sıralı)')}
                             </div>
 
                             {selectedMonitors.length === 0 ? (
                                 <div className="flex h-32 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-400">
-                                    Soldan monitör ekle.
+                                    {t('Soldan monitör ekle.')}
                                 </div>
                             ) : (
                                 <div className="space-y-2">
@@ -412,7 +430,7 @@ export default function StatusPageForm({
                                                 onClick={() => moveMonitor(index, -1)}
                                                 disabled={index === 0}
                                                 className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
-                                                title="Yukarı taşı"
+                                                title={t('Yukarı taşı')}
                                             >
                                                 <ArrowUp className="h-3.5 w-3.5" />
                                             </button>
@@ -424,7 +442,7 @@ export default function StatusPageForm({
                                                     selectedMonitors.length - 1
                                                 }
                                                 className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
-                                                title="Aşağı taşı"
+                                                title={t('Aşağı taşı')}
                                             >
                                                 <ArrowDown className="h-3.5 w-3.5" />
                                             </button>
@@ -434,7 +452,7 @@ export default function StatusPageForm({
                                                     removeMonitor(monitor.id)
                                                 }
                                                 className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                                                title="Kaldır"
+                                                title={t('Kaldır')}
                                             >
                                                 <X className="h-3.5 w-3.5" />
                                             </button>
@@ -455,11 +473,13 @@ export default function StatusPageForm({
                 <div className="flex items-center justify-end gap-2">
                     <Link href={route('status-pages.index')}>
                         <Button variant="secondary" type="button">
-                            Vazgeç
+                            {t('Vazgeç')}
                         </Button>
                     </Link>
                     <Button type="submit" loading={processing}>
-                        {statusPage ? 'Değişiklikleri kaydet' : 'Sayfayı oluştur'}
+                        {statusPage
+                            ? t('Değişiklikleri kaydet')
+                            : t('Sayfayı oluştur')}
                     </Button>
                 </div>
             </form>

@@ -31,9 +31,9 @@ class StatusPageIncidentMail extends Mailable
         $monitorName = $this->incident->monitor->name;
 
         $subject = match ($this->event) {
-            'opened' => "[KESİNTİ] {$monitorName}",
-            'resolved' => "[DÜZELDİ] {$monitorName}",
-            default => "[GÜNCELLEME] {$monitorName}",
+            'opened' => __('[KESİNTİ] :monitor', ['monitor' => $monitorName]),
+            'resolved' => __('[DÜZELDİ] :monitor', ['monitor' => $monitorName]),
+            default => __('[GÜNCELLEME] :monitor', ['monitor' => $monitorName]),
         };
 
         return new Envelope(subject: $subject);

@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HeartbeatController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\IncidentUpdateController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MaintenanceWindowController;
 use App\Http\Controllers\MonitorController;
 use App\Http\Controllers\NotificationChannelController;
@@ -33,6 +34,10 @@ Route::get('/status/subscribe/verify/{token}', [StatusPageSubscriptionController
 Route::get('/status/subscribe/unsubscribe/{token}', [StatusPageSubscriptionController::class, 'unsubscribe'])
     ->name('status.subscribe.unsubscribe');
 Route::get('/ping/{token}', HeartbeatController::class)->name('heartbeat.ping');
+
+Route::post('/locale', [LocaleController::class, 'update'])
+    ->middleware('throttle:30,1')
+    ->name('locale.update');
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');

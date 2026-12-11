@@ -47,7 +47,7 @@ class TeamController extends Controller
             'email_verified_at' => now(),
         ])->save();
 
-        return back()->with('success', 'Kullanıcı oluşturuldu.');
+        return back()->with('success', __('Kullanıcı oluşturuldu.'));
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -57,27 +57,27 @@ class TeamController extends Controller
         ]);
 
         if ($user->is_admin && ! $data['is_admin'] && $this->adminCount() <= 1) {
-            return back()->with('error', 'Son yöneticinin yetkisi kaldırılamaz.');
+            return back()->with('error', __('Son yöneticinin yetkisi kaldırılamaz.'));
         }
 
         $user->forceFill(['is_admin' => $data['is_admin']])->save();
 
-        return back()->with('success', 'Kullanıcı yetkisi güncellendi.');
+        return back()->with('success', __('Kullanıcı yetkisi güncellendi.'));
     }
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
         if ($user->id === $request->user()->id) {
-            return back()->with('error', 'Kendi hesabınızı silemezsiniz.');
+            return back()->with('error', __('Kendi hesabınızı silemezsiniz.'));
         }
 
         if ($user->is_admin && $this->adminCount() <= 1) {
-            return back()->with('error', 'Son yönetici silinemez.');
+            return back()->with('error', __('Son yönetici silinemez.'));
         }
 
         $user->delete();
 
-        return back()->with('success', 'Kullanıcı silindi.');
+        return back()->with('success', __('Kullanıcı silindi.'));
     }
 
     private function adminCount(): int

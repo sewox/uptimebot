@@ -1,6 +1,7 @@
 import Button from '@/Components/ui/Button';
 import Field from '@/Components/ui/Field';
 import GuestLayout from '@/Layouts/GuestLayout';
+import { t } from '@/lib/i18n';
 import { Head, useForm } from '@inertiajs/react';
 import type { FormEventHandler } from 'react';
 
@@ -19,19 +20,21 @@ export default function ConfirmPassword() {
 
     return (
         <GuestLayout>
-            <Head title="Parola doğrulama" />
+            <Head title={t('Parola doğrulama')} />
 
             <div className="mb-7">
                 <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-                    Parolanı doğrula
+                    {t('Parolanı doğrula')}
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-slate-500">
-                    Burası güvenli bir alan. Devam etmek için parolanı tekrar gir.
+                    {t(
+                        'Burası güvenli bir alan. Devam etmek için parolanı tekrar gir.',
+                    )}
                 </p>
             </div>
 
             <form onSubmit={submit} className="space-y-4">
-                <Field label="Parola" htmlFor="password" error={errors.password}>
+                <Field label={t('Parola')} htmlFor="password" error={errors.password}>
                     <input
                         id="password"
                         type="password"
@@ -46,7 +49,7 @@ export default function ConfirmPassword() {
                 </Field>
 
                 <Button type="submit" className="w-full" loading={processing}>
-                    Doğrula
+                    {t('Doğrula')}
                 </Button>
             </form>
         </GuestLayout>

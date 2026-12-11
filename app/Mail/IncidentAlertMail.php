@@ -22,8 +22,8 @@ class IncidentAlertMail extends Mailable
     {
         $monitorName = $this->incident->monitor->name;
         $subject = $this->event === 'incident_opened'
-            ? "[KESİNTİ] {$monitorName} çevrimdışı"
-            : "[DÜZELDİ] {$monitorName} yeniden çevrimiçi";
+            ? __('[KESİNTİ] :monitor çevrimdışı', ['monitor' => $monitorName])
+            : __('[DÜZELDİ] :monitor yeniden çevrimiçi', ['monitor' => $monitorName]);
 
         return new Envelope(subject: $subject);
     }

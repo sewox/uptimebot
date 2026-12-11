@@ -11,9 +11,9 @@ enum MonitorStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Bekliyor',
-            self::Up => 'Çalışıyor',
-            self::Down => 'Kesinti',
+            self::Pending => __('Bekliyor'),
+            self::Up => __('Çalışıyor'),
+            self::Down => __('Kesinti'),
         };
     }
 }
