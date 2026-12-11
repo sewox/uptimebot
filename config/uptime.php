@@ -23,5 +23,12 @@ return [
     'updates' => [
         'repository' => env('UPTIMEBOT_UPDATE_REPOSITORY', 'sewox/uptimebot'),
         'check_interval' => env('UPTIMEBOT_UPDATE_CHECK_CRON', '0 23 * * 0'),
+
+        /*
+        | Güncelleme sonrası sunucuda çalıştırılması gereken komut.
+        | Boş bırakılırsa çalışma ortamına göre varsayılan önerilir
+        | (Kubernetes: rollout, Docker: compose, diğer: git pull).
+        */
+        'deploy_command' => env('UPTIMEBOT_UPDATE_DEPLOY_COMMAND'),
     ],
 ];

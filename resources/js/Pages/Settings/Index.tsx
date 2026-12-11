@@ -13,6 +13,8 @@ interface SettingsProps {
         current_version: string;
         code_version: string;
         needs_rebuild: boolean;
+        environment: string;
+        deploy_command: string;
         latest_version: string | null;
         available: boolean;
         last_checked_at: string | null;
@@ -23,8 +25,11 @@ interface SettingsProps {
 
 type UpdatePhase = 'idle' | 'checking' | 'updating';
 
-const SERVER_COMMANDS = `~/uptimebot/deploy.sh
-# (yedek adımlar: git pull && docker compose up -d --build --wait)`;
+const environmentLabels: Record<string, string> = {
+    kubernetes: 'Kubernetes',
+    docker: 'Docker',
+    other: 'Diğer',
+};
 
 export default function Settings({
     update,
@@ -63,7 +68,7 @@ export default function Settings({
 
     const copyCommands = async (): Promise<void> => {
         try {
-            await navigator.clipboard.writeText(SERVER_COMMANDS);
+            await navigator.clipboard.writeText(update.deploy_command);
             setCommandsCopied(true);
             window.setTimeout(() => setCommandsCopied(false), 1600);
         } catch {
@@ -225,9 +230,24 @@ export default function Settings({
                                             },
                                         )}
                                     </p>
+                                    <p className="mt-2 text-[11px] leading-5 text-amber-700">
+                                        {t('Çalışma ortamı:')}{' '}
+                                        {t(
+                                            environmentLabels[
+                                                update.environment
+                                            ] ?? update.environment,
+                                        )}
+                                    </p>
+                                    {update.environment === 'kubernetes' && (
+                                        <p className="mt-1 text-[11px] leading-5 text-amber-700">
+                                            {t(
+                                                "Kubernetes ortamındasın: önce yeni kodu imaja build edip registry'ye gönder, sonra deployment'ı güncelle.",
+                                            )}
+                                        </p>
+                                    )}
                                     <div className="mt-3 flex items-start gap-2">
                                         <pre className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-slate-900 px-3 py-2 font-mono text-xs leading-5 text-slate-100">
-                                            {SERVER_COMMANDS}
+                                            {update.deploy_command}
                                         </pre>
                                         <Button
                                             variant="secondary"

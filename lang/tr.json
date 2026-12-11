@@ -665,5 +665,8 @@
     "Kod henüz güncellenmedi": "Kod henüz güncellenmedi",
     "Veritabanı v:current olarak işaretlendi ancak çalışan kod v:code. Yeni sürümün özelliklerini görmek için sunucuda kodu güncelleyip servisi yeniden başlatmalısın:": "Veritabanı v:current olarak işaretlendi ancak çalışan kod v:code. Yeni sürümün özelliklerini görmek için sunucuda kodu güncelleyip servisi yeniden başlatmalısın:",
     "Sunucuda yapman gerekenler": "Sunucuda yapman gerekenler",
-    "Bu işlem yalnızca migrationları çalıştırır ve sürümü kaydeder; sunucudaki kodu değiştirmez. Yeni kod için sunucuda git pull + docker compose up -d --build gerekir.": "Bu işlem yalnızca migrationları çalıştırır ve sürümü kaydeder; sunucudaki kodu değiştirmez. Yeni kod için sunucuda git pull + docker compose up -d --build gerekir."
+    "Bu işlem yalnızca migrationları çalıştırır ve sürümü kaydeder; sunucudaki kodu değiştirmez. Yeni kod için sunucuda git pull + docker compose up -d --build gerekir.": "Bu işlem yalnızca migrationları çalıştırır ve sürümü kaydeder; sunucudaki kodu değiştirmez. Yeni kod için sunucuda git pull + docker compose up -d --build gerekir.",
+    "Çalışma ortamı:": "Çalışma ortamı:",
+    "Diğer": "Diğer",
+    "Kubernetes ortamındasın: önce yeni kodu imaja build edip registry'ye gönder, sonra deployment'ı güncelle.": "Kubernetes ortamındasın: önce yeni kodu imaja build edip registry'ye gönder, sonra deployment'ı güncelle."
 }
