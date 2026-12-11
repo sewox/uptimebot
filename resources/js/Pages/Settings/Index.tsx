@@ -23,8 +23,8 @@ interface SettingsProps {
 
 type UpdatePhase = 'idle' | 'checking' | 'updating';
 
-const SERVER_COMMANDS = `git pull
-docker compose up -d --build --wait`;
+const SERVER_COMMANDS = `~/uptimebot/deploy.sh
+# (yedek adımlar: git pull && docker compose up -d --build --wait)`;
 
 export default function Settings({
     update,
