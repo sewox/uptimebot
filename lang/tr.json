@@ -652,5 +652,18 @@
     "Aktif Kanal": "Aktif Kanal",
     "Aktif Bakım": "Aktif Bakım",
     "Planlanan": "Planlanan",
-    "Tamamlanan": "Tamamlanan"
+    "Tamamlanan": "Tamamlanan",
+    "Uygulama v:latest sürümüne güncellendi. Yeni kodun etkinleşmesi için sunucuda \"git pull && docker compose up -d --build\" çalıştır.": "Uygulama v:latest sürümüne güncellendi. Yeni kodun etkinleşmesi için sunucuda \"git pull && docker compose up -d --build\" çalıştır.",
+    "Uygulama zaten güncel": "Uygulama zaten güncel",
+    "Güncelleme uygulanıyor": "Güncelleme uygulanıyor",
+    "Güncellemeler kontrol ediliyor": "Güncellemeler kontrol ediliyor",
+    "Son sürüm kontrol ediliyor": "Son sürüm kontrol ediliyor",
+    "En son sürüm bulunuyor": "En son sürüm bulunuyor",
+    "Veritabanı migrationları çalıştırılıyor": "Veritabanı migrationları çalıştırılıyor",
+    "Yeni sürüm kayda damgalanıyor": "Yeni sürüm kayda damgalanıyor",
+    "İşlem bitene kadar bu sayfayı kapatma.": "İşlem bitene kadar bu sayfayı kapatma.",
+    "Kod henüz güncellenmedi": "Kod henüz güncellenmedi",
+    "Veritabanı v:current olarak işaretlendi ancak çalışan kod v:code. Yeni sürümün özelliklerini görmek için sunucuda kodu güncelleyip servisi yeniden başlatmalısın:": "Veritabanı v:current olarak işaretlendi ancak çalışan kod v:code. Yeni sürümün özelliklerini görmek için sunucuda kodu güncelleyip servisi yeniden başlatmalısın:",
+    "Sunucuda yapman gerekenler": "Sunucuda yapman gerekenler",
+    "Bu işlem yalnızca migrationları çalıştırır ve sürümü kaydeder; sunucudaki kodu değiştirmez. Yeni kod için sunucuda git pull + docker compose up -d --build gerekir.": "Bu işlem yalnızca migrationları çalıştırır ve sürümü kaydeder; sunucudaki kodu değiştirmez. Yeni kod için sunucuda git pull + docker compose up -d --build gerekir."
 }

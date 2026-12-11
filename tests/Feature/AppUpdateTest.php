@@ -146,9 +146,29 @@ class AppUpdateTest extends TestCase
         $response->assertInertia(function (AssertableInertia $page): bool {
             $page->component('Settings/Index')
                 ->where('update.current_version', '1.0.0')
+                ->where('update.code_version', (string) config('app.version'))
+                ->where('update.needs_rebuild', false)
                 ->where('update.latest_version', '2.0.0')
                 ->where('update.available', true)
                 ->where('update.last_checked_at', '2026-12-08T10:00:00+00:00');
+
+            return true;
+        });
+    }
+
+    public function test_settings_flags_needs_rebuild_when_stamped_version_is_ahead_of_code(): void
+    {
+        config(['app.version' => '1.0.0']);
+        AppVersion::factory()->create(['version' => '2.0.0']);
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->actingAs($admin)->get(route('settings.index'));
+
+        $response->assertInertia(function (AssertableInertia $page): bool {
+            $page->component('Settings/Index')
+                ->where('update.current_version', '2.0.0')
+                ->where('update.code_version', '1.0.0')
+                ->where('update.needs_rebuild', true);
 
             return true;
         });

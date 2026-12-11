@@ -62,6 +62,6 @@ class UpdateController extends Controller
             return back()->with('error', __('Güncelleme başarısız oldu; v:current sürümüne geri dönüldü.', ['current' => $current]));
         }
 
-        return back()->with('success', __('Uygulama v:latest sürümüne güncellendi.', ['latest' => $latest]));
+        return back()->with('success', __('Uygulama v:latest sürümüne güncellendi. Yeni kodun etkinleşmesi için sunucuda "git pull && docker compose up -d --build" çalıştır.', ['latest' => $latest]));
     }
 }
