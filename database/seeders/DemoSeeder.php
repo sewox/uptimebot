@@ -158,7 +158,7 @@ class DemoSeeder extends Seeder
                         'total_checks' => $total,
                         'successful_checks' => $successful,
                         'avg_response_time_ms' => $data['response'] !== null
-                            ? $data['response'] + fake()->numberBetween(-25, 40)
+                            ? $data['response'] + random_int(-25, 40)
                             : null,
                     ],
                 );
@@ -187,7 +187,7 @@ class DemoSeeder extends Seeder
                         'monitor_id' => $monitor->id,
                         'status' => MonitorStatus::Up->value,
                         'status_code' => 200,
-                        'response_time_ms' => $base + fake()->numberBetween(-30, 90),
+                        'response_time_ms' => $base + random_int(-30, 90),
                         'error_message' => null,
                         'checked_at' => now()->subMinutes($minutesAgo),
                         'created_at' => now(),
