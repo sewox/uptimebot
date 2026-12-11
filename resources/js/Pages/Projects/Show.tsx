@@ -4,6 +4,7 @@ import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import EmptyState from '@/Components/ui/EmptyState';
 import PageHeader from '@/Components/ui/PageHeader';
+import { t } from '@/lib/i18n';
 import { formatUptime } from '@/lib/utils';
 import type { Monitor, Project } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -25,15 +26,15 @@ export default function ProjectShow({ project, monitors }: ProjectShowProps) {
 
             <PageHeader
                 title={project.name}
-                description={project.description || 'Bu projedeki tüm monitörler.'}
+                description={project.description || t('Bu projedeki tüm monitörler.')}
                 backHref={route('projects.index')}
-                backLabel="Projeler"
+                backLabel={t('Projeler')}
                 actions={
                     <>
                         <Link href={route('projects.index')}>
                             <Button variant="secondary" size="sm">
                                 <Pencil className="h-3.5 w-3.5" />
-                                Projeyi düzenle
+                                {t('Projeyi düzenle')}
                             </Button>
                         </Link>
                         <Link
@@ -41,7 +42,7 @@ export default function ProjectShow({ project, monitors }: ProjectShowProps) {
                         >
                             <Button size="sm">
                                 <Plus className="h-3.5 w-3.5" />
-                                Yeni Monitör
+                                {t('Yeni Monitör')}
                             </Button>
                         </Link>
                     </>
@@ -58,7 +59,7 @@ export default function ProjectShow({ project, monitors }: ProjectShowProps) {
                     </span>
                     <div>
                         <div className="text-[10px] uppercase tracking-wide text-slate-400">
-                            Monitör
+                            {t('Monitör')}
                         </div>
                         <div className="text-lg font-semibold text-slate-900">
                             {monitors.length}
@@ -68,7 +69,7 @@ export default function ProjectShow({ project, monitors }: ProjectShowProps) {
 
                 <Card className="p-4">
                     <div className="text-[10px] uppercase tracking-wide text-slate-400">
-                        Aktif kesinti
+                        {t('Aktif kesinti')}
                     </div>
                     <div
                         className={`mt-1 text-lg font-semibold ${
@@ -81,7 +82,7 @@ export default function ProjectShow({ project, monitors }: ProjectShowProps) {
 
                 <Card className="p-4">
                     <div className="text-[10px] uppercase tracking-wide text-slate-400">
-                        30 günlük uptime
+                        {t('30 günlük uptime')}
                     </div>
                     <div className="mt-1 text-lg font-semibold text-slate-900">
                         {formatUptime(project.uptime_30d)}
@@ -92,15 +93,15 @@ export default function ProjectShow({ project, monitors }: ProjectShowProps) {
             {monitors.length === 0 ? (
                 <EmptyState
                     icon={Activity}
-                    title="Bu projede monitör yok"
-                    description="İlk monitörü ekleyerek bu projeyi izlemeye başla."
+                    title={t('Bu projede monitör yok')}
+                    description={t('İlk monitörü ekleyerek bu projeyi izlemeye başla.')}
                     action={
                         <Link
                             href={route('monitors.create', { project: project.id })}
                         >
                             <Button>
                                 <Plus className="h-4 w-4" />
-                                Monitör Ekle
+                                {t('Monitör Ekle')}
                             </Button>
                         </Link>
                     }

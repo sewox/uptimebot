@@ -3,6 +3,7 @@ import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import EmptyState from '@/Components/ui/EmptyState';
 import PageHeader from '@/Components/ui/PageHeader';
+import { t } from '@/lib/i18n';
 import type { StatusPage } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import {
@@ -35,16 +36,18 @@ export default function StatusPagesIndex({ statusPages }: StatusPagesIndexProps)
 
     return (
         <AppLayout>
-            <Head title="Durum Sayfaları" />
+            <Head title={t('Durum Sayfaları')} />
 
             <PageHeader
-                title="Durum Sayfaları"
-                description="Müşterilerine gösterebileceğin, markalı ve herkese açık durum sayfaları."
+                title={t('Durum Sayfaları')}
+                description={t(
+                    'Müşterilerine gösterebileceğin, markalı ve herkese açık durum sayfaları.',
+                )}
                 actions={
                     <Link href={route('status-pages.create')}>
                         <Button>
                             <Plus className="h-4 w-4" />
-                            Yeni Durum Sayfası
+                            {t('Yeni Durum Sayfası')}
                         </Button>
                     </Link>
                 }
@@ -53,13 +56,15 @@ export default function StatusPagesIndex({ statusPages }: StatusPagesIndexProps)
             {statusPages.length === 0 ? (
                 <EmptyState
                     icon={Globe2}
-                    title="Henüz durum sayfası yok"
-                    description="Seçtiğin monitörleri herkese açık, markalı bir sayfada yayınla."
+                    title={t('Henüz durum sayfası yok')}
+                    description={t(
+                        'Seçtiğin monitörleri herkese açık, markalı bir sayfada yayınla.',
+                    )}
                     action={
                         <Link href={route('status-pages.create')}>
                             <Button>
                                 <Plus className="h-4 w-4" />
-                                Durum Sayfası Oluştur
+                                {t('Durum Sayfası Oluştur')}
                             </Button>
                         </Link>
                     }
@@ -92,18 +97,26 @@ export default function StatusPagesIndex({ statusPages }: StatusPagesIndexProps)
                                             : 'bg-slate-100 text-slate-500'
                                     }`}
                                 >
-                                    {page.is_published ? 'Yayında' : 'Taslak'}
+                                    {page.is_published
+                                        ? t('Yayında')
+                                        : t('Taslak')}
                                 </span>
                             </div>
 
                             <p className="mt-3 line-clamp-2 min-h-[32px] text-xs leading-5 text-slate-500">
-                                {page.headline || page.description || 'Açıklama yok.'}
+                                {page.headline ||
+                                    page.description ||
+                                    t('Açıklama yok.')}
                             </p>
 
                             <div className="mt-3 text-[11px] text-slate-400">
-                                {page.monitors_count ?? 0} monitör yayınlanıyor
+                                {t(':count monitör yayınlanıyor', {
+                                    count: page.monitors_count ?? 0,
+                                })}
                                 {page.subscribers_count
-                                    ? ` · ${page.subscribers_count} abone`
+                                    ? t(' · :count abone', {
+                                          count: page.subscribers_count,
+                                      })
                                     : ''}
                             </div>
 
@@ -117,7 +130,7 @@ export default function StatusPagesIndex({ statusPages }: StatusPagesIndexProps)
                                             className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
                                         >
                                             <ExternalLink className="h-3.5 w-3.5" />
-                                            Aç
+                                            {t('Aç')}
                                         </a>
                                         <button
                                             type="button"
@@ -130,8 +143,8 @@ export default function StatusPagesIndex({ statusPages }: StatusPagesIndexProps)
                                                 <Copy className="h-3.5 w-3.5" />
                                             )}
                                             {copiedId === page.id
-                                                ? 'Kopyalandı'
-                                                : 'Bağlantıyı kopyala'}
+                                                ? t('Kopyalandı')
+                                                : t('Bağlantıyı kopyala')}
                                         </button>
                                     </>
                                 )}
@@ -150,7 +163,10 @@ export default function StatusPagesIndex({ statusPages }: StatusPagesIndexProps)
                                     onClick={() => {
                                         if (
                                             window.confirm(
-                                                `${page.name} durum sayfası silinecek. Emin misin?`,
+                                                t(
+                                                    ':name durum sayfası silinecek. Emin misin?',
+                                                    { name: page.name },
+                                                ),
                                             )
                                         ) {
                                             router.delete(

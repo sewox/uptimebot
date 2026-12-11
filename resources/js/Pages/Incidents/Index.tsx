@@ -3,6 +3,7 @@ import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import EmptyState from '@/Components/ui/EmptyState';
 import PageHeader from '@/Components/ui/PageHeader';
+import { t } from '@/lib/i18n';
 import { formatDateTime, formatDuration, timeAgo } from '@/lib/utils';
 import type { Incident, Paginated } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -50,25 +51,25 @@ export default function IncidentsIndex({
 
     const statCards = [
         {
-            label: 'Toplam kesinti',
+            label: t('Toplam kesinti'),
             value: stats.total.toString(),
             icon: TriangleAlert,
             tone: 'bg-slate-100 text-slate-600',
         },
         {
-            label: 'Devam eden',
+            label: t('Devam eden'),
             value: stats.open.toString(),
             icon: Clock3,
             tone: 'bg-rose-50 text-rose-600',
         },
         {
-            label: 'Ort. süre',
+            label: t('Ort. süre'),
             value: formatDuration(stats.avg_duration_seconds),
             icon: Timer,
             tone: 'bg-amber-50 text-amber-600',
         },
         {
-            label: 'Toplam kesinti süresi',
+            label: t('Toplam kesinti süresi'),
             value: formatDuration(stats.total_downtime_seconds),
             icon: CheckCircle2,
             tone: 'bg-emerald-50 text-emerald-600',
@@ -83,11 +84,11 @@ export default function IncidentsIndex({
 
     return (
         <AppLayout>
-            <Head title="Kesintiler" />
+            <Head title={t('Kesintiler')} />
 
             <PageHeader
-                title="Kesintiler"
-                description="Tüm monitörlerdeki kesinti ve düzelme kayıtları."
+                title={t('Kesintiler')}
+                description={t('Tüm monitörlerdeki kesinti ve düzelme kayıtları.')}
             />
 
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -122,9 +123,9 @@ export default function IncidentsIndex({
                     }
                     className="sm:w-44"
                 >
-                    <option value="">Tüm durumlar</option>
-                    <option value="open">Devam eden</option>
-                    <option value="resolved">Çözülen</option>
+                    <option value="">{t('Tüm durumlar')}</option>
+                    <option value="open">{t('Devam eden')}</option>
+                    <option value="resolved">{t('Çözülen')}</option>
                 </select>
 
                 <select
@@ -134,7 +135,7 @@ export default function IncidentsIndex({
                     }
                     className="flex-1 sm:max-w-xs"
                 >
-                    <option value="">Tüm monitörler</option>
+                    <option value="">{t('Tüm monitörler')}</option>
                     {monitors.map((monitor) => (
                         <option key={monitor.id} value={monitor.id}>
                             {monitor.name}
@@ -148,7 +149,7 @@ export default function IncidentsIndex({
                         size="sm"
                         onClick={() => router.get(route('incidents.index'))}
                     >
-                        Filtreleri temizle
+                        {t('Filtreleri temizle')}
                     </Button>
                 )}
             </div>
@@ -157,8 +158,8 @@ export default function IncidentsIndex({
                 <div className="mt-4">
                     <EmptyState
                         icon={CheckCircle2}
-                        title="Kesinti bulunamadı"
-                        description="Seçili filtrelerde kayıtlı bir kesinti yok. Bu iyi haber."
+                        title={t('Kesinti bulunamadı')}
+                        description={t('Seçili filtrelerde kayıtlı bir kesinti yok. Bu iyi haber.')}
                     />
                 </div>
             ) : (
@@ -167,11 +168,11 @@ export default function IncidentsIndex({
                         <table className="min-w-full divide-y divide-slate-100 text-sm">
                             <thead className="bg-slate-50/70">
                                 <tr className="text-left text-[11px] uppercase tracking-wide text-slate-400">
-                                    <th className="px-5 py-3 font-medium">Durum</th>
-                                    <th className="px-5 py-3 font-medium">Monitör</th>
-                                    <th className="px-5 py-3 font-medium">Sebep</th>
-                                    <th className="px-5 py-3 font-medium">Başlangıç</th>
-                                    <th className="px-5 py-3 font-medium">Süre</th>
+                                    <th className="px-5 py-3 font-medium">{t('Durum')}</th>
+                                    <th className="px-5 py-3 font-medium">{t('Monitör')}</th>
+                                    <th className="px-5 py-3 font-medium">{t('Sebep')}</th>
+                                    <th className="px-5 py-3 font-medium">{t('Başlangıç')}</th>
+                                    <th className="px-5 py-3 font-medium">{t('Süre')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
@@ -204,8 +205,8 @@ export default function IncidentsIndex({
                                                     }`}
                                                 />
                                                 {incident.status === 'open'
-                                                    ? 'Devam ediyor'
-                                                    : 'Çözüldü'}
+                                                    ? t('Devam ediyor')
+                                                    : t('Çözüldü')}
                                             </span>
                                         </td>
                                         <td className="px-5 py-3.5">
@@ -247,7 +248,9 @@ export default function IncidentsIndex({
                                         <td className="whitespace-nowrap px-5 py-3.5 text-xs font-medium text-slate-700">
                                             {incident.status === 'open' ? (
                                                 <span className="text-rose-600">
-                                                    {timeAgo(incident.started_at)} başladı
+                                                    {t(':time başladı', {
+                                                        time: timeAgo(incident.started_at),
+                                                    })}
                                                 </span>
                                             ) : (
                                                 formatDuration(incident.duration_seconds)
@@ -270,9 +273,9 @@ export default function IncidentsIndex({
                                     const isPrev = index === 0;
                                     const isNext = index === pageLinks.length - 1;
                                     const label = isPrev
-                                        ? 'Önceki'
+                                        ? t('Önceki')
                                         : isNext
-                                          ? 'Sonraki'
+                                          ? t('Sonraki')
                                           : link.label;
 
                                     return (

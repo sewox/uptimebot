@@ -33,22 +33,26 @@ class StatusPageSubscriptionController extends Controller
             [
                 'verified_at' => null,
                 'unsubscribed_at' => null,
+                'locale' => app()->getLocale(),
             ],
         );
 
         if ($subscriber->isActive()) {
-            return back()->with('success', 'Bu e-posta adresi zaten bildirimlere abone.');
+            return back()->with('success', __('Bu e-posta adresi zaten bildirimlere abone.'));
         }
 
         $subscriber->forceFill([
             'token' => Str::random(64),
             'verified_at' => null,
             'unsubscribed_at' => null,
+            'locale' => app()->getLocale(),
         ])->save();
 
-        Mail::to($subscriber->email)->queue(new VerifyStatusPageSubscriptionMail($subscriber));
+        Mail::to($subscriber->email)->queue(
+            (new VerifyStatusPageSubscriptionMail($subscriber))->locale($subscriber->locale),
+        );
 
-        return back()->with('success', 'Onay bağlantısı e-posta adresine gönderildi.');
+        return back()->with('success', __('Onay bağlantısı e-posta adresine gönderildi.'));
     }
 
     public function verify(string $token): RedirectResponse
@@ -65,7 +69,7 @@ class StatusPageSubscriptionController extends Controller
 
         return redirect()
             ->route('status.show', $subscriber->statusPage->slug)
-            ->with('success', 'Aboneliğin onaylandı. Kesinti ve bakım bildirimlerini alacaksın.');
+            ->with('success', __('Aboneliğin onaylandı. Kesinti ve bakım bildirimlerini alacaksın.'));
     }
 
     public function unsubscribe(string $token): RedirectResponse
@@ -79,6 +83,6 @@ class StatusPageSubscriptionController extends Controller
 
         return redirect()
             ->route('status.show', $subscriber->statusPage->slug)
-            ->with('success', 'Bildirim aboneliğin iptal edildi.');
+            ->with('success', __('Bildirim aboneliğin iptal edildi.'));
     }
 }

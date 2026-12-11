@@ -92,6 +92,18 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Available Locales
+    |--------------------------------------------------------------------------
+    |
+    | Locales that can be selected from the language switcher. The first one
+    | is used as the default for new installations via APP_LOCALE.
+    |
+    */
+
+    'available_locales' => ['en', 'tr'],
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

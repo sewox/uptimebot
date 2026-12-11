@@ -14,7 +14,7 @@ enum ChannelType: string
     public function label(): string
     {
         return match ($this) {
-            self::Email => 'E-posta',
+            self::Email => __('E-posta'),
             self::Telegram => 'Telegram',
             self::Webhook => 'Webhook',
             self::Slack => 'Slack',

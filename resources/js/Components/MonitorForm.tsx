@@ -2,6 +2,7 @@ import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import Field from '@/Components/ui/Field';
 import Toggle from '@/Components/ui/Toggle';
+import { t } from '@/lib/i18n';
 import { cn, intervalOptions } from '@/lib/utils';
 import type { NotificationChannel, Project } from '@/types';
 import { Link, useForm } from '@inertiajs/react';
@@ -94,31 +95,31 @@ const types = [
     {
         value: 'http' as const,
         label: 'HTTP / HTTPS',
-        description: 'Durum kodu ve yanıt süresi',
+        description: t('Durum kodu ve yanıt süresi'),
         icon: Globe2,
     },
     {
         value: 'keyword' as const,
-        label: 'Anahtar Kelime',
-        description: 'Sayfa içeriğinde metin arar',
+        label: t('Anahtar Kelime'),
+        description: t('Sayfa içeriğinde metin arar'),
         icon: TextSearch,
     },
     {
         value: 'port' as const,
         label: 'Port (TCP)',
-        description: 'Host ve port erişimini kontrol eder',
+        description: t('Host ve port erişimini kontrol eder'),
         icon: Server,
     },
     {
         value: 'ssl' as const,
-        label: 'SSL Sertifikası',
-        description: 'Sertifika geçerliliğini izler',
+        label: t('SSL Sertifikası'),
+        description: t('Sertifika geçerliliğini izler'),
         icon: ShieldCheck,
     },
     {
         value: 'heartbeat' as const,
         label: 'Heartbeat / Cron',
-        description: 'Düzenli ping bekler',
+        description: t('Düzenli ping bekler'),
         icon: HeartPulse,
     },
 ];
@@ -232,13 +233,13 @@ export default function MonitorForm({
     return (
         <form onSubmit={submit} className="space-y-5">
             <Card>
-                <h2 className="text-sm font-semibold text-slate-900">Temel bilgiler</h2>
+                <h2 className="text-sm font-semibold text-slate-900">{t('Temel bilgiler')}</h2>
                 <p className="mt-1 text-xs text-slate-500">
-                    Monitörün hangi projeye ait olduğunu ve neyi kontrol edeceğini belirle.
+                    {t('Monitörün hangi projeye ait olduğunu ve neyi kontrol edeceğini belirle.')}
                 </p>
 
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                    <Field label="Proje" htmlFor="project_id" error={errors.project_id}>
+                    <Field label={t('Proje')} htmlFor="project_id" error={errors.project_id}>
                         <select
                             id="project_id"
                             value={data.project_id}
@@ -247,7 +248,7 @@ export default function MonitorForm({
                             }
                             className="w-full"
                         >
-                            <option value="">Proje seç…</option>
+                            <option value="">{t('Proje seç…')}</option>
                             {projects.map((project) => (
                                 <option key={project.id} value={project.id}>
                                     {project.name}
@@ -256,13 +257,13 @@ export default function MonitorForm({
                         </select>
                     </Field>
 
-                    <Field label="Monitör adı" htmlFor="name" error={errors.name}>
+                    <Field label={t('Monitör adı')} htmlFor="name" error={errors.name}>
                         <input
                             id="name"
                             type="text"
                             value={data.name}
                             onChange={(event) => setData('name', event.target.value)}
-                            placeholder="Örn. Ana web sitesi"
+                            placeholder={t('Örn. Ana web sitesi')}
                             className="w-full"
                         />
                     </Field>
@@ -270,7 +271,7 @@ export default function MonitorForm({
 
                 <div className="mt-5">
                     <span className="block text-sm font-medium text-slate-700">
-                        Kontrol tipi
+                        {t('Kontrol tipi')}
                     </span>
                     <div className="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
                         {types.map((type) => {
@@ -322,30 +323,29 @@ export default function MonitorForm({
                         <div className="sm:col-span-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-800">
                             <div className="flex items-center gap-2 text-sm font-medium">
                                 <HeartPulse className="h-4 w-4" />
-                                Ping adresi kaydettikten sonra oluşur
+                                {t('Ping adresi kaydettikten sonra oluşur')}
                             </div>
                             <p className="mt-1">
-                                Cron, yedekleme veya herhangi bir işin sonunda bu adrese
-                                istek gönder. Ping zamanında gelmezse kesinti açılır.
+                                {t('Cron, yedekleme veya herhangi bir işin sonunda bu adrese istek gönder. Ping zamanında gelmezse kesinti açılır.')}
                             </p>
                         </div>
                     ) : (
                         <Field
                             label={
                                 isSsl
-                                    ? 'Alan adı / host'
+                                    ? t('Alan adı / host')
                                     : isPort
-                                      ? 'Host / IP'
+                                      ? t('Host / IP')
                                       : 'URL'
                             }
                             htmlFor="url"
                             error={errors.url}
                             hint={
                                 isSsl
-                                    ? 'Örn. example.com veya https://example.com'
+                                    ? t('Örn. example.com veya https://example.com')
                                     : isPort
-                                      ? 'Örn. example.com veya 1.1.1.1'
-                                      : 'Tam adres girin: https://example.com/saglik'
+                                      ? t('Örn. example.com veya 1.1.1.1')
+                                      : t('Tam adres girin: https://example.com/saglik')
                             }
                             className="sm:col-span-2"
                         >
@@ -380,10 +380,10 @@ export default function MonitorForm({
 
                     {isSsl && (
                         <Field
-                            label="Uyarı eşiği (gün)"
+                            label={t('Uyarı eşiği (gün)')}
                             htmlFor="ssl_expiry_threshold_days"
                             error={errors.ssl_expiry_threshold_days}
-                            hint="Sertifika bu kadar gün kaldığında sorun sayılır."
+                            hint={t('Sertifika bu kadar gün kaldığında sorun sayılır.')}
                         >
                             <input
                                 id="ssl_expiry_threshold_days"
@@ -404,7 +404,7 @@ export default function MonitorForm({
 
                     {isHttp && (
                         <>
-                            <Field label="HTTP metodu" htmlFor="method" error={errors.method}>
+                            <Field label={t('HTTP metodu')} htmlFor="method" error={errors.method}>
                                 <select
                                     id="method"
                                     value={data.method}
@@ -420,7 +420,7 @@ export default function MonitorForm({
                             </Field>
 
                             <Field
-                                label="Beklenen durum kodu"
+                                label={t('Beklenen durum kodu')}
                                 htmlFor="expected_status_code"
                                 error={errors.expected_status_code}
                             >
@@ -445,10 +445,10 @@ export default function MonitorForm({
                     {data.type === 'keyword' && (
                         <>
                             <Field
-                                label="Aranacak anahtar kelime"
+                                label={t('Aranacak anahtar kelime')}
                                 htmlFor="keyword"
                                 error={errors.keyword}
-                                hint="Yanıt gövdesinde bu metin bulunmalı."
+                                hint={t('Yanıt gövdesinde bu metin bulunmalı.')}
                             >
                                 <input
                                     id="keyword"
@@ -457,7 +457,7 @@ export default function MonitorForm({
                                     onChange={(event) =>
                                         setData('keyword', event.target.value)
                                     }
-                                    placeholder="Örn. Hesabım"
+                                    placeholder={t('Örn. Hesabım')}
                                     className="w-full"
                                 />
                             </Field>
@@ -468,7 +468,7 @@ export default function MonitorForm({
                                     onChange={(checked) =>
                                         setData('keyword_case_sensitive', checked)
                                     }
-                                    label="Büyük/küçük harfe duyarlı"
+                                    label={t('Büyük/küçük harfe duyarlı')}
                                 />
                             </div>
                         </>
@@ -479,18 +479,18 @@ export default function MonitorForm({
             {data.type === 'http' && (
                 <Card>
                     <h2 className="text-sm font-semibold text-slate-900">
-                        Gelişmiş HTTP kontrolleri
+                        {t('Gelişmiş HTTP kontrolleri')}
                     </h2>
                     <p className="mt-1 text-xs text-slate-500">
-                        İstek koşullarını ve yanıt doğrulamasını gelişmiş seviyeye taşı.
+                        {t('İstek koşullarını ve yanıt doğrulamasını gelişmiş seviyeye taşı.')}
                     </p>
 
                     <div className="mt-5 grid gap-4">
                         <Field
-                            label="Header'lar"
+                            label={t("Header'lar")}
                             htmlFor="headers"
                             error={errors.headers}
-                            hint="Her satır bir header olmalı: Dizin: Değer"
+                            hint={t('Her satır bir header olmalı: Dizin: Değer')}
                         >
                             <textarea
                                 id="headers"
@@ -503,7 +503,7 @@ export default function MonitorForm({
                         </Field>
 
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <Field label="Auth tipi" htmlFor="auth_type" error={errors.auth_type}>
+                            <Field label={t('Auth tipi')} htmlFor="auth_type" error={errors.auth_type}>
                                 <select
                                     id="auth_type"
                                     value={data.auth_type}
@@ -512,7 +512,7 @@ export default function MonitorForm({
                                     }
                                     className="w-full"
                                 >
-                                    <option value="none">Yok</option>
+                                    <option value="none">{t('Yok')}</option>
                                     <option value="basic">Basic Auth</option>
                                     <option value="bearer">Bearer Token</option>
                                 </select>
@@ -521,7 +521,7 @@ export default function MonitorForm({
                             {data.auth_type === 'basic' && (
                                 <>
                                     <Field
-                                        label="Auth kullanıcı adı"
+                                        label={t('Auth kullanıcı adı')}
                                         htmlFor="auth_username"
                                         error={errors.auth_username}
                                     >
@@ -535,7 +535,7 @@ export default function MonitorForm({
                                     </Field>
 
                                     <Field
-                                        label="Auth şifresi"
+                                        label={t('Auth şifresi')}
                                         htmlFor="auth_password"
                                         error={errors.auth_password}
                                     >
@@ -569,10 +569,10 @@ export default function MonitorForm({
                         </div>
 
                         <Field
-                            label="POST gövdesi (JSON)"
+                            label={t('POST gövdesi (JSON)')}
                             htmlFor="post_body"
                             error={errors.post_body}
-                            hint="POST ve PUT isteklerinde gönderilecek JSON gövde."
+                            hint={t('POST ve PUT isteklerinde gönderilecek JSON gövde.')}
                         >
                             <textarea
                                 id="post_body"
@@ -586,10 +586,10 @@ export default function MonitorForm({
 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field
-                                label="Maksimum yanıt süresi (ms)"
+                                label={t('Maksimum yanıt süresi (ms)')}
                                 htmlFor="max_response_time_ms"
                                 error={errors.max_response_time_ms}
-                                hint="Bu süreyi aşan yanıtlar kesinti sayılır."
+                                hint={t('Bu süreyi aşan yanıtlar kesinti sayılır.')}
                             >
                                 <input
                                     id="max_response_time_ms"
@@ -608,10 +608,10 @@ export default function MonitorForm({
                             </Field>
 
                             <Field
-                                label="Beklenen yanıt gövdesi"
+                                label={t('Beklenen yanıt gövdesi')}
                                 htmlFor="expected_body"
                                 error={errors.expected_body}
-                                hint="İsteğe bağlı: Yanıt gövdesinde bu metin bulunmalı."
+                                hint={t('İsteğe bağlı: Yanıt gövdesinde bu metin bulunmalı.')}
                             >
                                 <input
                                     id="expected_body"
@@ -624,10 +624,10 @@ export default function MonitorForm({
                         </div>
 
                         <Field
-                            label="Beklenen body regex"
+                            label={t('Beklenen body regex')}
                             htmlFor="expected_body_regex"
                             error={errors.expected_body_regex}
-                            hint="Örn: /status/ veya /user-123/."
+                            hint={t('Örn: /status/ veya /user-123/.')}
                         >
                             <input
                                 id="expected_body_regex"
@@ -640,10 +640,10 @@ export default function MonitorForm({
                         </Field>
 
                         <Field
-                            label="SLA hedefi (%)"
+                            label={t('SLA hedefi (%)')}
                             htmlFor="sla_percentage"
                             error={errors.sla_percentage}
-                            hint="Bu yüzde düzeyinde uptime hedefi (ör. 99.9)."
+                            hint={t('Bu yüzde düzeyinde uptime hedefi (ör. 99.9).')}
                         >
                             <input
                                 id="sla_percentage"
@@ -666,16 +666,16 @@ export default function MonitorForm({
             )}
 
             <Card>
-                <h2 className="text-sm font-semibold text-slate-900">Zamanlama</h2>
+                <h2 className="text-sm font-semibold text-slate-900">{t('Zamanlama')}</h2>
                 <p className="mt-1 text-xs text-slate-500">
                     {isHeartbeat
-                        ? 'Ping beklentisini ve gecikme toleransını belirle.'
-                        : 'Kontrol sıklığını ve hata toleransını belirle.'}
+                        ? t('Ping beklentisini ve gecikme toleransını belirle.')
+                        : t('Kontrol sıklığını ve hata toleransını belirle.')}
                 </p>
 
                 <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <Field
-                        label={isHeartbeat ? 'Beklenen ping aralığı' : 'Kontrol aralığı'}
+                        label={isHeartbeat ? t('Beklenen ping aralığı') : t('Kontrol aralığı')}
                         htmlFor="interval_seconds"
                         error={errors.interval_seconds}
                     >
@@ -697,10 +697,10 @@ export default function MonitorForm({
 
                     {isHeartbeat ? (
                         <Field
-                            label="Gecikme toleransı (sn)"
+                            label={t('Gecikme toleransı (sn)')}
                             htmlFor="heartbeat_grace_seconds"
                             error={errors.heartbeat_grace_seconds}
-                            hint="Ping bu süre kadar gecikirse sorun sayılır."
+                            hint={t('Ping bu süre kadar gecikirse sorun sayılır.')}
                         >
                             <input
                                 id="heartbeat_grace_seconds"
@@ -719,7 +719,7 @@ export default function MonitorForm({
                         </Field>
                     ) : (
                         <Field
-                            label="Zaman aşımı (sn)"
+                            label={t('Zaman aşımı (sn)')}
                             htmlFor="timeout_seconds"
                             error={errors.timeout_seconds}
                         >
@@ -738,13 +738,13 @@ export default function MonitorForm({
                     )}
 
                     <Field
-                        label="Kesinti eşiği"
+                        label={t('Kesinti eşiği')}
                         htmlFor="failure_threshold"
                         error={errors.failure_threshold}
                         hint={
                             isHeartbeat
-                                ? 'Kaç kaçırılan pingden sonra kesinti sayılsın?'
-                                : 'Kaç başarısız kontrolden sonra kesinti sayılsın?'
+                                ? t('Kaç kaçırılan pingden sonra kesinti sayılsın?')
+                                : t('Kaç başarısız kontrolden sonra kesinti sayılsın?')
                         }
                     >
                         <input
@@ -761,13 +761,13 @@ export default function MonitorForm({
                     </Field>
 
                     <Field
-                        label="Düzelme eşiği"
+                        label={t('Düzelme eşiği')}
                         htmlFor="recovery_threshold"
                         error={errors.recovery_threshold}
                         hint={
                             isHeartbeat
-                                ? 'Kaç pingden sonra düzeldi sayılsın?'
-                                : 'Kaç başarılı kontrolden sonra düzeldi sayılsın?'
+                                ? t('Kaç pingden sonra düzeldi sayılsın?')
+                                : t('Kaç başarılı kontrolden sonra düzeldi sayılsın?')
                         }
                     >
                         <input
@@ -788,27 +788,27 @@ export default function MonitorForm({
                     <Toggle
                         checked={data.is_active}
                         onChange={(checked) => setData('is_active', checked)}
-                        label="İzleme aktif"
+                        label={t('İzleme aktif')}
                         description={
                             isHeartbeat
-                                ? 'Kapalıyken gelen pingler yok sayılır.'
-                                : 'Kapalıyken hiçbir kontrol yapılmaz.'
+                                ? t('Kapalıyken gelen pingler yok sayılır.')
+                                : t('Kapalıyken hiçbir kontrol yapılmaz.')
                         }
                     />
                     {!isPort && !isHeartbeat && (
                         <Toggle
                             checked={data.verify_ssl}
                             onChange={(checked) => setData('verify_ssl', checked)}
-                            label="SSL sertifikasını doğrula"
-                            description="Geçersiz sertifikalarda kontrol başarısız olur."
+                            label={t('SSL sertifikasını doğrula')}
+                            description={t('Geçersiz sertifikalarda kontrol başarısız olur.')}
                         />
                     )}
                     {isHttp && (
                         <Toggle
                             checked={data.follow_redirects}
                             onChange={(checked) => setData('follow_redirects', checked)}
-                            label="Yönlendirmeleri takip et"
-                            description="3xx yanıtlarında hedef adrese gider."
+                            label={t('Yönlendirmeleri takip et')}
+                            description={t('3xx yanıtlarında hedef adrese gider.')}
                         />
                     )}
                 </div>
@@ -818,10 +818,10 @@ export default function MonitorForm({
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <h2 className="text-sm font-semibold text-slate-900">
-                            Bildirim kanalları
+                            {t('Bildirim kanalları')}
                         </h2>
                         <p className="mt-1 text-xs text-slate-500">
-                            Kesinti ve düzelme bildirimlerinin gönderileceği kanalları seç.
+                            {t('Kesinti ve düzelme bildirimlerinin gönderileceği kanalları seç.')}
                         </p>
                     </div>
                     <BellRing className="h-5 w-5 text-slate-300" />
@@ -829,14 +829,14 @@ export default function MonitorForm({
 
                 {channels.length === 0 ? (
                     <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-sm text-slate-500">
-                        Henüz bildirim kanalı yok.{' '}
+                        {t('Henüz bildirim kanalı yok.')}{' '}
                         <Link
                             href={route('notifications.create')}
                             className="font-medium text-slate-900 underline underline-offset-2"
                         >
-                            Bir kanal oluştur
+                            {t('Bir kanal oluştur')}
                         </Link>{' '}
-                        ve sonra buradan seç.
+                        {t('ve sonra buradan seç.')}
                     </div>
                 ) : (
                     <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -867,7 +867,7 @@ export default function MonitorForm({
                                         </span>
                                         <span className="text-[11px] text-slate-500">
                                             {channel.type === 'email'
-                                                ? 'E-posta'
+                                                ? t('E-posta')
                                                 : channel.type === 'telegram'
                                                   ? 'Telegram'
                                                   : 'Webhook'}
@@ -883,7 +883,7 @@ export default function MonitorForm({
             <div className="flex items-center justify-end gap-2">
                 <Link href={cancelHref}>
                     <Button variant="secondary" type="button">
-                        Vazgeç
+                        {t('Vazgeç')}
                     </Button>
                 </Link>
                 <Button type="submit" loading={processing}>

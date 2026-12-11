@@ -3,6 +3,7 @@ import MonitorCard from '@/Components/MonitorCard';
 import Button from '@/Components/ui/Button';
 import EmptyState from '@/Components/ui/EmptyState';
 import PageHeader from '@/Components/ui/PageHeader';
+import { t } from '@/lib/i18n';
 import type { Monitor, Project } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { Activity, Plus, Search, X } from 'lucide-react';
@@ -56,16 +57,16 @@ export default function MonitorsIndex({
 
     return (
         <AppLayout>
-            <Head title="Monitörler" />
+            <Head title={t('Monitörler')} />
 
             <PageHeader
-                title="Monitörler"
-                description="HTTP, anahtar kelime, port, SSL ve heartbeat kontrollerin tek yerde."
+                title={t('Monitörler')}
+                description={t('HTTP, anahtar kelime, port, SSL ve heartbeat kontrollerin tek yerde.')}
                 actions={
                     <Link href={route('monitors.create')}>
                         <Button>
                             <Plus className="h-4 w-4" />
-                            Yeni Monitör
+                            {t('Yeni Monitör')}
                         </Button>
                     </Link>
                 }
@@ -78,7 +79,7 @@ export default function MonitorsIndex({
                         type="search"
                         value={q}
                         onChange={(event) => setQ(event.target.value)}
-                        placeholder="Monitör adı veya URL ara…"
+                        placeholder={t('Monitör adı veya URL ara…')}
                         className="w-full pl-9"
                     />
                 </div>
@@ -90,7 +91,7 @@ export default function MonitorsIndex({
                     }
                     className="sm:w-44"
                 >
-                    <option value="">Tüm projeler</option>
+                    <option value="">{t('Tüm projeler')}</option>
                     {projects.map((project) => (
                         <option key={project.id} value={project.id}>
                             {project.name}
@@ -105,11 +106,11 @@ export default function MonitorsIndex({
                     }
                     className="sm:w-40"
                 >
-                    <option value="">Tüm durumlar</option>
-                    <option value="up">Çalışıyor</option>
-                    <option value="down">Kesinti</option>
-                    <option value="pending">Bekliyor</option>
-                    <option value="paused">Duraklatıldı</option>
+                    <option value="">{t('Tüm durumlar')}</option>
+                    <option value="up">{t('Çalışıyor')}</option>
+                    <option value="down">{t('Kesinti')}</option>
+                    <option value="pending">{t('Bekliyor')}</option>
+                    <option value="paused">{t('Duraklatıldı')}</option>
                 </select>
 
                 {hasFilters && (
@@ -121,7 +122,7 @@ export default function MonitorsIndex({
                         className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800"
                     >
                         <X className="h-3.5 w-3.5" />
-                        Temizle
+                        {t('Temizle')}
                     </button>
                 )}
             </div>
@@ -129,11 +130,11 @@ export default function MonitorsIndex({
             {monitors.length === 0 ? (
                 <EmptyState
                     icon={Activity}
-                    title={hasFilters ? 'Sonuç bulunamadı' : 'Henüz monitör yok'}
+                    title={hasFilters ? t('Sonuç bulunamadı') : t('Henüz monitör yok')}
                     description={
                         hasFilters
-                            ? 'Bu filtrelere uyan bir monitör yok. Filtreleri temizlemeyi dene.'
-                            : 'İlk monitörünü ekleyerek sitelerini ve servislerini izlemeye başla.'
+                            ? t('Bu filtrelere uyan bir monitör yok. Filtreleri temizlemeyi dene.')
+                            : t('İlk monitörünü ekleyerek sitelerini ve servislerini izlemeye başla.')
                     }
                     action={
                         hasFilters ? (
@@ -141,13 +142,13 @@ export default function MonitorsIndex({
                                 variant="secondary"
                                 onClick={() => router.get(route('monitors.index'))}
                             >
-                                Filtreleri temizle
+                                {t('Filtreleri temizle')}
                             </Button>
                         ) : (
                             <Link href={route('monitors.create')}>
                                 <Button>
                                     <Plus className="h-4 w-4" />
-                                    Monitör Ekle
+                                    {t('Monitör Ekle')}
                                 </Button>
                             </Link>
                         )
@@ -156,7 +157,7 @@ export default function MonitorsIndex({
             ) : (
                 <>
                     <div className="mb-3 text-xs text-slate-400">
-                        {monitors.length} monitör listeleniyor
+                        {t(':count monitör listeleniyor', { count: monitors.length })}
                     </div>
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                         {monitors.map((monitor) => (

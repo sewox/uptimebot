@@ -4,6 +4,7 @@ import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import EmptyState from '@/Components/ui/EmptyState';
 import PageHeader from '@/Components/ui/PageHeader';
+import { t } from '@/lib/i18n';
 import { formatDateTime, formatDuration, formatTime, timeAgo } from '@/lib/utils';
 import type { Incident, Monitor } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -63,43 +64,43 @@ export default function Dashboard({
 
     const statCards = [
         {
-            label: 'Toplam Monitör',
+            label: t('Toplam Monitör'),
             value: stats.total.toString(),
-            hint: `${stats.paused} duraklatıldı`,
+            hint: t(':count duraklatıldı', { count: stats.paused }),
             icon: Activity,
             tone: 'text-slate-600 bg-slate-100',
         },
         {
-            label: 'Çalışıyor',
+            label: t('Çalışıyor'),
             value: stats.up.toString(),
             hint:
                 stats.pending > 0
-                    ? `${stats.pending} bekliyor`
+                    ? t(':count bekliyor', { count: stats.pending })
                     : stats.maintenance > 0
-                      ? `${stats.maintenance} bakımda`
-                      : 'Tümü sağlıklı',
+                      ? t(':count bakımda', { count: stats.maintenance })
+                      : t('Tümü sağlıklı'),
             icon: CircleCheck,
             tone: 'text-emerald-600 bg-emerald-50',
         },
         {
-            label: 'Kesinti',
+            label: t('Kesinti'),
             value: stats.down.toString(),
             hint:
                 stats.maintenance > 0 && stats.down === 0
-                    ? `${stats.maintenance} planlı bakım`
+                    ? t(':count planlı bakım', { count: stats.maintenance })
                     : stats.down > 0
-                      ? 'Müdahale gerekiyor'
-                      : 'Kesinti yok',
+                      ? t('Müdahale gerekiyor')
+                      : t('Kesinti yok'),
             icon: TriangleAlert,
             tone: 'text-rose-600 bg-rose-50',
         },
         {
-            label: 'Ort. Yanıt',
+            label: t('Ort. Yanıt'),
             value:
                 stats.avg_response_time_ms === null
                     ? '—'
                     : `${stats.avg_response_time_ms} ms`,
-            hint: `Son 24 saat · ${stats.checks_24h} kontrol`,
+            hint: t('Son 24 saat · :count kontrol', { count: stats.checks_24h }),
             icon: Gauge,
             tone: 'text-sky-600 bg-sky-50',
         },
@@ -107,24 +108,24 @@ export default function Dashboard({
 
     return (
         <AppLayout>
-            <Head title="Genel Bakış" />
+            <Head title={t('Genel Bakış')} />
 
             <PageHeader
-                title="Genel Bakış"
-                description="Tüm projelerinin ve monitörlerinin anlık durumu."
+                title={t('Genel Bakış')}
+                description={t('Tüm projelerinin ve monitörlerinin anlık durumu.')}
                 actions={
                     <>
                         <span className="hidden text-xs text-slate-400 sm:inline">
-                            Güncellendi {timeAgo(serverTime)}
+                            {t('Güncellendi')} {timeAgo(serverTime)}
                         </span>
                         <Button variant="secondary" size="sm" onClick={refresh}>
                             <RefreshCw className="h-3.5 w-3.5" />
-                            Yenile
+                            {t('Yenile')}
                         </Button>
                         <Link href={route('monitors.create')}>
                             <Button size="sm">
                                 <Plus className="h-3.5 w-3.5" />
-                                Yeni Monitör
+                                {t('Yeni Monitör')}
                             </Button>
                         </Link>
                     </>
@@ -160,7 +161,7 @@ export default function Dashboard({
                 <Card className="mt-6 border-rose-200 bg-rose-50/50">
                     <div className="flex items-center gap-2 text-sm font-semibold text-rose-800">
                         <TriangleAlert className="h-4 w-4" />
-                        Devam eden kesintiler
+                        {t('Devam eden kesintiler')}
                     </div>
                     <div className="mt-4 space-y-3">
                         {openIncidents.map((incident) => (
@@ -179,7 +180,7 @@ export default function Dashboard({
                                         </span>
                                     </div>
                                     <p className="mt-1 truncate text-xs text-slate-500">
-                                        {incident.message || 'Bilinmeyen hata'}
+                                        {incident.message || t('Bilinmeyen hata')}
                                     </p>
                                 </div>
                                 <div className="flex items-center gap-3 text-xs text-slate-500">
@@ -191,7 +192,7 @@ export default function Dashboard({
                                         href={route('incidents.index')}
                                         className="inline-flex items-center gap-1 font-medium text-rose-700 hover:text-rose-900"
                                     >
-                                        Detay
+                                        {t('Detay')}
                                         <ArrowUpRight className="h-3 w-3" />
                                     </Link>
                                 </div>
@@ -202,12 +203,12 @@ export default function Dashboard({
             )}
 
             <div className="mt-8 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-900">Monitörler</h2>
+                <h2 className="text-sm font-semibold text-slate-900">{t('Monitörler')}</h2>
                 <Link
                     href={route('monitors.index')}
                     className="text-xs font-medium text-slate-500 hover:text-slate-900"
                 >
-                    Tümünü gör →
+                    {t('Tümünü gör →')}
                 </Link>
             </div>
 
@@ -215,13 +216,13 @@ export default function Dashboard({
                 <div className="mt-3">
                     <EmptyState
                         icon={Activity}
-                        title="Henüz monitör yok"
-                        description="İlk monitörünü ekleyerek sitelerini ve servislerini izlemeye başla."
+                        title={t('Henüz monitör yok')}
+                        description={t('İlk monitörünü ekleyerek sitelerini ve servislerini izlemeye başla.')}
                         action={
                             <Link href={route('monitors.create')}>
                                 <Button>
                                     <Plus className="h-4 w-4" />
-                                    Monitör Ekle
+                                    {t('Monitör Ekle')}
                                 </Button>
                             </Link>
                         }
@@ -239,16 +240,18 @@ export default function Dashboard({
                 <Card className="lg:col-span-2">
                     <div className="flex items-center justify-between">
                         <h2 className="text-sm font-semibold text-slate-900">
-                            Son kesintiler
+                            {t('Son kesintiler')}
                         </h2>
                         <span className="text-xs text-slate-400">
-                            30 günde {stats.incidents_30d} kesinti
+                            {t('30 günde :count kesinti', {
+                                count: stats.incidents_30d,
+                            })}
                         </span>
                     </div>
 
                     {recentIncidents.length === 0 ? (
                         <p className="mt-6 text-sm text-slate-400">
-                            Henüz kayıtlı kesinti yok. Umarım böyle kalır.
+                            {t('Henüz kayıtlı kesinti yok. Umarım böyle kalır.')}
                         </p>
                     ) : (
                         <div className="mt-4 divide-y divide-slate-100">
@@ -278,7 +281,7 @@ export default function Dashboard({
                                     <div className="shrink-0 text-right">
                                         <div className="text-xs font-medium text-slate-600">
                                             {incident.status === 'open'
-                                                ? 'Devam ediyor'
+                                                ? t('Devam ediyor')
                                                 : formatDuration(incident.duration_seconds)}
                                         </div>
                                     </div>
@@ -290,37 +293,36 @@ export default function Dashboard({
 
                 <Card>
                     <h2 className="text-sm font-semibold text-slate-900">
-                        Son 30 gün
+                        {t('Son 30 gün')}
                     </h2>
                     <dl className="mt-5 space-y-4">
                         <div className="flex items-center justify-between">
-                            <dt className="text-xs text-slate-500">Kesinti sayısı</dt>
+                            <dt className="text-xs text-slate-500">{t('Kesinti sayısı')}</dt>
                             <dd className="text-sm font-semibold text-slate-900">
                                 {stats.incidents_30d}
                             </dd>
                         </div>
                         <div className="flex items-center justify-between">
-                            <dt className="text-xs text-slate-500">Ort. kesinti süresi</dt>
+                            <dt className="text-xs text-slate-500">{t('Ort. kesinti süresi')}</dt>
                             <dd className="text-sm font-semibold text-slate-900">
                                 {formatDuration(stats.avg_incident_duration_seconds)}
                             </dd>
                         </div>
                         <div className="flex items-center justify-between">
-                            <dt className="text-xs text-slate-500">24 saatte kontrol</dt>
+                            <dt className="text-xs text-slate-500">{t('24 saatte kontrol')}</dt>
                             <dd className="text-sm font-semibold text-slate-900">
                                 {stats.checks_24h}
                             </dd>
                         </div>
                         <div className="flex items-center justify-between">
-                            <dt className="text-xs text-slate-500">Duraklatılan</dt>
+                            <dt className="text-xs text-slate-500">{t('Duraklatılan')}</dt>
                             <dd className="text-sm font-semibold text-slate-900">
                                 {stats.paused}
                             </dd>
                         </div>
                     </dl>
                     <div className="mt-6 rounded-xl bg-slate-50 p-3 text-[11px] leading-5 text-slate-500">
-                        Sayfa 30 saniyede bir otomatik yenilenir. Manuel kontrol için
-                        monitör detayındaki “Şimdi kontrol et” butonunu kullan.
+                        {t('Sayfa 30 saniyede bir otomatik yenilenir. Manuel kontrol için monitör detayındaki “Şimdi kontrol et” butonunu kullan.')}
                     </div>
                 </Card>
             </div>

@@ -1,6 +1,7 @@
 import Button from '@/Components/ui/Button';
 import Field from '@/Components/ui/Field';
 import GuestLayout from '@/Layouts/GuestLayout';
+import { t } from '@/lib/i18n';
 import { Head, useForm } from '@inertiajs/react';
 import type { FormEventHandler } from 'react';
 
@@ -28,19 +29,19 @@ export default function ResetPassword({
 
     return (
         <GuestLayout>
-            <Head title="Yeni parola" />
+            <Head title={t('Yeni parola')} />
 
             <div className="mb-7">
                 <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-                    Yeni parola belirle
+                    {t('Yeni parola belirle')}
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
-                    Hesabın için güçlü bir parola seç.
+                    {t('Hesabın için güçlü bir parola seç.')}
                 </p>
             </div>
 
             <form onSubmit={submit} className="space-y-4">
-                <Field label="E-posta" htmlFor="email" error={errors.email}>
+                <Field label={t('E-posta')} htmlFor="email" error={errors.email}>
                     <input
                         id="email"
                         type="email"
@@ -53,7 +54,11 @@ export default function ResetPassword({
                     />
                 </Field>
 
-                <Field label="Yeni parola" htmlFor="password" error={errors.password}>
+                <Field
+                    label={t('Yeni parola')}
+                    htmlFor="password"
+                    error={errors.password}
+                >
                     <input
                         id="password"
                         type="password"
@@ -68,7 +73,7 @@ export default function ResetPassword({
                 </Field>
 
                 <Field
-                    label="Yeni parola (tekrar)"
+                    label={t('Yeni parola (tekrar)')}
                     htmlFor="password_confirmation"
                     error={errors.password_confirmation}
                 >
@@ -87,7 +92,7 @@ export default function ResetPassword({
                 </Field>
 
                 <Button type="submit" className="w-full" loading={processing}>
-                    Parolayı güncelle
+                    {t('Parolayı güncelle')}
                 </Button>
             </form>
         </GuestLayout>

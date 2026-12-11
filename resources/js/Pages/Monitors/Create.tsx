@@ -3,6 +3,7 @@ import MonitorForm from '@/Components/MonitorForm';
 import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import PageHeader from '@/Components/ui/PageHeader';
+import { t } from '@/lib/i18n';
 import type { NotificationChannel, Project } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 import { FolderKanban } from 'lucide-react';
@@ -20,13 +21,13 @@ export default function CreateMonitor({
 }: CreateMonitorProps) {
     return (
         <AppLayout>
-            <Head title="Yeni Monitör" />
+            <Head title={t('Yeni Monitör')} />
 
             <PageHeader
-                title="Yeni Monitör"
-                description="HTTP, SSL veya heartbeat ile izlenecek servisi tanımla. İlk kontrol kısa süre içinde yapılır."
+                title={t('Yeni Monitör')}
+                description={t('HTTP, SSL veya heartbeat ile izlenecek servisi tanımla. İlk kontrol kısa süre içinde yapılır.')}
                 backHref={route('monitors.index')}
-                backLabel="Monitörler"
+                backLabel={t('Monitörler')}
             />
 
             {projects.length === 0 ? (
@@ -35,14 +36,13 @@ export default function CreateMonitor({
                         <FolderKanban className="h-6 w-6" />
                     </div>
                     <h2 className="mt-4 text-sm font-semibold text-slate-900">
-                        Önce bir proje oluşturmalısın
+                        {t('Önce bir proje oluşturmalısın')}
                     </h2>
                     <p className="mt-1 text-sm text-slate-500">
-                        Monitörler her zaman bir projeye bağlıdır. Proje oluşturduktan
-                        sonra monitör ekleyebilirsin.
+                        {t('Monitörler her zaman bir projeye bağlıdır. Proje oluşturduktan sonra monitör ekleyebilirsin.')}
                     </p>
                     <Link href={route('projects.index')} className="mt-5 inline-block">
-                        <Button>Projelere git</Button>
+                        <Button>{t('Projelere git')}</Button>
                     </Link>
                 </Card>
             ) : (
@@ -52,7 +52,7 @@ export default function CreateMonitor({
                     defaultProjectId={defaultProjectId}
                     action={route('monitors.store')}
                     method="post"
-                    submitLabel="Monitörü oluştur"
+                    submitLabel={t('Monitörü oluştur')}
                     cancelHref={route('monitors.index')}
                 />
             )}

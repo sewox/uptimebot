@@ -1,3 +1,4 @@
+import { intlLocale, t } from '@/lib/i18n';
 import type { MonitorStatus } from '@/types';
 
 export function cn(
@@ -6,7 +7,7 @@ export function cn(
     return classes.filter(Boolean).join(' ');
 }
 
-const dateTimeFormatter = new Intl.DateTimeFormat('tr-TR', {
+const dateTimeFormatter = new Intl.DateTimeFormat(intlLocale, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -14,12 +15,12 @@ const dateTimeFormatter = new Intl.DateTimeFormat('tr-TR', {
     minute: '2-digit',
 });
 
-const timeFormatter = new Intl.DateTimeFormat('tr-TR', {
+const timeFormatter = new Intl.DateTimeFormat(intlLocale, {
     hour: '2-digit',
     minute: '2-digit',
 });
 
-const shortDateFormatter = new Intl.DateTimeFormat('tr-TR', {
+const shortDateFormatter = new Intl.DateTimeFormat(intlLocale, {
     day: '2-digit',
     month: 'short',
 });
@@ -50,7 +51,9 @@ export function timeAgo(value?: string | null): string {
     }
 
     const seconds = Math.round((new Date(value).getTime() - Date.now()) / 1000);
-    const formatter = new Intl.RelativeTimeFormat('tr', { numeric: 'auto' });
+    const formatter = new Intl.RelativeTimeFormat(intlLocale, {
+        numeric: 'auto',
+    });
 
     if (Math.abs(seconds) < 60) {
         return formatter.format(seconds, 'second');
@@ -79,22 +82,28 @@ export function formatDuration(seconds?: number | null): string {
     }
 
     if (seconds < 60) {
-        return `${seconds} sn`;
+        return t(':value sn', { value: seconds });
     }
 
     const minutes = Math.floor(seconds / 60);
 
     if (minutes < 60) {
-        return `${minutes} dk`;
+        return t(':value dk', { value: minutes });
     }
 
     const hours = Math.floor(minutes / 60);
 
     if (hours < 24) {
-        return `${hours} sa ${minutes % 60} dk`;
+        return t(':hours sa :minutes dk', {
+            hours,
+            minutes: minutes % 60,
+        });
     }
 
-    return `${Math.floor(hours / 24)} gün ${hours % 24} sa`;
+    return t(':days gün :hours sa', {
+        days: Math.floor(hours / 24),
+        hours: hours % 24,
+    });
 }
 
 export function formatUptime(value?: number | null): string {
@@ -107,12 +116,14 @@ export function formatUptime(value?: number | null): string {
 
 export function formatInterval(seconds: number): string {
     if (seconds < 60) {
-        return `${seconds} sn`;
+        return t(':value sn', { value: seconds });
     }
 
     const minutes = Math.round(seconds / 60);
 
-    return minutes < 60 ? `${minutes} dk` : `${Math.round(minutes / 60)} sa`;
+    return minutes < 60
+        ? t(':value dk', { value: minutes })
+        : t(':value sa', { value: Math.round(minutes / 60) });
 }
 
 export function statusMeta(status: MonitorStatus): {
@@ -125,7 +136,7 @@ export function statusMeta(status: MonitorStatus): {
     switch (status) {
         case 'up':
             return {
-                label: 'Çalışıyor',
+                label: t('Çalışıyor'),
                 text: 'text-emerald-700',
                 bg: 'bg-emerald-50',
                 dot: 'bg-emerald-500',
@@ -133,7 +144,7 @@ export function statusMeta(status: MonitorStatus): {
             };
         case 'down':
             return {
-                label: 'Kesinti',
+                label: t('Kesinti'),
                 text: 'text-rose-700',
                 bg: 'bg-rose-50',
                 dot: 'bg-rose-500',
@@ -141,7 +152,7 @@ export function statusMeta(status: MonitorStatus): {
             };
         default:
             return {
-                label: 'Bekliyor',
+                label: t('Bekliyor'),
                 text: 'text-amber-700',
                 bg: 'bg-amber-50',
                 dot: 'bg-amber-500',
@@ -168,12 +179,12 @@ export function uptimeColor(value: number | null): string {
 
 export function intervalOptions(): Array<{ value: number; label: string }> {
     return [
-        { value: 60, label: 'Her 1 dakika' },
-        { value: 120, label: 'Her 2 dakika' },
-        { value: 300, label: 'Her 5 dakika' },
-        { value: 600, label: 'Her 10 dakika' },
-        { value: 900, label: 'Her 15 dakika' },
-        { value: 1800, label: 'Her 30 dakika' },
-        { value: 3600, label: 'Her 1 saat' },
+        { value: 60, label: t('Her 1 dakika') },
+        { value: 120, label: t('Her 2 dakika') },
+        { value: 300, label: t('Her 5 dakika') },
+        { value: 600, label: t('Her 10 dakika') },
+        { value: 900, label: t('Her 15 dakika') },
+        { value: 1800, label: t('Her 30 dakika') },
+        { value: 3600, label: t('Her 1 saat') },
     ];
 }

@@ -85,8 +85,8 @@ class MonitorController extends Controller
         return redirect()
             ->route('monitors.show', $monitor)
             ->with('success', $monitor->type === MonitorType::Heartbeat
-                ? 'Heartbeat monitörü oluşturuldu. Ping adresini kopyalayıp cron veya yedekleme işine ekle.'
-                : 'Monitör oluşturuldu. İlk kontrol kısa süre içinde yapılacak.');
+                ? __('Heartbeat monitörü oluşturuldu. Ping adresini kopyalayıp cron veya yedekleme işine ekle.')
+                : __('Monitör oluşturuldu. İlk kontrol kısa süre içinde yapılacak.'));
     }
 
     public function show(Monitor $monitor): Response
@@ -255,14 +255,14 @@ class MonitorController extends Controller
         $monitor->update($data);
         $monitor->notificationChannels()->sync($channelIds);
 
-        return back()->with('success', 'Monitör güncellendi.');
+        return back()->with('success', __('Monitör güncellendi.'));
     }
 
     public function destroy(Monitor $monitor): RedirectResponse
     {
         $monitor->delete();
 
-        return redirect()->route('monitors.index')->with('success', 'Monitör silindi.');
+        return redirect()->route('monitors.index')->with('success', __('Monitör silindi.'));
     }
 
     public function toggle(Monitor $monitor): RedirectResponse
@@ -275,18 +275,18 @@ class MonitorController extends Controller
             : null;
         $monitor->save();
 
-        return back()->with('success', $monitor->is_active ? 'İzleme devam ediyor.' : 'İzleme duraklatıldı.');
+        return back()->with('success', $monitor->is_active ? __('İzleme devam ediyor.') : __('İzleme duraklatıldı.'));
     }
 
     public function checkNow(Monitor $monitor): RedirectResponse
     {
         if ($monitor->type === MonitorType::Heartbeat) {
-            return back()->with('error', 'Heartbeat monitörleri ping bekler; manuel kontrol yapılamaz.');
+            return back()->with('error', __('Heartbeat monitörleri ping bekler; manuel kontrol yapılamaz.'));
         }
 
         RunMonitorCheck::dispatch($monitor);
 
-        return back()->with('success', 'Kontrol kuyruğa alındı. Sonuç birkaç saniye içinde görünecek.');
+        return back()->with('success', __('Kontrol kuyruğa alındı. Sonuç birkaç saniye içinde görünecek.'));
     }
 
     /**

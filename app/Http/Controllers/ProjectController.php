@@ -38,7 +38,7 @@ class ProjectController extends Controller
     {
         Project::create($request->validated());
 
-        return back()->with('success', 'Proje oluşturuldu.');
+        return back()->with('success', __('Proje oluşturuldu.'));
     }
 
     public function show(Project $project): Response
@@ -70,14 +70,14 @@ class ProjectController extends Controller
     {
         $project->update($request->validated());
 
-        return back()->with('success', 'Proje güncellendi.');
+        return back()->with('success', __('Proje güncellendi.'));
     }
 
     public function destroy(Project $project): RedirectResponse
     {
         $project->delete();
 
-        return redirect()->route('projects.index')->with('success', 'Proje ve bağlı monitörler silindi.');
+        return redirect()->route('projects.index')->with('success', __('Proje ve bağlı monitörler silindi.'));
     }
 
     private function projectUptime(Project $project): ?float

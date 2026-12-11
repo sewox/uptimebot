@@ -71,7 +71,7 @@ class NotificationChannelController extends Controller
             'is_active' => $data['is_active'],
         ]);
 
-        return redirect()->route('notifications.index')->with('success', 'Bildirim kanalı oluşturuldu.');
+        return redirect()->route('notifications.index')->with('success', __('Bildirim kanalı oluşturuldu.'));
     }
 
     public function edit(NotificationChannel $channel): Response
@@ -100,14 +100,14 @@ class NotificationChannelController extends Controller
             'is_active' => $data['is_active'],
         ]);
 
-        return redirect()->route('notifications.index')->with('success', 'Bildirim kanalı güncellendi.');
+        return redirect()->route('notifications.index')->with('success', __('Bildirim kanalı güncellendi.'));
     }
 
     public function destroy(NotificationChannel $channel): RedirectResponse
     {
         $channel->delete();
 
-        return back()->with('success', 'Bildirim kanalı silindi.');
+        return back()->with('success', __('Bildirim kanalı silindi.'));
     }
 
     public function test(NotificationChannel $channel, AlertNotifier $notifier): RedirectResponse
@@ -115,10 +115,10 @@ class NotificationChannelController extends Controller
         try {
             $notifier->sendTest($channel);
         } catch (Throwable $exception) {
-            return back()->with('error', 'Test bildirimi gönderilemedi: '.$exception->getMessage());
+            return back()->with('error', __('Test bildirimi gönderilemedi: :message', ['message' => $exception->getMessage()]));
         }
 
-        return back()->with('success', 'Test bildirimi gönderildi. Gelen kutunuzu kontrol edin.');
+        return back()->with('success', __('Test bildirimi gönderildi. Gelen kutunuzu kontrol edin.'));
     }
 
     /**

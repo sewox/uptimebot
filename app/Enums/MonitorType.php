@@ -14,9 +14,9 @@ enum MonitorType: string
     {
         return match ($this) {
             self::Http => 'HTTP / HTTPS',
-            self::Keyword => 'Anahtar Kelime',
+            self::Keyword => __('Anahtar Kelime'),
             self::Port => 'Port (TCP)',
-            self::Ssl => 'SSL Sertifikası',
+            self::Ssl => __('SSL Sertifikası'),
             self::Heartbeat => 'Heartbeat / Cron',
         };
     }

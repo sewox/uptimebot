@@ -3,6 +3,7 @@ import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import EmptyState from '@/Components/ui/EmptyState';
 import PageHeader from '@/Components/ui/PageHeader';
+import { t } from '@/lib/i18n';
 import { timeAgo } from '@/lib/utils';
 import type { NotificationChannel } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -40,7 +41,7 @@ const typeMeta: Record<
     NotificationChannel['type'],
     { label: string; icon: LucideIcon; tone: string }
 > = {
-    email: { label: 'E-posta', icon: Mail, tone: 'bg-sky-50 text-sky-600' },
+    email: { label: t('E-posta'), icon: Mail, tone: 'bg-sky-50 text-sky-600' },
     telegram: { label: 'Telegram', icon: Send, tone: 'bg-indigo-50 text-indigo-600' },
     webhook: { label: 'Webhook', icon: Webhook, tone: 'bg-amber-50 text-amber-600' },
     slack: { label: 'Slack', icon: MessageSquare, tone: 'bg-fuchsia-50 text-fuchsia-600' },
@@ -51,9 +52,9 @@ const typeMeta: Record<
 function eventLabel(event: string): string {
     switch (event) {
         case 'incident_opened':
-            return 'Kesinti';
+            return t('Kesinti');
         case 'incident_resolved':
-            return 'Düzelme';
+            return t('Düzelme');
         case 'test':
             return 'Test';
         default:
@@ -77,16 +78,18 @@ export default function NotificationsIndex({
 
     return (
         <AppLayout>
-            <Head title="Bildirimler" />
+            <Head title={t('Bildirimler')} />
 
             <PageHeader
-                title="Bildirimler"
-                description="Kesinti ve düzelme bildirimlerini e-posta, Telegram veya webhook ile al."
+                title={t('Bildirimler')}
+                description={t(
+                    'Kesinti ve düzelme bildirimlerini e-posta, Telegram veya webhook ile al.',
+                )}
                 actions={
                     <Link href={route('notifications.create')}>
                         <Button>
                             <Plus className="h-4 w-4" />
-                            Yeni Kanal
+                            {t('Yeni Kanal')}
                         </Button>
                     </Link>
                 }
@@ -95,13 +98,15 @@ export default function NotificationsIndex({
             {channels.length === 0 ? (
                 <EmptyState
                     icon={BellRing}
-                    title="Henüz bildirim kanalı yok"
-                    description="E-posta, Telegram veya webhook kanalı ekleyerek kesintilerden haberdar ol."
+                    title={t('Henüz bildirim kanalı yok')}
+                    description={t(
+                        'E-posta, Telegram veya webhook kanalı ekleyerek kesintilerden haberdar ol.',
+                    )}
                     action={
                         <Link href={route('notifications.create')}>
                             <Button>
                                 <Plus className="h-4 w-4" />
-                                Kanal Ekle
+                                {t('Kanal Ekle')}
                             </Button>
                         </Link>
                     }
@@ -137,7 +142,7 @@ export default function NotificationsIndex({
                                                 : 'bg-slate-100 text-slate-500'
                                         }`}
                                     >
-                                        {channel.is_active ? 'Aktif' : 'Pasif'}
+                                        {channel.is_active ? t('Aktif') : t('Pasif')}
                                     </span>
                                 </div>
 
@@ -146,7 +151,9 @@ export default function NotificationsIndex({
                                 </p>
 
                                 <div className="mt-3 text-[11px] text-slate-400">
-                                    {channel.monitors_count ?? 0} monitöre bağlı
+                                    {t(':count monitöre bağlı', {
+                                        count: channel.monitors_count ?? 0,
+                                    })}
                                 </div>
 
                                 <div className="mt-4 flex items-center gap-1 border-t border-slate-100 pt-3">
@@ -156,7 +163,7 @@ export default function NotificationsIndex({
                                         loading={testingId === channel.id}
                                         onClick={() => testChannel(channel)}
                                     >
-                                        Test gönder
+                                        {t('Test gönder')}
                                     </Button>
                                     <Link
                                         href={route('notifications.edit', channel.id)}
@@ -164,7 +171,7 @@ export default function NotificationsIndex({
                                     >
                                         <Button variant="ghost" size="sm">
                                             <Pencil className="h-3.5 w-3.5" />
-                                            Düzenle
+                                            {t('Düzenle')}
                                         </Button>
                                     </Link>
                                     <Button
@@ -174,7 +181,10 @@ export default function NotificationsIndex({
                                         onClick={() => {
                                             if (
                                                 window.confirm(
-                                                    `${channel.name} kanalı silinecek. Emin misin?`,
+                                                    t(
+                                                        ':name kanalı silinecek. Emin misin?',
+                                                        { name: channel.name },
+                                                    ),
                                                 )
                                             ) {
                                                 router.delete(
@@ -200,10 +210,10 @@ export default function NotificationsIndex({
                 <div className="flex items-center justify-between px-5 py-4">
                     <div>
                         <h2 className="text-sm font-semibold text-slate-900">
-                            Son bildirimler
+                            {t('Son bildirimler')}
                         </h2>
                         <p className="mt-0.5 text-xs text-slate-500">
-                            Son 40 gönderim denemesi.
+                            {t('Son 40 gönderim denemesi.')}
                         </p>
                     </div>
                     <BellRing className="h-4 w-4 text-slate-300" />
@@ -211,18 +221,28 @@ export default function NotificationsIndex({
 
                 {logs.length === 0 ? (
                     <p className="border-t border-slate-100 px-5 py-8 text-sm text-slate-400">
-                        Henüz bildirim gönderilmedi.
+                        {t('Henüz bildirim gönderilmedi.')}
                     </p>
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-slate-100 text-sm">
                             <thead className="bg-slate-50/70">
                                 <tr className="text-left text-[11px] uppercase tracking-wide text-slate-400">
-                                    <th className="px-5 py-3 font-medium">Durum</th>
-                                    <th className="px-5 py-3 font-medium">Olay</th>
-                                    <th className="px-5 py-3 font-medium">Kanal</th>
-                                    <th className="px-5 py-3 font-medium">Monitör</th>
-                                    <th className="px-5 py-3 font-medium">Zaman</th>
+                                    <th className="px-5 py-3 font-medium">
+                                        {t('Durum')}
+                                    </th>
+                                    <th className="px-5 py-3 font-medium">
+                                        {t('Olay')}
+                                    </th>
+                                    <th className="px-5 py-3 font-medium">
+                                        {t('Kanal')}
+                                    </th>
+                                    <th className="px-5 py-3 font-medium">
+                                        {t('Monitör')}
+                                    </th>
+                                    <th className="px-5 py-3 font-medium">
+                                        {t('Zaman')}
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
@@ -244,8 +264,8 @@ export default function NotificationsIndex({
                                                     }`}
                                                 />
                                                 {log.status === 'sent'
-                                                    ? 'Gönderildi'
-                                                    : 'Başarısız'}
+                                                    ? t('Gönderildi')
+                                                    : t('Başarısız')}
                                             </span>
                                             {log.error && (
                                                 <div className="mt-0.5 max-w-xs truncate text-[10px] text-rose-500">
@@ -274,11 +294,15 @@ export default function NotificationsIndex({
             </Card>
 
             <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 text-xs leading-5 text-slate-500">
-                <strong className="font-medium text-slate-700">Not:</strong> E-posta
-                kanalları için sunucunun <code>MAIL_*</code> ayarları yapılandırılmış
-                olmalı. Local geliştirmede mailler{' '}
-                <code>storage/logs/laravel.log</code> dosyasına yazılır. Telegram
-                kanalı için bot token ve chat ID gerekir.
+                <strong className="font-medium text-slate-700">
+                    {t('Not:')}
+                </strong>{' '}
+                {t('E-posta kanalları için sunucunun')} <code>MAIL_*</code>{' '}
+                {t('ayarları yapılandırılmış olmalı. Local geliştirmede mailler')}{' '}
+                <code>storage/logs/laravel.log</code>{' '}
+                {t(
+                    'dosyasına yazılır. Telegram kanalı için bot token ve chat ID gerekir.',
+                )}
             </div>
         </AppLayout>
     );

@@ -5,6 +5,7 @@ import EmptyState from '@/Components/ui/EmptyState';
 import Field from '@/Components/ui/Field';
 import Modal from '@/Components/ui/Modal';
 import PageHeader from '@/Components/ui/PageHeader';
+import { t } from '@/lib/i18n';
 import { formatUptime } from '@/lib/utils';
 import type { Project } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
@@ -81,15 +82,15 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
 
     return (
         <AppLayout>
-            <Head title="Projeler" />
+            <Head title={t('Projeler')} />
 
             <PageHeader
-                title="Projeler"
-                description="Monitörlerini mantıksal gruplara ayır. Her proje kendi durum sayfasına sahip olabilir."
+                title={t('Projeler')}
+                description={t('Monitörlerini mantıksal gruplara ayır. Her proje kendi durum sayfasına sahip olabilir.')}
                 actions={
                     <Button onClick={openCreate}>
                         <Plus className="h-4 w-4" />
-                        Yeni Proje
+                        {t('Yeni Proje')}
                     </Button>
                 }
             />
@@ -97,12 +98,12 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
             {projects.length === 0 ? (
                 <EmptyState
                     icon={FolderKanban}
-                    title="Henüz proje yok"
-                    description="İlk projeni oluştur, ardından monitör eklemeye başla."
+                    title={t('Henüz proje yok')}
+                    description={t('İlk projeni oluştur, ardından monitör eklemeye başla.')}
                     action={
                         <Button onClick={openCreate}>
                             <Plus className="h-4 w-4" />
-                            Proje Oluştur
+                            {t('Proje Oluştur')}
                         </Button>
                     }
                 />
@@ -126,7 +127,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                             {project.name}
                                         </Link>
                                         <div className="truncate text-[11px] text-slate-400">
-                                            {project.monitors_count ?? 0} monitör
+                                            {t(':count monitör', { count: project.monitors_count ?? 0 })}
                                         </div>
                                     </div>
                                 </div>
@@ -136,7 +137,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                         type="button"
                                         onClick={() => openEdit(project)}
                                         className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                                        title="Düzenle"
+                                        title={t('Düzenle')}
                                     >
                                         <Pencil className="h-3.5 w-3.5" />
                                     </button>
@@ -145,7 +146,9 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                         onClick={() => {
                                             if (
                                                 window.confirm(
-                                                    `${project.name} projesi ve bağlı tüm monitörler silinecek. Emin misin?`,
+                                                    t(':name projesi ve bağlı tüm monitörler silinecek. Emin misin?', {
+                                                        name: project.name,
+                                                    }),
                                                 )
                                             ) {
                                                 router.delete(
@@ -155,7 +158,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                             }
                                         }}
                                         className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-                                        title="Sil"
+                                        title={t('Sil')}
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
                                     </button>
@@ -163,13 +166,13 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                             </div>
 
                             <p className="mt-3 line-clamp-2 min-h-[32px] text-xs leading-5 text-slate-500">
-                                {project.description || 'Açıklama eklenmemiş.'}
+                                {project.description || t('Açıklama eklenmemiş.')}
                             </p>
 
                             <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-center">
                                 <div>
                                     <div className="text-[10px] uppercase tracking-wide text-slate-400">
-                                        Monitör
+                                        {t('Monitör')}
                                     </div>
                                     <div className="text-sm font-semibold text-slate-800">
                                         {project.monitors_count ?? 0}
@@ -177,7 +180,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                 </div>
                                 <div>
                                     <div className="text-[10px] uppercase tracking-wide text-slate-400">
-                                        Kesinti
+                                        {t('Kesinti')}
                                     </div>
                                     <div
                                         className={`text-sm font-semibold ${
@@ -191,7 +194,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                 </div>
                                 <div>
                                     <div className="text-[10px] uppercase tracking-wide text-slate-400">
-                                        30g uptime
+                                        {t('30g uptime')}
                                     </div>
                                     <div className="text-sm font-semibold text-slate-800">
                                         {formatUptime(project.uptime_30d)}
@@ -204,7 +207,7 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                 className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 transition hover:text-slate-900"
                             >
                                 <Activity className="h-3.5 w-3.5" />
-                                Monitörleri görüntüle
+                                {t('Monitörleri görüntüle')}
                             </Link>
                         </Card>
                     ))}
@@ -214,24 +217,24 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
             <Modal
                 show={showModal}
                 onClose={() => setShowModal(false)}
-                title={editing ? 'Projeyi düzenle' : 'Yeni proje'}
-                description="Proje adı ve rengi panolarda ve durum sayfalarında kullanılır."
+                title={editing ? t('Projeyi düzenle') : t('Yeni proje')}
+                description={t('Proje adı ve rengi panolarda ve durum sayfalarında kullanılır.')}
             >
                 <form onSubmit={submit} className="space-y-4">
-                    <Field label="Proje adı" htmlFor="project-name" error={errors.name}>
+                    <Field label={t('Proje adı')} htmlFor="project-name" error={errors.name}>
                         <input
                             id="project-name"
                             type="text"
                             value={data.name}
                             onChange={(event) => setData('name', event.target.value)}
-                            placeholder="Örn. EchoMind"
+                            placeholder={t('Örn. EchoMind')}
                             className="w-full"
                             autoFocus
                         />
                     </Field>
 
                     <Field
-                        label="Açıklama"
+                        label={t('Açıklama')}
                         htmlFor="project-description"
                         error={errors.description}
                     >
@@ -242,12 +245,12 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                                 setData('description', event.target.value)
                             }
                             rows={3}
-                            placeholder="Kısa bir açıklama (opsiyonel)"
+                            placeholder={t('Kısa bir açıklama (opsiyonel)')}
                             className="w-full"
                         />
                     </Field>
 
-                    <Field label="Renk" error={errors.color}>
+                    <Field label={t('Renk')} error={errors.color}>
                         <div className="flex flex-wrap items-center gap-2">
                             {colorOptions.map((color) => (
                                 <button
@@ -278,10 +281,10 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                             variant="secondary"
                             onClick={() => setShowModal(false)}
                         >
-                            Vazgeç
+                            {t('Vazgeç')}
                         </Button>
                         <Button type="submit" loading={processing}>
-                            {editing ? 'Kaydet' : 'Oluştur'}
+                            {editing ? t('Kaydet') : t('Oluştur')}
                         </Button>
                     </div>
                 </form>

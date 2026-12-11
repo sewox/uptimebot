@@ -29,7 +29,7 @@ class IncidentUpdateRequest extends FormRequest
                     if ($incident instanceof Incident
                         && $incident->isOpen()
                         && $value === IncidentUpdateStatus::Resolved->value) {
-                        $fail('Açık bir kesinti için çözüldü güncellemesi eklenemez. Kesinti hizmet düzelince otomatik kapanır.');
+                        $fail(__('Açık bir kesinti için çözüldü güncellemesi eklenemez. Kesinti hizmet düzelince otomatik kapanır.'));
                     }
                 },
             ],

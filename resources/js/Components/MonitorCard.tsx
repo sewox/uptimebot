@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { cn, formatInterval, formatUptime, timeAgo } from '@/lib/utils';
 import type { Monitor } from '@/types';
 import { Link } from '@inertiajs/react';
@@ -83,7 +84,7 @@ export default function MonitorCard({ monitor, compact = false }: MonitorCardPro
             <div className="mt-3 flex items-end justify-between gap-3">
                 <div>
                     <div className="text-[10px] uppercase tracking-wide text-slate-400">
-                        Bugün
+                        {t('Bugün')}
                     </div>
                     <div
                         className={cn(
@@ -106,7 +107,7 @@ export default function MonitorCard({ monitor, compact = false }: MonitorCardPro
                         <div>
                             <div className="flex items-center justify-end gap-1 text-[10px] uppercase tracking-wide text-slate-400">
                                 <Gauge className="h-3 w-3" />
-                                Yanıt
+                                {t('Yanıt')}
                             </div>
                             <div className="mt-0.5 text-sm font-medium tabular-nums text-slate-700">
                                 {monitor.last_response_time_ms} ms
@@ -115,7 +116,7 @@ export default function MonitorCard({ monitor, compact = false }: MonitorCardPro
                     )}
                     <div>
                         <div className="text-[10px] uppercase tracking-wide text-slate-400">
-                            Son kontrol
+                            {t('Son kontrol')}
                         </div>
                         <div className="mt-0.5 text-xs text-slate-600">
                             {timeAgo(monitor.last_checked_at)}

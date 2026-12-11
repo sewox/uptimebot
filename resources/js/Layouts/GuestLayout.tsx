@@ -1,21 +1,29 @@
+import LanguageSwitcher from '@/Components/LanguageSwitcher';
+import { t } from '@/lib/i18n';
 import { Activity, BellRing, Globe2, ShieldCheck } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 
 const features = [
     {
         icon: Activity,
-        title: 'HTTP, anahtar kelime ve port',
-        description: 'Sitelerini, API’lerini ve TCP portlarını düzenli aralıklarla kontrol et.',
+        title: t('HTTP, anahtar kelime ve port'),
+        description: t(
+            'Sitelerini, API’lerini ve TCP portlarını düzenli aralıklarla kontrol et.',
+        ),
     },
     {
         icon: BellRing,
-        title: 'Anında bildirim',
-        description: 'Kesinti başladığında e-posta, Telegram veya webhook ile haberdar ol.',
+        title: t('Anında bildirim'),
+        description: t(
+            'Kesinti başladığında e-posta, Telegram veya webhook ile haberdar ol.',
+        ),
     },
     {
         icon: Globe2,
-        title: 'Markalı durum sayfaları',
-        description: 'Müşterilerine herkese açık, kendi renginle bir durum sayfası sun.',
+        title: t('Markalı durum sayfaları'),
+        description: t(
+            'Müşterilerine herkese açık, kendi renginle bir durum sayfası sun.',
+        ),
     },
 ];
 
@@ -48,12 +56,12 @@ export default function GuestLayout({ children }: PropsWithChildren) {
 
                 <div className="relative max-w-md">
                     <h1 className="text-3xl font-semibold leading-tight tracking-tight">
-                        Servisleriniz çevrimiçi mi?
+                        {t('Servisleriniz çevrimiçi mi?')}
                     </h1>
                     <p className="mt-3 text-sm leading-6 text-slate-400">
-                        UptimeBot; projelerini, monitörlerini ve kesinti geçmişini tek
-                        yerden yönetmen için tasarlandı. Kendi sunucunda çalışır,
-                        verilerin sende kalır.
+                        {t(
+                            'UptimeBot; projelerini, monitörlerini ve kesinti geçmişini tek yerden yönetmen için tasarlandı. Kendi sunucunda çalışır, verilerin sende kalır.',
+                        )}
                     </p>
 
                     <div className="mt-8 space-y-5">
@@ -81,12 +89,16 @@ export default function GuestLayout({ children }: PropsWithChildren) {
 
                 <div className="relative flex items-center gap-2 text-[11px] text-slate-500">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    Self-hosted · Verileriniz sizde kalır
+                    {t('Self-hosted · Verileriniz sizde kalır')}
                 </div>
             </div>
 
             <div className="flex items-center justify-center bg-slate-50 px-5 py-10 sm:px-8">
                 <div className="w-full max-w-sm">
+                    <div className="mb-6 flex justify-end">
+                        <LanguageSwitcher />
+                    </div>
+
                     <div className="mb-8 flex items-center gap-3 lg:hidden">
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-emerald-400">
                             <Activity className="h-5 w-5" />

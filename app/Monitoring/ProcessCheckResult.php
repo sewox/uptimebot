@@ -165,7 +165,7 @@ class ProcessCheckResult
 
         $incident->updates()->create([
             'status' => IncidentUpdateStatus::Resolved,
-            'body' => 'Hizmet yeniden çalışıyor.',
+            'body' => __('Hizmet yeniden çalışıyor.'),
             'is_public' => true,
         ]);
 

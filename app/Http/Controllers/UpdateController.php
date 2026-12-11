@@ -17,17 +17,17 @@ class UpdateController extends Controller
         $latest = $updater->latestVersion();
 
         if ($latest === null) {
-            return back()->with('error', 'Güncelleme kontrolü yapılamadı: GitHub Releases erişilemedi.');
+            return back()->with('error', __('Güncelleme kontrolü yapılamadı: GitHub Releases erişilemedi.'));
         }
 
         $updater->rememberLatestVersion($latest);
         $updater->rememberCheckTime();
 
         if (version_compare($latest, $current, '<=')) {
-            return back()->with('success', "Uygulama güncel: v{$current}");
+            return back()->with('success', __('Uygulama güncel: v:current', ['current' => $current]));
         }
 
-        return back()->with('success', "Yeni sürüm mevcut: v{$current} → v{$latest}. Güncellemeyi başlatmak için “Şimdi Güncelle” butonunu kullan.");
+        return back()->with('success', __('Yeni sürüm mevcut: v:current → v:latest. Güncellemeyi başlatmak için “Şimdi Güncelle” butonunu kullan.', ['current' => $current, 'latest' => $latest]));
     }
 
     /**
@@ -40,14 +40,14 @@ class UpdateController extends Controller
         $latest = $updater->latestVersion();
 
         if ($latest === null) {
-            return back()->with('error', 'Güncelleme başlatılamadı: GitHub Releases erişilemedi.');
+            return back()->with('error', __('Güncelleme başlatılamadı: GitHub Releases erişilemedi.'));
         }
 
         $updater->rememberLatestVersion($latest);
         $updater->rememberCheckTime();
 
         if (version_compare($latest, $current, '<=')) {
-            return back()->with('success', "Uygulama zaten güncel: v{$current}");
+            return back()->with('success', __('Uygulama zaten güncel: v:current', ['current' => $current]));
         }
 
         try {
@@ -59,9 +59,9 @@ class UpdateController extends Controller
                 // Geri dönüş de başarısız oldu; kullanıcıya yine de hata bildirilir.
             }
 
-            return back()->with('error', "Güncelleme başarısız oldu; v{$current} sürümüne geri dönüldü.");
+            return back()->with('error', __('Güncelleme başarısız oldu; v:current sürümüne geri dönüldü.', ['current' => $current]));
         }
 
-        return back()->with('success', "Uygulama v{$latest} sürümüne güncellendi.");
+        return back()->with('success', __('Uygulama v:latest sürümüne güncellendi.', ['latest' => $latest]));
     }
 }

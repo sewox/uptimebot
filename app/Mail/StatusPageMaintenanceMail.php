@@ -28,8 +28,8 @@ class StatusPageMaintenanceMail extends Mailable
     {
         $monitorName = $this->window->monitor->name;
         $subject = $this->event === 'started'
-            ? "[BAKIM] {$monitorName} planlı bakım başladı"
-            : "[BAKIM] {$monitorName} planlı bakım tamamlandı";
+            ? __('[BAKIM] :monitor planlı bakım başladı', ['monitor' => $monitorName])
+            : __('[BAKIM] :monitor planlı bakım tamamlandı', ['monitor' => $monitorName]);
 
         return new Envelope(subject: $subject);
     }

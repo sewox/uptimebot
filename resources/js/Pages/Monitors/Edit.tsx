@@ -2,6 +2,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import MonitorForm from '@/Components/MonitorForm';
 import PageHeader from '@/Components/ui/PageHeader';
 import type { MonitorFormMonitor } from '@/Components/MonitorForm';
+import { t } from '@/lib/i18n';
 import type { NotificationChannel, Project } from '@/types';
 import { Head } from '@inertiajs/react';
 
@@ -18,13 +19,13 @@ export default function EditMonitor({
 }: EditMonitorProps) {
     return (
         <AppLayout>
-            <Head title={`${monitor.name} düzenle`} />
+            <Head title={t(':name düzenle', { name: monitor.name })} />
 
             <PageHeader
-                title="Monitörü düzenle"
+                title={t('Monitörü düzenle')}
                 description={monitor.name}
                 backHref={route('monitors.show', monitor.id)}
-                backLabel="Monitör detayı"
+                backLabel={t('Monitör detayı')}
             />
 
             <MonitorForm
@@ -33,7 +34,7 @@ export default function EditMonitor({
                 channels={channels}
                 action={route('monitors.update', monitor.id)}
                 method="put"
-                submitLabel="Değişiklikleri kaydet"
+                submitLabel={t('Değişiklikleri kaydet')}
                 cancelHref={route('monitors.show', monitor.id)}
             />
         </AppLayout>

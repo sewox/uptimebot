@@ -79,7 +79,7 @@ class AlertNotifier
             ->all();
 
         if ($recipients === []) {
-            throw new RuntimeException('E-posta kanalında geçerli bir alıcı tanımlı değil.');
+            throw new RuntimeException(__('E-posta kanalında geçerli bir alıcı tanımlı değil.'));
         }
 
         if ($incident === null) {
@@ -95,11 +95,11 @@ class AlertNotifier
         $chatId = (string) ($channel->config['chat_id'] ?? '');
 
         if ($token === '' || $chatId === '') {
-            throw new RuntimeException('Telegram kanalında bot token veya chat ID eksik.');
+            throw new RuntimeException(__('Telegram kanalında bot token veya chat ID eksik.'));
         }
 
         $text = $incident === null
-            ? '✅ <b>UptimeBot test bildirimi</b>'
+            ? __('✅ <b>UptimeBot test bildirimi</b>')
             : $this->telegramText($incident, $event);
 
         Http::timeout(10)
@@ -116,7 +116,7 @@ class AlertNotifier
     {
         $monitor = $incident->monitor;
         $emoji = $event === 'incident_opened' ? '🔴' : '🟢';
-        $title = $event === 'incident_opened' ? 'Kesinti başladı' : 'Hizmet yeniden çalışıyor';
+        $title = $event === 'incident_opened' ? __('Kesinti başladı') : __('Hizmet yeniden çalışıyor');
 
         $lines = [
             "{$emoji} <b>{$title}</b>",
@@ -125,12 +125,12 @@ class AlertNotifier
         ];
 
         if ($event === 'incident_opened') {
-            $lines[] = 'Sebep: '.e((string) $incident->message);
+            $lines[] = __('Sebep: :reason', ['reason' => e((string) $incident->message)]);
         } else {
-            $lines[] = 'Kesinti süresi: '.$this->humanDuration((int) $incident->duration_seconds);
+            $lines[] = __('Kesinti süresi: :duration', ['duration' => $this->humanDuration((int) $incident->duration_seconds)]);
         }
 
-        $lines[] = 'Zaman: '.now()->format('d.m.Y H:i');
+        $lines[] = __('Zaman: :time', ['time' => now()->format('d.m.Y H:i')]);
 
         return implode("\n", $lines);
     }
@@ -140,7 +140,7 @@ class AlertNotifier
         $url = (string) ($channel->config['url'] ?? '');
 
         if (filter_var($url, FILTER_VALIDATE_URL) === false) {
-            throw new RuntimeException('Webhook için geçerli bir URL tanımlı değil.');
+            throw new RuntimeException(__('Webhook için geçerli bir URL tanımlı değil.'));
         }
 
         $payload = $incident === null
@@ -184,11 +184,11 @@ class AlertNotifier
         $webhookUrl = (string) ($channel->config['webhook_url'] ?? '');
 
         if (filter_var($webhookUrl, FILTER_VALIDATE_URL) === false) {
-            throw new RuntimeException('Slack kanalı için geçerli bir webhook URL tanımlı değil.');
+            throw new RuntimeException(__('Slack kanalı için geçerli bir webhook URL tanımlı değil.'));
         }
 
         $text = $incident === null
-            ? '✅ UptimeBot test bildirimi'
+            ? __('✅ UptimeBot test bildirimi')
             : $this->plainText($incident, $event);
 
         Http::timeout(10)
@@ -201,11 +201,11 @@ class AlertNotifier
         $webhookUrl = (string) ($channel->config['webhook_url'] ?? '');
 
         if (filter_var($webhookUrl, FILTER_VALIDATE_URL) === false) {
-            throw new RuntimeException('Discord kanalı için geçerli bir webhook URL tanımlı değil.');
+            throw new RuntimeException(__('Discord kanalı için geçerli bir webhook URL tanımlı değil.'));
         }
 
         $text = $incident === null
-            ? '✅ UptimeBot test bildirimi'
+            ? __('✅ UptimeBot test bildirimi')
             : $this->plainText($incident, $event);
 
         Http::timeout(10)
@@ -219,18 +219,18 @@ class AlertNotifier
         $topic = trim((string) ($channel->config['topic'] ?? ''));
 
         if (filter_var($serverUrl, FILTER_VALIDATE_URL) === false || $topic === '') {
-            throw new RuntimeException('ntfy kanalı için sunucu adresi ve topic tanımlı olmalı.');
+            throw new RuntimeException(__('ntfy kanalı için sunucu adresi ve topic tanımlı olmalı.'));
         }
 
         $text = $incident === null
-            ? '✅ UptimeBot test bildirimi'
+            ? __('✅ UptimeBot test bildirimi')
             : $this->plainText($incident, $event);
 
         $request = Http::timeout(10)
             ->withHeaders([
                 'Title' => $incident === null
-                    ? 'UptimeBot test bildirimi'
-                    : ($event === 'incident_opened' ? 'Kesinti başladı' : 'Hizmet yeniden çalışıyor'),
+                    ? __('UptimeBot test bildirimi')
+                    : ($event === 'incident_opened' ? __('Kesinti başladı') : __('Hizmet yeniden çalışıyor')),
                 'Priority' => $event === 'incident_opened' ? '5' : '3',
                 'Tags' => $event === 'incident_opened' ? 'rotating_light' : 'white_check_mark',
             ]);
@@ -250,7 +250,7 @@ class AlertNotifier
     private function plainText(Incident $incident, string $event): string
     {
         $monitor = $incident->monitor;
-        $title = $event === 'incident_opened' ? '🔴 Kesinti başladı' : '🟢 Hizmet yeniden çalışıyor';
+        $title = $event === 'incident_opened' ? __('🔴 Kesinti başladı') : __('🟢 Hizmet yeniden çalışıyor');
 
         $lines = [
             $title,
@@ -259,12 +259,12 @@ class AlertNotifier
         ];
 
         if ($event === 'incident_opened') {
-            $lines[] = 'Sebep: '.(string) $incident->message;
+            $lines[] = __('Sebep: :reason', ['reason' => (string) $incident->message]);
         } else {
-            $lines[] = 'Kesinti süresi: '.$this->humanDuration((int) $incident->duration_seconds);
+            $lines[] = __('Kesinti süresi: :duration', ['duration' => $this->humanDuration((int) $incident->duration_seconds)]);
         }
 
-        $lines[] = 'Zaman: '.now()->format('d.m.Y H:i');
+        $lines[] = __('Zaman: :time', ['time' => now()->format('d.m.Y H:i')]);
 
         return implode("\n", $lines);
     }
@@ -289,21 +289,21 @@ class AlertNotifier
     private function humanDuration(int $seconds): string
     {
         if ($seconds < 60) {
-            return $seconds.' sn';
+            return __(':seconds sn', ['seconds' => $seconds]);
         }
 
         $minutes = intdiv($seconds, 60);
 
         if ($minutes < 60) {
-            return $minutes.' dk';
+            return __(':minutes dk', ['minutes' => $minutes]);
         }
 
         $hours = intdiv($minutes, 60);
 
         if ($hours < 24) {
-            return $hours.' sa '.($minutes % 60).' dk';
+            return __(':hours sa :minutes dk', ['hours' => $hours, 'minutes' => $minutes % 60]);
         }
 
-        return intdiv($hours, 24).' gün '.($hours % 24).' sa';
+        return __(':days gün :hours sa', ['days' => intdiv($hours, 24), 'hours' => $hours % 24]);
     }
 }

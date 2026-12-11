@@ -36,7 +36,7 @@ class NotificationChannelRequest extends FormRequest
 
                     foreach (explode(',', (string) $value) as $email) {
                         if (filter_var(trim($email), FILTER_VALIDATE_EMAIL) === false) {
-                            $fail('Geçersiz e-posta adresi: '.trim($email));
+                            $fail(__('Geçersiz e-posta adresi: :email', ['email' => trim($email)]));
                         }
                     }
                 },

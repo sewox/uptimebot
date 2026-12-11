@@ -32,11 +32,11 @@ class MaintenanceWindowRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'monitor_id.required' => 'Bir monitör seçmelisin.',
-            'title.required' => 'Bakım için kısa bir başlık gir.',
-            'starts_at.required' => 'Başlangıç zamanı gerekli.',
-            'ends_at.required' => 'Bitiş zamanı gerekli.',
-            'ends_at.after' => 'Bitiş zamanı başlangıçtan sonra olmalı.',
+            'monitor_id.required' => __('Bir monitör seçmelisin.'),
+            'title.required' => __('Bakım için kısa bir başlık gir.'),
+            'starts_at.required' => __('Başlangıç zamanı gerekli.'),
+            'ends_at.required' => __('Bitiş zamanı gerekli.'),
+            'ends_at.after' => __('Bitiş zamanı başlangıçtan sonra olmalı.'),
         ];
     }
 }

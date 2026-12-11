@@ -3,6 +3,7 @@ import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import EmptyState from '@/Components/ui/EmptyState';
 import PageHeader from '@/Components/ui/PageHeader';
+import { t } from '@/lib/i18n';
 import { formatDateTime, timeAgo } from '@/lib/utils';
 import type { MaintenanceWindow } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -55,16 +56,18 @@ export default function MaintenanceIndex({ windows, stats }: MaintenanceIndexPro
 
     return (
         <AppLayout>
-            <Head title="Bakım Pencereleri" />
+            <Head title={t('Bakım Pencereleri')} />
 
             <PageHeader
-                title="Bakım Pencereleri"
-                description="Planlı çalışmalarda kesinti ve bildirimleri geçici olarak sustur."
+                title={t('Bakım Pencereleri')}
+                description={t(
+                    'Planlı çalışmalarda kesinti ve bildirimleri geçici olarak sustur.',
+                )}
                 actions={
                     <Link href={route('maintenance-windows.create')}>
                         <Button>
                             <Plus className="h-4 w-4" />
-                            Yeni Bakım
+                            {t('Yeni Bakım')}
                         </Button>
                     </Link>
                 }
@@ -78,7 +81,7 @@ export default function MaintenanceIndex({ windows, stats }: MaintenanceIndexPro
                         <Card key={stat.label} className="p-4">
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-medium text-slate-500">
-                                    {stat.label}
+                                    {t(stat.label)}
                                 </span>
                                 <span
                                     className={`flex h-8 w-8 items-center justify-center rounded-lg ${stat.tone}`}
@@ -97,13 +100,15 @@ export default function MaintenanceIndex({ windows, stats }: MaintenanceIndexPro
             {windows.length === 0 ? (
                 <EmptyState
                     icon={Wrench}
-                    title="Henüz bakım penceresi yok"
-                    description="Planlı bir çalışma öncesinde bakım penceresi oluştur; bu sürede yeni kesinti ve bildirim açılmaz."
+                    title={t('Henüz bakım penceresi yok')}
+                    description={t(
+                        'Planlı bir çalışma öncesinde bakım penceresi oluştur; bu sürede yeni kesinti ve bildirim açılmaz.',
+                    )}
                     action={
                         <Link href={route('maintenance-windows.create')}>
                             <Button>
                                 <Plus className="h-4 w-4" />
-                                Bakım Ekle
+                                {t('Bakım Ekle')}
                             </Button>
                         </Link>
                     }
@@ -187,7 +192,12 @@ export default function MaintenanceIndex({ windows, stats }: MaintenanceIndexPro
                                         onClick={() => {
                                             if (
                                                 window.confirm(
-                                                    `"${maintenance.title}" bakım penceresi silinsin mi?`,
+                                                    t(
+                                                        '":title" bakım penceresi silinsin mi?',
+                                                        {
+                                                            title: maintenance.title,
+                                                        },
+                                                    ),
                                                 )
                                             ) {
                                                 router.delete(

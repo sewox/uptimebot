@@ -28,7 +28,7 @@ class IncidentUpdateController extends Controller
         }
 
         return back()->with('success', $update->is_public
-            ? 'Kesinti güncellemesi yayınlandı ve abonelere gönderildi.'
-            : 'İç güncelleme kaydedildi.');
+            ? __('Kesinti güncellemesi yayınlandı ve abonelere gönderildi.')
+            : __('İç güncelleme kaydedildi.'));
     }
 }

@@ -12,10 +12,10 @@ enum IncidentUpdateStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Investigating => 'İnceleniyor',
-            self::Identified => 'Tespit edildi',
-            self::Monitoring => 'İzleniyor',
-            self::Resolved => 'Çözüldü',
+            self::Investigating => __('İnceleniyor'),
+            self::Identified => __('Tespit edildi'),
+            self::Monitoring => __('İzleniyor'),
+            self::Resolved => __('Çözüldü'),
         };
     }
 

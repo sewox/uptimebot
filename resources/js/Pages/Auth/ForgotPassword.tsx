@@ -1,6 +1,7 @@
 import Button from '@/Components/ui/Button';
 import Field from '@/Components/ui/Field';
 import GuestLayout from '@/Layouts/GuestLayout';
+import { t } from '@/lib/i18n';
 import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEventHandler } from 'react';
 
@@ -17,14 +18,14 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
     return (
         <GuestLayout>
-            <Head title="Parola sıfırlama" />
+            <Head title={t('Parola sıfırlama')} />
 
             <div className="mb-7">
                 <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-                    Parolanı sıfırla
+                    {t('Parolanı sıfırla')}
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
-                    E-posta adresini gir, sana bir sıfırlama bağlantısı gönderelim.
+                    {t('E-posta adresini gir, sana bir sıfırlama bağlantısı gönderelim.')}
                 </p>
             </div>
 
@@ -35,7 +36,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
             )}
 
             <form onSubmit={submit} className="space-y-4">
-                <Field label="E-posta" htmlFor="email" error={errors.email}>
+                <Field label={t('E-posta')} htmlFor="email" error={errors.email}>
                     <input
                         id="email"
                         type="email"
@@ -50,7 +51,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 </Field>
 
                 <Button type="submit" className="w-full" loading={processing}>
-                    Sıfırlama bağlantısı gönder
+                    {t('Sıfırlama bağlantısı gönder')}
                 </Button>
             </form>
 
@@ -59,7 +60,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                     href={route('login')}
                     className="font-medium text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline"
                 >
-                    Girişe dön
+                    {t('Girişe dön')}
                 </Link>
             </p>
         </GuestLayout>

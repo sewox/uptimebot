@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { cn, statusMeta } from '@/lib/utils';
 import type { MonitorStatus } from '@/types';
 
@@ -25,7 +26,7 @@ export default function StatusBadge({
                 )}
             >
                 {showDot && <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />}
-                Duraklatıldı
+                {t('Duraklatıldı')}
             </span>
         );
     }
@@ -39,7 +40,7 @@ export default function StatusBadge({
                 )}
             >
                 {showDot && <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />}
-                Bakımda
+                {t('Bakımda')}
             </span>
         );
     }

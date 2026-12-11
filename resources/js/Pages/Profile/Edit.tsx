@@ -4,6 +4,7 @@ import Card from '@/Components/ui/Card';
 import Field from '@/Components/ui/Field';
 import Modal from '@/Components/ui/Modal';
 import PageHeader from '@/Components/ui/PageHeader';
+import { t } from '@/lib/i18n';
 import type { PageProps } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { AlertTriangle, KeyRound, Trash2, UserRound } from 'lucide-react';
@@ -60,11 +61,11 @@ export default function ProfileEdit({ status }: ProfileEditProps) {
 
     return (
         <AppLayout>
-            <Head title="Profil" />
+            <Head title={t('Profil')} />
 
             <PageHeader
-                title="Profil"
-                description="Hesap bilgilerini ve parolanı yönet."
+                title={t('Profil')}
+                description={t('Hesap bilgilerini ve parolanı yönet.')}
             />
 
             <div className="max-w-3xl space-y-5">
@@ -72,20 +73,22 @@ export default function ProfileEdit({ status }: ProfileEditProps) {
                     <div className="flex items-center gap-2">
                         <UserRound className="h-4 w-4 text-slate-400" />
                         <h2 className="text-sm font-semibold text-slate-900">
-                            Hesap bilgileri
+                            {t('Hesap bilgileri')}
                         </h2>
                     </div>
 
                     {status === 'verification-link-sent' && (
                         <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-                            Yeni doğrulama bağlantısı e-posta adresine gönderildi.
+                            {t(
+                                'Yeni doğrulama bağlantısı e-posta adresine gönderildi.',
+                            )}
                         </div>
                     )}
 
                     <form onSubmit={submitProfile} className="mt-4 space-y-4">
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field
-                                label="Ad soyad"
+                                label={t('Ad soyad')}
                                 htmlFor="name"
                                 error={profile.errors.name}
                             >
@@ -103,7 +106,7 @@ export default function ProfileEdit({ status }: ProfileEditProps) {
                             </Field>
 
                             <Field
-                                label="E-posta"
+                                label={t('E-posta')}
                                 htmlFor="email"
                                 error={profile.errors.email}
                             >
@@ -123,11 +126,11 @@ export default function ProfileEdit({ status }: ProfileEditProps) {
 
                         <div className="flex items-center gap-3">
                             <Button type="submit" loading={profile.processing}>
-                                Bilgileri kaydet
+                                {t('Bilgileri kaydet')}
                             </Button>
                             {profile.recentlySuccessful && (
                                 <span className="text-xs font-medium text-emerald-600">
-                                    Kaydedildi.
+                                    {t('Kaydedildi.')}
                                 </span>
                             )}
                         </div>
@@ -138,13 +141,13 @@ export default function ProfileEdit({ status }: ProfileEditProps) {
                     <div className="flex items-center gap-2">
                         <KeyRound className="h-4 w-4 text-slate-400" />
                         <h2 className="text-sm font-semibold text-slate-900">
-                            Parola değiştir
+                            {t('Parola değiştir')}
                         </h2>
                     </div>
 
                     <form onSubmit={submitPassword} className="mt-4 space-y-4">
                         <Field
-                            label="Mevcut parola"
+                            label={t('Mevcut parola')}
                             htmlFor="current_password"
                             error={password.errors.current_password}
                         >
@@ -166,7 +169,7 @@ export default function ProfileEdit({ status }: ProfileEditProps) {
 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field
-                                label="Yeni parola"
+                                label={t('Yeni parola')}
                                 htmlFor="new_password"
                                 error={password.errors.password}
                             >
@@ -184,7 +187,7 @@ export default function ProfileEdit({ status }: ProfileEditProps) {
                             </Field>
 
                             <Field
-                                label="Yeni parola (tekrar)"
+                                label={t('Yeni parola (tekrar)')}
                                 htmlFor="password_confirmation"
                                 error={password.errors.password_confirmation}
                             >
@@ -207,11 +210,11 @@ export default function ProfileEdit({ status }: ProfileEditProps) {
 
                         <div className="flex items-center gap-3">
                             <Button type="submit" loading={password.processing}>
-                                Parolayı güncelle
+                                {t('Parolayı güncelle')}
                             </Button>
                             {password.recentlySuccessful && (
                                 <span className="text-xs font-medium text-emerald-600">
-                                    Parola güncellendi.
+                                    {t('Parola güncellendi.')}
                                 </span>
                             )}
                         </div>
@@ -222,13 +225,13 @@ export default function ProfileEdit({ status }: ProfileEditProps) {
                     <div className="flex items-center gap-2">
                         <AlertTriangle className="h-4 w-4 text-rose-500" />
                         <h2 className="text-sm font-semibold text-rose-900">
-                            Hesabı sil
+                            {t('Hesabı sil')}
                         </h2>
                     </div>
                     <p className="mt-2 text-xs leading-5 text-slate-500">
-                        Hesabın silindiğinde bu kullanıcıya ait oturum kapanır.
-                        Monitörler ve projeler paylaşımlı olduğu için silinmez; bu
-                        işlem geri alınamaz.
+                        {t(
+                            'Hesabın silindiğinde bu kullanıcıya ait oturum kapanır. Monitörler ve projeler paylaşımlı olduğu için silinmez; bu işlem geri alınamaz.',
+                        )}
                     </p>
                     <Button
                         variant="danger"
@@ -237,7 +240,7 @@ export default function ProfileEdit({ status }: ProfileEditProps) {
                         onClick={() => setShowDeleteModal(true)}
                     >
                         <Trash2 className="h-3.5 w-3.5" />
-                        Hesabımı sil
+                        {t('Hesabımı sil')}
                     </Button>
                 </Card>
             </div>
@@ -249,13 +252,15 @@ export default function ProfileEdit({ status }: ProfileEditProps) {
                     deletion.reset();
                     deletion.clearErrors();
                 }}
-                title="Hesabı sil"
-                description="Bu işlem geri alınamaz. Onaylamak için parolanı gir."
+                title={t('Hesabı sil')}
+                description={t(
+                    'Bu işlem geri alınamaz. Onaylamak için parolanı gir.',
+                )}
                 maxWidth="sm"
             >
                 <form onSubmit={submitDeletion} className="space-y-4">
                     <Field
-                        label="Parola"
+                        label={t('Parola')}
                         htmlFor="delete_password"
                         error={deletion.errors.password}
                     >
@@ -278,14 +283,14 @@ export default function ProfileEdit({ status }: ProfileEditProps) {
                             variant="secondary"
                             onClick={() => setShowDeleteModal(false)}
                         >
-                            Vazgeç
+                            {t('Vazgeç')}
                         </Button>
                         <Button
                             type="submit"
                             variant="danger"
                             loading={deletion.processing}
                         >
-                            Hesabı sil
+                            {t('Hesabı sil')}
                         </Button>
                     </div>
                 </form>

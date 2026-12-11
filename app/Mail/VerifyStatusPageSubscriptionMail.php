@@ -21,7 +21,7 @@ class VerifyStatusPageSubscriptionMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: $this->subscriber->statusPage->name.' bildirimlerini onayla',
+            subject: __(':name bildirimlerini onayla', ['name' => $this->subscriber->statusPage->name]),
         );
     }
 

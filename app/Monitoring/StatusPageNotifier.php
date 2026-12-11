@@ -56,7 +56,8 @@ class StatusPageNotifier
                 [$page, $subscriber] = $pair;
 
                 Mail::to($subscriber->email)->queue(
-                    new StatusPageIncidentMail($subscriber, $incident, $page, $event, $update),
+                    (new StatusPageIncidentMail($subscriber, $incident, $page, $event, $update))
+                        ->locale($subscriber->locale),
                 );
             });
     }
@@ -74,7 +75,8 @@ class StatusPageNotifier
                 [$page, $subscriber] = $pair;
 
                 Mail::to($subscriber->email)->queue(
-                    new StatusPageMaintenanceMail($subscriber, $window, $page, $event),
+                    (new StatusPageMaintenanceMail($subscriber, $window, $page, $event))
+                        ->locale($subscriber->locale),
                 );
             });
     }

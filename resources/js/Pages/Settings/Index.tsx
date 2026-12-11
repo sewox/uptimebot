@@ -2,6 +2,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import PageHeader from '@/Components/ui/PageHeader';
+import { t } from '@/lib/i18n';
 import { timeAgo } from '@/lib/utils';
 import { Head, router } from '@inertiajs/react';
 import { Download, Package, RefreshCw } from 'lucide-react';
@@ -52,11 +53,11 @@ export default function Settings({
 
     return (
         <AppLayout>
-            <Head title="Ayarlar" />
+            <Head title={t('Ayarlar')} />
 
             <PageHeader
-                title="Ayarlar"
-                description="Uygulama sürümü ve güncelleme yönetimi."
+                title={t('Ayarlar')}
+                description={t('Uygulama sürümü ve güncelleme yönetimi.')}
             />
 
             <div className="space-y-6">
@@ -75,30 +76,31 @@ export default function Settings({
                             <div>
                                 <div className="flex flex-wrap items-center gap-2">
                                     <h2 className="text-sm font-semibold text-slate-900">
-                                        Uygulama Güncellemesi
+                                        {t('Uygulama Güncellemesi')}
                                     </h2>
                                     {update.available ? (
                                         <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
-                                            Yeni sürüm
+                                            {t('Yeni sürüm')}
                                         </span>
                                     ) : update.latest_version === null ? (
                                         <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                                            Kontrol edilmedi
+                                            {t('Kontrol edilmedi')}
                                         </span>
                                     ) : (
                                         <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
-                                            Güncel
+                                            {t('Güncel')}
                                         </span>
                                     )}
                                 </div>
                                 <p className="mt-1 text-xs text-slate-500">
-                                    Mevcut sürüm:{' '}
+                                    {t('Mevcut sürüm:')}{' '}
                                     <span className="font-medium text-slate-700">
                                         v{update.current_version}
                                     </span>
                                     {update.latest_version && (
                                         <>
-                                            {' · '}Bilinen son sürüm:{' '}
+                                            {' · '}
+                                            {t('Bilinen son sürüm:')}{' '}
                                             <span className="font-medium text-slate-700">
                                                 v{update.latest_version}
                                             </span>
@@ -106,7 +108,8 @@ export default function Settings({
                                     )}
                                     {update.last_checked_at && (
                                         <>
-                                            {' · '}Son kontrol:{' '}
+                                            {' · '}
+                                            {t('Son kontrol:')}{' '}
                                             <span className="font-medium text-slate-700">
                                                 {timeAgo(update.last_checked_at)}
                                             </span>
@@ -124,46 +127,51 @@ export default function Settings({
                                 onClick={checkForUpdates}
                             >
                                 <RefreshCw className="h-3.5 w-3.5" />
-                                Güncellemeleri Kontrol Et
+                                {t('Güncellemeleri Kontrol Et')}
                             </Button>
                             <Button size="sm" loading={updatingApp} onClick={applyUpdate}>
                                 <Download className="h-3.5 w-3.5" />
-                                Şimdi Güncelle
+                                {t('Şimdi Güncelle')}
                             </Button>
                         </div>
                     </div>
 
                     <div className="mt-5 rounded-xl bg-slate-50 p-3 text-[11px] leading-5 text-slate-500">
-                        Güncelleme kontrolü GitHub Releases üzerinden yapılır. Otomatik
-                        kontrol haftalık olarak planlanır; manuel kontrol için yukarıdaki
-                        butonu kullanabilirsin.
+                        {t(
+                            'Güncelleme kontrolü GitHub Releases üzerinden yapılır. Otomatik kontrol haftalık olarak planlanır; manuel kontrol için yukarıdaki butonu kullanabilirsin.',
+                        )}
                     </div>
                 </Card>
 
                 <Card>
                     <h2 className="text-sm font-semibold text-slate-900">
-                        Güncelleme kaynağı
+                        {t('Güncelleme kaynağı')}
                     </h2>
                     <dl className="mt-5 space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <dt className="text-xs text-slate-500">GitHub deposu</dt>
+                            <dt className="text-xs text-slate-500">
+                                {t('GitHub deposu')}
+                            </dt>
                             <dd className="font-mono text-xs text-slate-700">
                                 {repository}
                             </dd>
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <dt className="text-xs text-slate-500">
-                                Otomatik kontrol planı
+                                {t('Otomatik kontrol planı')}
                             </dt>
                             <dd className="font-mono text-xs text-slate-700">
                                 {checkInterval}
                             </dd>
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <dt className="text-xs text-slate-500">Güncelleme yöntemi</dt>
+                            <dt className="text-xs text-slate-500">
+                                {t('Güncelleme yöntemi')}
+                            </dt>
                             <dd className="text-xs text-slate-700">
-                                Migration çalıştırılır, sürüm damgalanır ve cache
-                                temizlenir. Başarısızlıkta otomatik geri dönülür.
+                                {t(
+                                    'Migration çalıştırılır, sürüm damgalanır ve cache temizlenir. Başarısızlıkta otomatik geri dönülür.',
+                                )}
                             </dd>
                         </div>
                     </dl>
