@@ -204,6 +204,17 @@ export interface StatusPage {
     description: string | null;
     accent_color: string;
     is_published: boolean;
+    visibility: string;
+    logo_url?: string | null;
+    support_url?: string | null;
+    announcement?: string | null;
+    footer_text?: string | null;
+    show_uptime_bars?: boolean;
+    show_incident_history?: boolean;
+    show_maintenance?: boolean;
+    show_subscribe_form?: boolean;
+    show_powered_by?: boolean;
+    custom_css?: string | null;
     monitors_count?: number;
     subscribers_count?: number;
     public_url?: string;

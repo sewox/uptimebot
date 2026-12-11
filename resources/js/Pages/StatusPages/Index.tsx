@@ -11,6 +11,7 @@ import {
     Copy,
     ExternalLink,
     Globe2,
+    Lock,
     Pencil,
     Plus,
     Trash2,
@@ -90,16 +91,24 @@ export default function StatusPagesIndex({ statusPages }: StatusPagesIndexProps)
                                         </div>
                                     </div>
                                 </div>
-                                <span
-                                    className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                                        page.is_published
-                                            ? 'bg-emerald-50 text-emerald-700'
-                                            : 'bg-slate-100 text-slate-500'
-                                    }`}
-                                >
-                                    {page.is_published
-                                        ? t('Yayında')
-                                        : t('Taslak')}
+                                <span className="flex shrink-0 flex-col items-end gap-1">
+                                    <span
+                                        className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                                            page.is_published
+                                                ? 'bg-emerald-50 text-emerald-700'
+                                                : 'bg-slate-100 text-slate-500'
+                                        }`}
+                                    >
+                                        {page.is_published
+                                            ? t('Yayında')
+                                            : t('Taslak')}
+                                    </span>
+                                    {page.visibility === 'private' && (
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-white">
+                                            <Lock className="h-3 w-3" />
+                                            {t('Özel sayfa')}
+                                        </span>
+                                    )}
                                 </span>
                             </div>
 

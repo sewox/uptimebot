@@ -15,7 +15,10 @@ import {
     CheckCircle2,
     Clock3,
     Globe2,
+    LifeBuoy,
+    Lock,
     Mail,
+    Megaphone,
     RefreshCw,
     Send,
     Wrench,
@@ -31,6 +34,18 @@ interface PublicStatusPage {
     headline: string | null;
     description: string | null;
     accent_color: string;
+    visibility: string;
+    logo_url: string | null;
+    support_url: string | null;
+    announcement: string | null;
+    footer_text: string | null;
+    show_uptime_bars: boolean;
+    show_incident_history: boolean;
+    show_maintenance: boolean;
+    show_subscribe_form: boolean;
+    show_powered_by: boolean;
+    custom_css: string | null;
+    can_subscribe: boolean;
     subscribers_count: number;
 }
 
@@ -201,18 +216,34 @@ export default function StatusShow({
                 style={{ backgroundColor: statusPage.accent_color }}
             />
 
+            {statusPage.custom_css && <style>{statusPage.custom_css}</style>}
+
             <header className="border-b border-slate-200 bg-white">
                 <div className="mx-auto flex max-w-5xl flex-col gap-4 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3">
-                        <span
-                            className="flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-sm"
-                            style={{ backgroundColor: statusPage.accent_color }}
-                        >
-                            <Activity className="h-5 w-5" />
-                        </span>
+                        {statusPage.logo_url ? (
+                            <img
+                                src={statusPage.logo_url}
+                                alt=""
+                                className="h-10 w-auto max-w-[180px] object-contain"
+                            />
+                        ) : (
+                            <span
+                                className="flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-sm"
+                                style={{ backgroundColor: statusPage.accent_color }}
+                            >
+                                <Activity className="h-5 w-5" />
+                            </span>
+                        )}
                         <div>
-                            <div className="text-sm font-semibold tracking-tight text-slate-900">
+                            <div className="flex items-center gap-2 text-sm font-semibold tracking-tight text-slate-900">
                                 {statusPage.name}
+                                {statusPage.visibility === 'private' && (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-white">
+                                        <Lock className="h-3 w-3" />
+                                        {t('Özel sayfa')}
+                                    </span>
+                                )}
                             </div>
                             <div className="text-[11px] text-slate-400">
                                 {t('Sistem durumu')}
@@ -261,6 +292,18 @@ export default function StatusShow({
                         >
                             <X className="h-3.5 w-3.5" />
                         </button>
+                    </div>
+                )}
+
+                {statusPage.announcement && (
+                    <div
+                        className="mb-5 flex items-start gap-3 rounded-2xl border px-4 py-3 text-white shadow-sm"
+                        style={{ backgroundColor: statusPage.accent_color }}
+                    >
+                        <Megaphone className="mt-0.5 h-4 w-4 shrink-0" />
+                        <p className="text-sm font-medium leading-5">
+                            {statusPage.announcement}
+                        </p>
                     </div>
                 )}
 
@@ -356,15 +399,23 @@ export default function StatusShow({
                                         </div>
                                     </div>
 
-                                    <div className="min-w-0 flex-1">
-                                        <UptimeBar
-                                            days={monitor.daily}
-                                            muted={!monitor.is_active}
-                                            showLabels
-                                        />
-                                    </div>
+                                    {statusPage.show_uptime_bars && (
+                                        <div className="min-w-0 flex-1">
+                                            <UptimeBar
+                                                days={monitor.daily}
+                                                muted={!monitor.is_active}
+                                                showLabels
+                                            />
+                                        </div>
+                                    )}
 
-                                    <div className="grid shrink-0 grid-cols-3 gap-5 text-right lg:w-52">
+                                    <div
+                                        className={`grid shrink-0 gap-5 text-right ${
+                                            statusPage.show_uptime_bars
+                                                ? 'grid-cols-3 lg:w-52'
+                                                : 'grid-cols-1 lg:w-24'
+                                        }`}
+                                    >
                                         <div>
                                             <div className="text-[10px] uppercase tracking-wide text-slate-400">
                                                 {t('Bugün')}
@@ -373,22 +424,26 @@ export default function StatusShow({
                                                 {formatUptime(monitor.uptime_today)}
                                             </div>
                                         </div>
-                                        <div>
-                                            <div className="text-[10px] uppercase tracking-wide text-slate-400">
-                                                {t('7 gün')}
-                                            </div>
-                                            <div className="mt-0.5 text-xs font-semibold tabular-nums text-slate-700">
-                                                {formatUptime(monitor.uptime_7d)}
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <div className="text-[10px] uppercase tracking-wide text-slate-400">
-                                                {t('90 gün')}
-                                            </div>
-                                            <div className="mt-0.5 text-xs font-semibold tabular-nums text-slate-700">
-                                                {formatUptime(monitor.uptime_90d)}
-                                            </div>
-                                        </div>
+                                        {statusPage.show_uptime_bars && (
+                                            <>
+                                                <div>
+                                                    <div className="text-[10px] uppercase tracking-wide text-slate-400">
+                                                        {t('7 gün')}
+                                                    </div>
+                                                    <div className="mt-0.5 text-xs font-semibold tabular-nums text-slate-700">
+                                                        {formatUptime(monitor.uptime_7d)}
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <div className="text-[10px] uppercase tracking-wide text-slate-400">
+                                                        {t('90 gün')}
+                                                    </div>
+                                                    <div className="mt-0.5 text-xs font-semibold tabular-nums text-slate-700">
+                                                        {formatUptime(monitor.uptime_90d)}
+                                                    </div>
+                                                </div>
+                                            </>
+                                        )}
                                     </div>
                                 </div>
                             ))}
@@ -396,7 +451,7 @@ export default function StatusShow({
                     )}
                 </section>
 
-                {maintenanceWindows.length > 0 && (
+                {statusPage.show_maintenance && maintenanceWindows.length > 0 && (
                     <section className="mt-6 overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-sm">
                         <div className="flex items-center justify-between border-b border-amber-100 bg-amber-50/60 px-5 py-4">
                             <h2 className="text-sm font-semibold text-amber-900">
@@ -454,6 +509,7 @@ export default function StatusShow({
                     </section>
                 )}
 
+                {statusPage.can_subscribe && (
                 <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-start gap-3">
@@ -514,7 +570,9 @@ export default function StatusShow({
                         </p>
                     )}
                 </section>
+                )}
 
+                {statusPage.show_incident_history && (
                 <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                         <h2 className="text-sm font-semibold text-slate-900">
@@ -619,15 +677,38 @@ export default function StatusShow({
                         </div>
                     )}
                 </section>
+                )}
 
-                <footer className="mt-8 flex flex-col items-center justify-between gap-2 text-[11px] text-slate-400 sm:flex-row">
-                    <span>
-                        © {new Date().getFullYear()} {statusPage.name}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                        <Activity className="h-3 w-3" />
-                        {t('UptimeBot ile izleniyor')}
-                    </span>
+                <footer className="mt-8 text-[11px] text-slate-400">
+                    {statusPage.footer_text && (
+                        <p className="mb-3 text-center text-xs leading-5">
+                            {statusPage.footer_text}
+                        </p>
+                    )}
+                    <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
+                        <span className="inline-flex items-center gap-3">
+                            <span>
+                                © {new Date().getFullYear()} {statusPage.name}
+                            </span>
+                            {statusPage.support_url && (
+                                <a
+                                    href={statusPage.support_url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1 font-medium text-slate-500 transition hover:text-slate-800"
+                                >
+                                    <LifeBuoy className="h-3.5 w-3.5" />
+                                    {t('Destek')}
+                                </a>
+                            )}
+                        </span>
+                        {statusPage.show_powered_by && (
+                            <span className="inline-flex items-center gap-1.5">
+                                <Activity className="h-3 w-3" />
+                                {t('UptimeBot ile izleniyor')}
+                            </span>
+                        )}
+                    </div>
                 </footer>
             </main>
         </div>

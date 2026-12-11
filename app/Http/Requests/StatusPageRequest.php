@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\StatusPageVisibility;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -32,6 +34,26 @@ class StatusPageRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:500'],
             'accent_color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'is_published' => ['boolean'],
+            'visibility' => ['sometimes', Rule::enum(StatusPageVisibility::class)],
+            'logo_url' => ['nullable', 'url', 'max:2048'],
+            'support_url' => ['nullable', 'url', 'max:2048'],
+            'announcement' => ['nullable', 'string', 'max:500'],
+            'footer_text' => ['nullable', 'string', 'max:500'],
+            'show_uptime_bars' => ['boolean'],
+            'show_incident_history' => ['boolean'],
+            'show_maintenance' => ['boolean'],
+            'show_subscribe_form' => ['boolean'],
+            'show_powered_by' => ['boolean'],
+            'custom_css' => [
+                'nullable',
+                'string',
+                'max:10000',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (is_string($value) && stripos($value, '</style') !== false) {
+                        $fail(__('Özel CSS, </style> etiketi içeremez.'));
+                    }
+                },
+            ],
             'monitors' => ['array'],
             'monitors.*' => ['integer', Rule::exists('monitors', 'id')],
         ];
@@ -39,6 +61,13 @@ class StatusPageRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['is_published' => $this->boolean('is_published')]);
+        $this->merge([
+            'is_published' => $this->boolean('is_published'),
+            'show_uptime_bars' => $this->boolean('show_uptime_bars', true),
+            'show_incident_history' => $this->boolean('show_incident_history', true),
+            'show_maintenance' => $this->boolean('show_maintenance', true),
+            'show_subscribe_form' => $this->boolean('show_subscribe_form', true),
+            'show_powered_by' => $this->boolean('show_powered_by', true),
+        ]);
     }
 }

@@ -35,6 +35,17 @@ interface EditableStatusPage {
     description: string | null;
     accent_color: string;
     is_published: boolean;
+    visibility: string;
+    logo_url: string | null;
+    support_url: string | null;
+    announcement: string | null;
+    footer_text: string | null;
+    show_uptime_bars: boolean;
+    show_incident_history: boolean;
+    show_maintenance: boolean;
+    show_subscribe_form: boolean;
+    show_powered_by: boolean;
+    custom_css: string | null;
     monitors: number[];
 }
 
@@ -65,6 +76,17 @@ export default function StatusPageForm({
         description: statusPage?.description ?? '',
         accent_color: statusPage?.accent_color ?? accentOptions[0],
         is_published: statusPage?.is_published ?? true,
+        visibility: statusPage?.visibility ?? 'public',
+        logo_url: statusPage?.logo_url ?? '',
+        support_url: statusPage?.support_url ?? '',
+        announcement: statusPage?.announcement ?? '',
+        footer_text: statusPage?.footer_text ?? '',
+        show_uptime_bars: statusPage?.show_uptime_bars ?? true,
+        show_incident_history: statusPage?.show_incident_history ?? true,
+        show_maintenance: statusPage?.show_maintenance ?? true,
+        show_subscribe_form: statusPage?.show_subscribe_form ?? true,
+        show_powered_by: statusPage?.show_powered_by ?? true,
+        custom_css: statusPage?.custom_css ?? '',
         monitors: statusPage?.monitors ?? ([] as number[]),
     });
 
@@ -303,6 +325,82 @@ export default function StatusPageForm({
                             />
                         </div>
 
+                        <div className="mt-4">
+                            <Field
+                                label={t('Görünürlük')}
+                                htmlFor="page-visibility"
+                                error={errors.visibility}
+                                hint={
+                                    data.visibility === 'private'
+                                        ? t(
+                                              'Özel sayfalar yalnızca giriş yapmış ekip üyeleri tarafından görüntülenir.',
+                                          )
+                                        : t(
+                                              'Herkese açık sayfalar herkes tarafından görüntülenebilir.',
+                                          )
+                                }
+                            >
+                                <select
+                                    id="page-visibility"
+                                    value={data.visibility}
+                                    onChange={(event) =>
+                                        setData('visibility', event.target.value)
+                                    }
+                                    className="w-full"
+                                >
+                                    <option value="public">
+                                        {t('Herkese açık')}
+                                    </option>
+                                    <option value="private">
+                                        {t('Özel (giriş gerekli)')}
+                                    </option>
+                                </select>
+                            </Field>
+                        </div>
+
+                        <div className="mt-5 border-t border-slate-100 pt-4">
+                            <h3 className="text-xs font-semibold tracking-wide text-slate-900">
+                                {t('Sayfa bölümleri')}
+                            </h3>
+                            <div className="mt-3 space-y-3">
+                                <Toggle
+                                    checked={data.show_uptime_bars}
+                                    onChange={(checked) =>
+                                        setData('show_uptime_bars', checked)
+                                    }
+                                    label={t('Uptime çubukları')}
+                                />
+                                <Toggle
+                                    checked={data.show_incident_history}
+                                    onChange={(checked) =>
+                                        setData('show_incident_history', checked)
+                                    }
+                                    label={t('Kesinti geçmişi')}
+                                />
+                                <Toggle
+                                    checked={data.show_maintenance}
+                                    onChange={(checked) =>
+                                        setData('show_maintenance', checked)
+                                    }
+                                    label={t('Bakım bölümü')}
+                                />
+                                <Toggle
+                                    checked={data.show_subscribe_form}
+                                    onChange={(checked) =>
+                                        setData('show_subscribe_form', checked)
+                                    }
+                                    label={t('Abonelik formu')}
+                                />
+                                <Toggle
+                                    checked={data.show_powered_by}
+                                    onChange={(checked) =>
+                                        setData('show_powered_by', checked)
+                                    }
+                                    label={t('"Powered by" altbilgisi')}
+                                />
+                            </div>
+                        </div>
+
                         {statusPage?.slug && (
                             <div className="mt-4 rounded-lg bg-slate-50 px-3 py-2 font-mono text-[11px] break-all text-slate-500">
                                 {route('status.show', statusPage.slug)}
@@ -310,6 +408,114 @@ export default function StatusPageForm({
                         )}
                     </Card>
                 </div>
+
+                <Card>
+                    <h2 className="text-sm font-semibold text-slate-900">
+                        {t('Özelleştirme')}
+                    </h2>
+
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                        <Field
+                            label={t('Logo URL')}
+                            htmlFor="page-logo-url"
+                            error={errors.logo_url}
+                        >
+                            <input
+                                id="page-logo-url"
+                                type="url"
+                                value={data.logo_url}
+                                onChange={(event) =>
+                                    setData('logo_url', event.target.value)
+                                }
+                                placeholder="https://example.com/logo.png"
+                                className="w-full"
+                            />
+                            {data.logo_url && (
+                                <img
+                                    src={data.logo_url}
+                                    alt=""
+                                    className="mt-2 h-10 w-auto"
+                                    onError={(event) => {
+                                        event.currentTarget.style.display = 'none';
+                                    }}
+                                />
+                            )}
+                        </Field>
+
+                        <Field
+                            label={t('Destek bağlantısı')}
+                            htmlFor="page-support-url"
+                            error={errors.support_url}
+                        >
+                            <input
+                                id="page-support-url"
+                                type="url"
+                                value={data.support_url}
+                                onChange={(event) =>
+                                    setData('support_url', event.target.value)
+                                }
+                                placeholder="https://example.com/support"
+                                className="w-full"
+                            />
+                        </Field>
+
+                        <Field
+                            label={t('Duyuru')}
+                            htmlFor="page-announcement"
+                            error={errors.announcement}
+                            className="sm:col-span-2"
+                        >
+                            <input
+                                id="page-announcement"
+                                type="text"
+                                value={data.announcement}
+                                onChange={(event) =>
+                                    setData('announcement', event.target.value)
+                                }
+                                placeholder={t('Sayfanın üstünde gösterilecek kısa bilgi')}
+                                className="w-full"
+                            />
+                        </Field>
+
+                        <Field
+                            label={t('Altbilgi metni')}
+                            htmlFor="page-footer-text"
+                            error={errors.footer_text}
+                            className="sm:col-span-2"
+                        >
+                            <input
+                                id="page-footer-text"
+                                type="text"
+                                value={data.footer_text}
+                                onChange={(event) =>
+                                    setData('footer_text', event.target.value)
+                                }
+                                className="w-full"
+                            />
+                        </Field>
+
+                        <Field
+                            label={t('Özel CSS')}
+                            htmlFor="page-custom-css"
+                            error={errors.custom_css}
+                            hint={t(
+                                'Yalnızca bu sayfanın görünümünü etkileyen CSS yaz. </style> etiketi kullanılamaz.',
+                            )}
+                            className="sm:col-span-2"
+                        >
+                            <textarea
+                                id="page-custom-css"
+                                rows={6}
+                                value={data.custom_css}
+                                onChange={(event) =>
+                                    setData('custom_css', event.target.value)
+                                }
+                                className="w-full font-mono text-xs"
+                                spellCheck={false}
+                            />
+                        </Field>
+                    </div>
+                </Card>
 
                 <Card>
                     <div className="flex items-center justify-between">

@@ -8,17 +8,22 @@ use App\Models\Monitor;
 use App\Models\StatusPage;
 use App\Support\IncidentPresenter;
 use App\Support\MonitorPresenter;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PublicStatusPageController extends Controller
 {
-    public function __invoke(string $slug): Response
+    public function __invoke(string $slug): Response|RedirectResponse
     {
         $statusPage = StatusPage::query()
             ->where('slug', $slug)
             ->where('is_published', true)
             ->firstOrFail();
+
+        if ($statusPage->isPrivate() && ! auth()->check()) {
+            return redirect()->guest(route('login'));
+        }
 
         $monitors = $statusPage->monitors()
             ->with([
@@ -80,6 +85,18 @@ class PublicStatusPageController extends Controller
                 'headline' => $statusPage->headline,
                 'description' => $statusPage->description,
                 'accent_color' => $statusPage->accent_color,
+                'visibility' => $statusPage->visibility->value,
+                'logo_url' => $statusPage->logo_url,
+                'support_url' => $statusPage->support_url,
+                'announcement' => $statusPage->announcement,
+                'footer_text' => $statusPage->footer_text,
+                'show_uptime_bars' => $statusPage->show_uptime_bars,
+                'show_incident_history' => $statusPage->show_incident_history,
+                'show_maintenance' => $statusPage->show_maintenance,
+                'show_subscribe_form' => $statusPage->show_subscribe_form,
+                'show_powered_by' => $statusPage->show_powered_by,
+                'custom_css' => $statusPage->custom_css,
+                'can_subscribe' => $statusPage->isPublic() && $statusPage->show_subscribe_form,
                 'subscribers_count' => $statusPage->subscribers()->active()->count(),
             ],
             'monitors' => $monitorPayloads,
