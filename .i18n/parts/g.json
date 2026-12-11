@@ -1,0 +1,15 @@
+{
+    "Uygulama v:latest sürümüne güncellendi. Yeni kodun etkinleşmesi için sunucuda \"git pull && docker compose up -d --build\" çalıştır.": "App updated to v:latest. Run \"git pull && docker compose up -d --build\" on the server to activate the new code.",
+    "Uygulama zaten güncel": "App is already up to date",
+    "Güncelleme uygulanıyor": "Applying update",
+    "Güncellemeler kontrol ediliyor": "Checking for updates",
+    "Son sürüm kontrol ediliyor": "Checking the latest version",
+    "En son sürüm bulunuyor": "Finding the latest version",
+    "Veritabanı migrationları çalıştırılıyor": "Running database migrations",
+    "Yeni sürüm kayda damgalanıyor": "Recording the new version",
+    "İşlem bitene kadar bu sayfayı kapatma.": "Don't close this page until the operation finishes.",
+    "Kod henüz güncellenmedi": "Code not updated yet",
+    "Veritabanı v:current olarak işaretlendi ancak çalışan kod v:code. Yeni sürümün özelliklerini görmek için sunucuda kodu güncelleyip servisi yeniden başlatmalısın:": "The database is stamped as v:current but the running code is v:code. To see the new version's features, update the code on the server and restart the service:",
+    "Sunucuda yapman gerekenler": "What you need to do on the server",
+    "Bu işlem yalnızca migrationları çalıştırır ve sürümü kaydeder; sunucudaki kodu değiştirmez. Yeni kod için sunucuda git pull + docker compose up -d --build gerekir.": "This only runs migrations and records the version; it does not change the code on the server. For the new code, run git pull + docker compose up -d --build on the server."
+}

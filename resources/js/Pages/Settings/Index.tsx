@@ -5,12 +5,14 @@ import PageHeader from '@/Components/ui/PageHeader';
 import { t } from '@/lib/i18n';
 import { timeAgo } from '@/lib/utils';
 import { Head, router } from '@inertiajs/react';
-import { Download, Package, RefreshCw } from 'lucide-react';
+import { Check, Copy, Download, Loader2, Package, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 
 interface SettingsProps {
     update: {
         current_version: string;
+        code_version: string;
+        needs_rebuild: boolean;
         latest_version: string | null;
         available: boolean;
         last_checked_at: string | null;
@@ -19,37 +21,64 @@ interface SettingsProps {
     repository: string;
 }
 
+type UpdatePhase = 'idle' | 'checking' | 'updating';
+
+const SERVER_COMMANDS = `git pull
+docker compose up -d --build --wait`;
+
 export default function Settings({
     update,
     checkInterval,
     repository,
 }: SettingsProps) {
-    const [checkingUpdates, setCheckingUpdates] = useState(false);
-    const [updatingApp, setUpdatingApp] = useState(false);
+    const [phase, setPhase] = useState<UpdatePhase>('idle');
+    const [commandsCopied, setCommandsCopied] = useState(false);
+
+    const busy = phase !== 'idle';
+    const upToDate = update.latest_version !== null && !update.available;
 
     const checkForUpdates = (): void => {
-        setCheckingUpdates(true);
+        setPhase('checking');
         router.post(
             route('updates.check'),
             {},
             {
                 preserveScroll: true,
-                onFinish: () => setCheckingUpdates(false),
+                onFinish: () => setPhase('idle'),
             },
         );
     };
 
     const applyUpdate = (): void => {
-        setUpdatingApp(true);
+        setPhase('updating');
         router.post(
             route('updates.apply'),
             {},
             {
                 preserveScroll: true,
-                onFinish: () => setUpdatingApp(false),
+                onFinish: () => setPhase('idle'),
             },
         );
     };
+
+    const copyCommands = async (): Promise<void> => {
+        try {
+            await navigator.clipboard.writeText(SERVER_COMMANDS);
+            setCommandsCopied(true);
+            window.setTimeout(() => setCommandsCopied(false), 1600);
+        } catch {
+            setCommandsCopied(false);
+        }
+    };
+
+    const progressSteps =
+        phase === 'checking'
+            ? [t('Son sürüm kontrol ediliyor')]
+            : [
+                  t('En son sürüm bulunuyor'),
+                  t('Veritabanı migrationları çalıştırılıyor'),
+                  t('Yeni sürüm kayda damgalanıyor'),
+              ];
 
     return (
         <AppLayout>
@@ -123,22 +152,109 @@ export default function Settings({
                             <Button
                                 variant="secondary"
                                 size="sm"
-                                loading={checkingUpdates}
+                                loading={phase === 'checking'}
+                                disabled={busy}
                                 onClick={checkForUpdates}
                             >
                                 <RefreshCw className="h-3.5 w-3.5" />
                                 {t('Güncellemeleri Kontrol Et')}
                             </Button>
-                            <Button size="sm" loading={updatingApp} onClick={applyUpdate}>
+                            <Button
+                                size="sm"
+                                loading={phase === 'updating'}
+                                disabled={busy || upToDate}
+                                title={
+                                    upToDate ? t('Uygulama zaten güncel') : undefined
+                                }
+                                onClick={applyUpdate}
+                            >
                                 <Download className="h-3.5 w-3.5" />
                                 {t('Şimdi Güncelle')}
                             </Button>
                         </div>
                     </div>
 
+                    {busy && (
+                        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <div className="flex items-center gap-2">
+                                <Loader2 className="h-4 w-4 animate-spin text-slate-700" />
+                                <p className="text-sm font-semibold text-slate-900">
+                                    {phase === 'updating'
+                                        ? t('Güncelleme uygulanıyor')
+                                        : t('Güncellemeler kontrol ediliyor')}
+                                </p>
+                            </div>
+                            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200">
+                                <div className="h-full w-full animate-pulse bg-slate-900/70" />
+                            </div>
+                            <ul className="mt-3 space-y-1.5">
+                                {progressSteps.map((step, index) => (
+                                    <li
+                                        key={step}
+                                        className="flex items-center gap-2 text-xs text-slate-600"
+                                    >
+                                        {index === 0 ? (
+                                            <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-500" />
+                                        ) : (
+                                            <span className="ml-1 h-1.5 w-1.5 rounded-full bg-slate-300" />
+                                        )}
+                                        <span>{step}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                            <p className="mt-3 text-[11px] leading-5 text-slate-500">
+                                {t('İşlem bitene kadar bu sayfayı kapatma.')}
+                            </p>
+                        </div>
+                    )}
+
+                    {update.needs_rebuild && (
+                        <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                            <div className="flex items-start gap-2">
+                                <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                                <div className="min-w-0 flex-1">
+                                    <h3 className="text-sm font-semibold text-amber-900">
+                                        {t('Kod henüz güncellenmedi')}
+                                    </h3>
+                                    <p className="mt-1 text-xs leading-5 text-amber-800">
+                                        {t(
+                                            'Veritabanı v:current olarak işaretlendi ancak çalışan kod v:code. Yeni sürümün özelliklerini görmek için sunucuda kodu güncelleyip servisi yeniden başlatmalısın:',
+                                            {
+                                                current: update.current_version,
+                                                code: update.code_version,
+                                            },
+                                        )}
+                                    </p>
+                                    <div className="mt-3 flex items-start gap-2">
+                                        <pre className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-slate-900 px-3 py-2 font-mono text-xs leading-5 text-slate-100">
+                                            {SERVER_COMMANDS}
+                                        </pre>
+                                        <Button
+                                            variant="secondary"
+                                            size="sm"
+                                            onClick={() => void copyCommands()}
+                                        >
+                                            {commandsCopied ? (
+                                                <Check className="h-3.5 w-3.5" />
+                                            ) : (
+                                                <Copy className="h-3.5 w-3.5" />
+                                            )}
+                                            {commandsCopied
+                                                ? t('Kopyalandı')
+                                                : t('Kopyala')}
+                                        </Button>
+                                    </div>
+                                    <p className="mt-2 text-[11px] leading-5 text-amber-700">
+                                        {t('Sunucuda yapman gerekenler')}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                     <div className="mt-5 rounded-xl bg-slate-50 p-3 text-[11px] leading-5 text-slate-500">
                         {t(
-                            'Güncelleme kontrolü GitHub Releases üzerinden yapılır. Otomatik kontrol haftalık olarak planlanır; manuel kontrol için yukarıdaki butonu kullanabilirsin.',
+                            'Bu işlem yalnızca migrationları çalıştırır ve sürümü kaydeder; sunucudaki kodu değiştirmez. Yeni kod için sunucuda git pull + docker compose up -d --build gerekir.',
                         )}
                     </div>
                 </Card>

@@ -59,15 +59,18 @@ class AppUpdater
     }
 
     /**
-     * @return array{current_version: string, latest_version: string|null, available: bool, last_checked_at: string|null}
+     * @return array{current_version: string, code_version: string, needs_rebuild: bool, latest_version: string|null, available: bool, last_checked_at: string|null}
      */
     public function status(): array
     {
         $current = $this->currentVersion();
+        $codeVersion = (string) config('app.version');
         $latest = $this->rememberedLatestVersion();
 
         return [
             'current_version' => $current,
+            'code_version' => $codeVersion,
+            'needs_rebuild' => version_compare($current, $codeVersion, '>'),
             'latest_version' => $latest,
             'available' => $latest !== null && version_compare($latest, $current, '>'),
             'last_checked_at' => $this->rememberedCheckTime(),
