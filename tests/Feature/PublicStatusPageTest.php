@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Enums\StatusPageVisibility;
 use App\Models\Incident;
 use App\Models\Monitor;
 use App\Models\StatusPage;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -95,5 +97,138 @@ class PublicStatusPageTest extends TestCase
                 ->where('overallStatus', 'empty')
                 ->has('monitors', 0)
             );
+    }
+
+    public function test_private_status_page_redirects_guests_to_login(): void
+    {
+        StatusPage::factory()->create([
+            'slug' => 'ekip',
+            'is_published' => true,
+            'visibility' => StatusPageVisibility::Private,
+        ]);
+
+        $this->get(route('status.show', 'ekip'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_private_status_page_is_visible_to_signed_in_users(): void
+    {
+        StatusPage::factory()->create([
+            'slug' => 'ekip',
+            'is_published' => true,
+            'visibility' => StatusPageVisibility::Private,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('status.show', 'ekip'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Status/Show')
+                ->where('statusPage.visibility', 'private')
+                ->where('statusPage.can_subscribe', false)
+            );
+    }
+
+    public function test_unpublished_private_status_page_stays_hidden_from_signed_in_users(): void
+    {
+        StatusPage::factory()->create([
+            'slug' => 'taslak',
+            'is_published' => false,
+            'visibility' => StatusPageVisibility::Private,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('status.show', 'taslak'))
+            ->assertNotFound();
+    }
+
+    public function test_subscribing_to_a_private_status_page_is_not_allowed(): void
+    {
+        StatusPage::factory()->create([
+            'slug' => 'ekip',
+            'is_published' => true,
+            'visibility' => StatusPageVisibility::Private,
+        ]);
+
+        $this->post(route('status.subscribe', 'ekip'), ['email' => 'a@example.com'])
+            ->assertNotFound();
+    }
+
+    public function test_public_status_page_exposes_customization_payload(): void
+    {
+        StatusPage::factory()->create([
+            'slug' => 'acme',
+            'is_published' => true,
+            'visibility' => StatusPageVisibility::Public,
+            'logo_url' => 'https://example.com/logo.png',
+            'announcement' => 'Planlı bakım duyurusu',
+        ]);
+
+        $this->get(route('status.show', 'acme'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('statusPage.visibility', 'public')
+                ->where('statusPage.logo_url', 'https://example.com/logo.png')
+                ->where('statusPage.announcement', 'Planlı bakım duyurusu')
+                ->where('statusPage.show_uptime_bars', true)
+                ->where('statusPage.can_subscribe', true)
+            );
+    }
+
+    public function test_admin_can_update_status_page_customization(): void
+    {
+        $statusPage = StatusPage::factory()->create(['is_published' => true]);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->put(route('status-pages.update', $statusPage), [
+                'name' => $statusPage->name,
+                'slug' => $statusPage->slug,
+                'accent_color' => '#0ea5e9',
+                'is_published' => true,
+                'visibility' => 'private',
+                'logo_url' => 'https://example.com/logo.png',
+                'support_url' => 'https://example.com/support',
+                'announcement' => 'Duyuru metni',
+                'footer_text' => 'Altbilgi',
+                'show_uptime_bars' => false,
+                'show_incident_history' => true,
+                'show_maintenance' => false,
+                'show_subscribe_form' => true,
+                'show_powered_by' => false,
+                'custom_css' => '.card { border-radius: 4px; }',
+                'monitors' => [],
+            ])
+            ->assertRedirect(route('status-pages.index'));
+
+        $this->assertDatabaseHas('status_pages', [
+            'id' => $statusPage->id,
+            'visibility' => 'private',
+            'logo_url' => 'https://example.com/logo.png',
+            'support_url' => 'https://example.com/support',
+            'announcement' => 'Duyuru metni',
+            'footer_text' => 'Altbilgi',
+            'show_uptime_bars' => false,
+            'show_maintenance' => false,
+            'show_powered_by' => false,
+            'custom_css' => '.card { border-radius: 4px; }',
+        ]);
+    }
+
+    public function test_custom_css_cannot_break_out_of_style_tag(): void
+    {
+        $statusPage = StatusPage::factory()->create(['is_published' => true]);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->put(route('status-pages.update', $statusPage), [
+                'name' => $statusPage->name,
+                'slug' => $statusPage->slug,
+                'accent_color' => '#0ea5e9',
+                'is_published' => true,
+                'custom_css' => '</style><script>alert(1)</script>',
+                'monitors' => [],
+            ])
+            ->assertSessionHasErrors('custom_css');
     }
 }

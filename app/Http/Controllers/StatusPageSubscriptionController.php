@@ -17,6 +17,7 @@ class StatusPageSubscriptionController extends Controller
         $statusPage = StatusPage::query()
             ->where('slug', $slug)
             ->where('is_published', true)
+            ->where('visibility', 'public')
             ->firstOrFail();
 
         $validated = $request->validate([

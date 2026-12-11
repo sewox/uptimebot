@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatusPageVisibility;
 use App\Models\Concerns\HasUniqueSlug;
 use Database\Factories\StatusPageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -10,7 +11,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'slug', 'headline', 'description', 'accent_color', 'is_published'])]
+#[Fillable([
+    'name', 'slug', 'headline', 'description', 'accent_color', 'is_published',
+    'visibility', 'logo_url', 'support_url', 'announcement', 'footer_text',
+    'show_uptime_bars', 'show_incident_history', 'show_maintenance',
+    'show_subscribe_form', 'show_powered_by', 'custom_css',
+])]
 class StatusPage extends Model
 {
     /** @use HasFactory<StatusPageFactory> */
@@ -23,7 +29,23 @@ class StatusPage extends Model
     {
         return [
             'is_published' => 'boolean',
+            'visibility' => StatusPageVisibility::class,
+            'show_uptime_bars' => 'boolean',
+            'show_incident_history' => 'boolean',
+            'show_maintenance' => 'boolean',
+            'show_subscribe_form' => 'boolean',
+            'show_powered_by' => 'boolean',
         ];
+    }
+
+    public function isPublic(): bool
+    {
+        return $this->visibility === StatusPageVisibility::Public;
+    }
+
+    public function isPrivate(): bool
+    {
+        return $this->visibility === StatusPageVisibility::Private;
     }
 
     /**
