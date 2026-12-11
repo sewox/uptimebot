@@ -688,5 +688,8 @@
     "Özel CSS": "Custom CSS",
     "Yalnızca bu sayfanın görünümünü etkileyen CSS yaz. </style> etiketi kullanılamaz.": "Write CSS that only affects this page's appearance. The </style> tag cannot be used.",
     "Özel CSS, </style> etiketi içeremez.": "Custom CSS cannot contain the </style> tag.",
-    "Destek": "Support"
+    "Destek": "Support",
+    "Projeye göre grupla": "Group by project",
+    "Projeye bağlı olmayanlar": "No project",
+    ":count kesinti": ":count down"
 }

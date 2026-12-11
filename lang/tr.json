@@ -688,5 +688,8 @@
     "Özel CSS": "Özel CSS",
     "Yalnızca bu sayfanın görünümünü etkileyen CSS yaz. </style> etiketi kullanılamaz.": "Yalnızca bu sayfanın görünümünü etkileyen CSS yaz. </style> etiketi kullanılamaz.",
     "Özel CSS, </style> etiketi içeremez.": "Özel CSS, </style> etiketi içeremez.",
-    "Destek": "Destek"
+    "Destek": "Destek",
+    "Projeye göre grupla": "Projeye göre grupla",
+    "Projeye bağlı olmayanlar": "Projeye bağlı olmayanlar",
+    ":count kesinti": ":count kesinti"
 }
