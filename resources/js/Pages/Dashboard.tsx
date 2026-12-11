@@ -1,5 +1,5 @@
 import AppLayout from '@/Layouts/AppLayout';
-import MonitorCard from '@/Components/MonitorCard';
+import MonitorGroups from '@/Components/MonitorGroups';
 import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import EmptyState from '@/Components/ui/EmptyState';
@@ -229,10 +229,8 @@ export default function Dashboard({
                     />
                 </div>
             ) : (
-                <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                    {monitors.map((monitor) => (
-                        <MonitorCard key={monitor.id} monitor={monitor} />
-                    ))}
+                <div className="mt-3">
+                    <MonitorGroups monitors={monitors} />
                 </div>
             )}
 

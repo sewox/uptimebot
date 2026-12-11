@@ -1,13 +1,13 @@
 import AppLayout from '@/Layouts/AppLayout';
-import MonitorCard from '@/Components/MonitorCard';
+import MonitorGroups from '@/Components/MonitorGroups';
 import Button from '@/Components/ui/Button';
 import EmptyState from '@/Components/ui/EmptyState';
 import PageHeader from '@/Components/ui/PageHeader';
 import { t } from '@/lib/i18n';
 import type { Monitor, Project } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { Activity, ChevronDown, ChevronRight, FolderOpen, Plus, Search, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Activity, Plus, Search, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 interface MonitorsIndexProps {
     monitors: Monitor[];
@@ -19,99 +19,13 @@ interface MonitorsIndexProps {
     };
 }
 
-const GROUPED_KEY = 'uptimebot:monitors-grouped';
-const COLLAPSED_KEY = 'uptimebot:monitors-collapsed';
-
-function readStored<T>(key: string, fallback: T): T {
-    try {
-        const raw = window.localStorage.getItem(key);
-
-        return raw === null ? fallback : (JSON.parse(raw) as T);
-    } catch {
-        return fallback;
-    }
-}
-
-interface MonitorGroup {
-    key: string;
-    name: string;
-    color: string | null;
-    monitors: Monitor[];
-    downCount: number;
-}
-
 export default function MonitorsIndex({
     monitors,
     projects,
     filters,
 }: MonitorsIndexProps) {
     const [q, setQ] = useState(filters.q ?? '');
-    const [grouped, setGrouped] = useState<boolean>(() =>
-        readStored(GROUPED_KEY, true),
-    );
-    const [collapsed, setCollapsed] = useState<string[]>(() =>
-        readStored<string[]>(COLLAPSED_KEY, []),
-    );
     const initial = useRef(true);
-
-    useEffect(() => {
-        try {
-            window.localStorage.setItem(GROUPED_KEY, JSON.stringify(grouped));
-        } catch {
-            // Tercih kaydedilemese de sayfa çalışmaya devam etsin.
-        }
-    }, [grouped]);
-
-    const toggleGroup = (key: string): void => {
-        setCollapsed((previous) => {
-            const next = previous.includes(key)
-                ? previous.filter((item) => item !== key)
-                : [...previous, key];
-
-            try {
-                window.localStorage.setItem(COLLAPSED_KEY, JSON.stringify(next));
-            } catch {
-                // yok say
-            }
-
-            return next;
-        });
-    };
-
-    const groups = useMemo<MonitorGroup[]>(() => {
-        const byProject = (projectId: number): Monitor[] =>
-            monitors.filter((monitor) => monitor.project?.id === projectId);
-        const countDown = (items: Monitor[]): number =>
-            items.filter((monitor) => monitor.is_active && monitor.status === 'down').length;
-
-        const result: MonitorGroup[] = projects
-            .map((project) => ({
-                key: String(project.id),
-                name: project.name,
-                color: project.color,
-                monitors: byProject(project.id),
-                downCount: 0,
-            }))
-            .filter((group) => group.monitors.length > 0);
-
-        result.forEach((group) => {
-            group.downCount = countDown(group.monitors);
-        });
-
-        const withoutProject = monitors.filter((monitor) => !monitor.project);
-
-        if (withoutProject.length > 0) {
-            result.push({
-                key: 'none',
-                name: t('Projeye bağlı olmayanlar'),
-                color: null,
-                monitors: withoutProject,
-                downCount: countDown(withoutProject),
-            });
-        }
-
-        return result;
-    }, [monitors, projects]);
 
     const applyFilters = (overrides: Record<string, string | undefined>) => {
         router.get(
@@ -199,20 +113,6 @@ export default function MonitorsIndex({
                     <option value="paused">{t('Duraklatıldı')}</option>
                 </select>
 
-                <button
-                    type="button"
-                    onClick={() => setGrouped((value) => !value)}
-                    aria-pressed={grouped}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium transition ${
-                        grouped
-                            ? 'bg-slate-900 text-white hover:bg-slate-800'
-                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-800'
-                    }`}
-                >
-                    <FolderOpen className="h-3.5 w-3.5" />
-                    {t('Projeye göre grupla')}
-                </button>
-
                 {hasFilters && (
                     <button
                         type="button"
@@ -260,66 +160,7 @@ export default function MonitorsIndex({
                         {t(':count monitör listeleniyor', { count: monitors.length })}
                     </div>
 
-                    {grouped ? (
-                        <div className="space-y-6">
-                            {groups.map((group) => {
-                                const isCollapsed = collapsed.includes(group.key);
-
-                                return (
-                                    <section key={group.key}>
-                                        <button
-                                            type="button"
-                                            onClick={() => toggleGroup(group.key)}
-                                            aria-expanded={!isCollapsed}
-                                            className="mb-3 flex w-full items-center gap-2 text-left"
-                                        >
-                                            {isCollapsed ? (
-                                                <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
-                                            ) : (
-                                                <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
-                                            )}
-                                            {group.color && (
-                                                <span
-                                                    className="h-2.5 w-2.5 shrink-0 rounded-full"
-                                                    style={{ backgroundColor: group.color }}
-                                                />
-                                            )}
-                                            <span className="text-sm font-semibold text-slate-900">
-                                                {group.name}
-                                            </span>
-                                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                                                {t(':count monitör', {
-                                                    count: group.monitors.length,
-                                                })}
-                                            </span>
-                                            {group.downCount > 0 && (
-                                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600">
-                                                    <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-                                                    {t(':count kesinti', {
-                                                        count: group.downCount,
-                                                    })}
-                                                </span>
-                                            )}
-                                        </button>
-
-                                        {!isCollapsed && (
-                                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                                                {group.monitors.map((monitor) => (
-                                                    <MonitorCard key={monitor.id} monitor={monitor} />
-                                                ))}
-                                            </div>
-                                        )}
-                                    </section>
-                                );
-                            })}
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                            {monitors.map((monitor) => (
-                                <MonitorCard key={monitor.id} monitor={monitor} />
-                            ))}
-                        </div>
-                    )}
+                    <MonitorGroups monitors={monitors} />
                 </>
             )}
         </AppLayout>
