@@ -13,6 +13,8 @@ import {
     MessageSquare,
     MessagesSquare,
     Send,
+    Smartphone,
+    Users,
     Webhook,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -21,7 +23,7 @@ import type { FormEventHandler } from 'react';
 interface Channel {
     id: number;
     name: string;
-    type: 'email' | 'telegram' | 'webhook' | 'slack' | 'discord' | 'ntfy';
+    type: 'email' | 'telegram' | 'webhook' | 'slack' | 'discord' | 'ntfy' | 'teams' | 'pushover';
     is_active: boolean;
     config: Record<string, string | null>;
 }
@@ -70,6 +72,16 @@ const typeMeta: Record<
         description: t('ntfy topic üzerinden anlık bildirim'),
         tone: 'bg-emerald-50 text-emerald-600',
     },
+    teams: {
+        icon: Users,
+        description: t('Microsoft Teams kanalına webhook ile gönder'),
+        tone: 'bg-indigo-50 text-indigo-600',
+    },
+    pushover: {
+        icon: Smartphone,
+        description: t('Pushover ile anlık bildirim gönder'),
+        tone: 'bg-cyan-50 text-cyan-600',
+    },
 };
 
 export default function NotificationForm({
@@ -88,6 +100,8 @@ export default function NotificationForm({
         ntfy_server: channel?.config?.server_url ?? 'https://ntfy.sh',
         ntfy_topic: channel?.config?.topic ?? '',
         ntfy_token: channel?.config?.token ?? '',
+        pushover_token: channel?.config?.api_token ?? '',
+        pushover_user: channel?.config?.user_key ?? '',
         secret: channel?.config?.secret ?? '',
     });
 
@@ -326,7 +340,9 @@ export default function NotificationForm({
                             </>
                         )}
 
-                        {(data.type === 'slack' || data.type === 'discord') && (
+                        {(data.type === 'slack' ||
+                            data.type === 'discord' ||
+                            data.type === 'teams') && (
                             <Field
                                 label="Webhook URL"
                                 htmlFor="channel-webhook-url"
@@ -336,9 +352,13 @@ export default function NotificationForm({
                                         ? t(
                                               'Slack uygulamasında Incoming Webhooks ile oluşturduğun URL.',
                                           )
-                                        : t(
-                                              'Discord kanal ayarlarında Integrations > Webhooks ile oluşturduğun URL.',
-                                          )
+                                        : data.type === 'teams'
+                                          ? t(
+                                                'Microsoft Teams kanalında oluşturduğun gelen webhook URL.',
+                                            )
+                                          : t(
+                                                'Discord kanal ayarlarında Integrations > Webhooks ile oluşturduğun URL.',
+                                            )
                                 }
                             >
                                 <input
@@ -351,11 +371,49 @@ export default function NotificationForm({
                                     placeholder={
                                         data.type === 'slack'
                                             ? 'https://hooks.slack.com/services/...'
-                                            : 'https://discord.com/api/webhooks/...'
+                                            : data.type === 'teams'
+                                              ? 'https://example.webhook.office.com/...'
+                                              : 'https://discord.com/api/webhooks/...'
                                     }
                                     className="w-full"
                                 />
                             </Field>
+                        )}
+
+                        {data.type === 'pushover' && (
+                            <>
+                                <Field
+                                    label={t('Pushover uygulama tokenı')}
+                                    htmlFor="pushover-token"
+                                    error={errors.pushover_token}
+                                >
+                                    <input
+                                        id="pushover-token"
+                                        type="password"
+                                        value={data.pushover_token}
+                                        onChange={(event) =>
+                                            setData('pushover_token', event.target.value)
+                                        }
+                                        className="w-full font-mono"
+                                    />
+                                </Field>
+
+                                <Field
+                                    label={t('Pushover kullanıcı anahtarı')}
+                                    htmlFor="pushover-user"
+                                    error={errors.pushover_user}
+                                >
+                                    <input
+                                        id="pushover-user"
+                                        type="text"
+                                        value={data.pushover_user}
+                                        onChange={(event) =>
+                                            setData('pushover_user', event.target.value)
+                                        }
+                                        className="w-full font-mono"
+                                    />
+                                </Field>
+                            </>
                         )}
 
                         {data.type === 'ntfy' && (

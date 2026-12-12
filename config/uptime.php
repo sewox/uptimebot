@@ -31,4 +31,10 @@ return [
         */
         'deploy_command' => env('UPTIMEBOT_UPDATE_DEPLOY_COMMAND'),
     ],
+
+    /*
+    | Onaylanmamış (veya ertelemesi dolmuş) açık kesintiler için hatırlatma aralığı (dakika).
+    | 0 veya negatif değer hatırlatmaları devre dışı bırakır.
+    */
+    'incident_reminder_minutes' => (int) env('UPTIMEBOT_INCIDENT_REMINDER_MINUTES', 60),
 ];

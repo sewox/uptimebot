@@ -16,7 +16,9 @@ import {
     Pencil,
     Plus,
     Send,
+    Smartphone,
     Trash2,
+    Users,
     Webhook,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -47,6 +49,8 @@ const typeMeta: Record<
     slack: { label: 'Slack', icon: MessageSquare, tone: 'bg-fuchsia-50 text-fuchsia-600' },
     discord: { label: 'Discord', icon: MessagesSquare, tone: 'bg-indigo-50 text-indigo-600' },
     ntfy: { label: 'ntfy', icon: Bell, tone: 'bg-emerald-50 text-emerald-600' },
+    teams: { label: 'Microsoft Teams', icon: Users, tone: 'bg-indigo-50 text-indigo-600' },
+    pushover: { label: 'Pushover', icon: Smartphone, tone: 'bg-cyan-50 text-cyan-600' },
 };
 
 function eventLabel(event: string): string {
@@ -55,6 +59,8 @@ function eventLabel(event: string): string {
             return t('Kesinti');
         case 'incident_resolved':
             return t('Düzelme');
+        case 'incident_reminder':
+            return t('Hatırlatma');
         case 'test':
             return 'Test';
         default:

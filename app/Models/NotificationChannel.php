@@ -41,7 +41,8 @@ class NotificationChannel extends Model
             ChannelType::Email => (string) ($this->config['recipients'] ?? ''),
             ChannelType::Telegram => (string) ($this->config['chat_id'] ?? ''),
             ChannelType::Webhook => (string) ($this->config['url'] ?? ''),
-            ChannelType::Slack, ChannelType::Discord => (string) ($this->config['webhook_url'] ?? ''),
+            ChannelType::Slack, ChannelType::Discord, ChannelType::Teams => (string) ($this->config['webhook_url'] ?? ''),
+            ChannelType::Pushover => (string) ($this->config['user_key'] ?? ''),
             ChannelType::Ntfy => trim((string) ($this->config['server_url'] ?? 'https://ntfy.sh'), '/')
                 .'/'.(string) ($this->config['topic'] ?? ''),
         };

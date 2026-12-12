@@ -60,10 +60,22 @@ class NotificationChannelRequest extends FormRequest
                 'max:2048',
             ],
             'webhook_url' => [
-                Rule::requiredIf(in_array($type, [ChannelType::Slack->value, ChannelType::Discord->value], true)),
+                Rule::requiredIf(in_array($type, [ChannelType::Slack->value, ChannelType::Discord->value, ChannelType::Teams->value], true)),
                 'nullable',
                 'url:http,https',
                 'max:2048',
+            ],
+            'pushover_token' => [
+                Rule::requiredIf($type === ChannelType::Pushover->value),
+                'nullable',
+                'string',
+                'max:255',
+            ],
+            'pushover_user' => [
+                Rule::requiredIf($type === ChannelType::Pushover->value),
+                'nullable',
+                'string',
+                'max:255',
             ],
             'ntfy_server' => ['nullable', 'url:http,https', 'max:2048'],
             'ntfy_topic' => [

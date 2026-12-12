@@ -56,6 +56,22 @@ class NotificationChannelFactory extends Factory
         ]);
     }
 
+    public function teams(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'type' => ChannelType::Teams,
+            'config' => ['webhook_url' => 'https://example.com/teams/test'],
+        ]);
+    }
+
+    public function pushover(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'type' => ChannelType::Pushover,
+            'config' => ['api_token' => 'app-token', 'user_key' => 'user-key'],
+        ]);
+    }
+
     public function ntfy(): static
     {
         return $this->state(fn (array $attributes): array => [

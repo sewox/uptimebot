@@ -2,11 +2,11 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <title>{{ $event === 'incident_opened' ? __('Kesinti') : __('Düzelme') }}</title>
+    <title>{{ $event === 'incident_reminder' ? __('Hatırlatma') : ($event === 'incident_opened' ? __('Kesinti') : __('Düzelme')) }}</title>
 </head>
 <body style="margin:0;padding:0;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f172a;">
     @php
-        $isDown = $event === 'incident_opened';
+        $isDown = in_array($event, ['incident_opened', 'incident_reminder'], true);
         $monitor = $incident->monitor;
     @endphp
 
@@ -18,7 +18,7 @@
                         <td style="background:{{ $isDown ? '#e11d48' : '#059669' }};padding:24px 28px;color:#ffffff;">
                             <div style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;opacity:0.85;">UptimeBot</div>
                             <div style="font-size:22px;font-weight:700;margin-top:6px;">
-                                {{ $isDown ? __('Kesinti başladı') : __('Hizmet yeniden çalışıyor') }}
+                                {{ $event === 'incident_reminder' ? __('Kesinti devam ediyor') : ($isDown ? __('Kesinti başladı') : __('Hizmet yeniden çalışıyor')) }}
                             </div>
                         </td>
                     </tr>

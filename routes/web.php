@@ -69,6 +69,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('incidents/{incident}', [IncidentController::class, 'show'])->name('incidents.show');
     Route::post('incidents/{incident}/updates', [IncidentUpdateController::class, 'store'])
         ->name('incidents.updates.store');
+    Route::post('incidents/{incident}/acknowledge', [IncidentController::class, 'acknowledge'])->name('incidents.acknowledge');
+    Route::post('incidents/{incident}/assign', [IncidentController::class, 'assign'])->name('incidents.assign');
 
     Route::get('notifications', [NotificationChannelController::class, 'index'])->name('notifications.index');
     Route::get('notifications/create', [NotificationChannelController::class, 'create'])->name('notifications.create');

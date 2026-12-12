@@ -6,8 +6,11 @@ use App\Enums\IncidentStatus;
 use App\Enums\IncidentUpdateStatus;
 use App\Models\Incident;
 use App\Models\Monitor;
+use App\Models\User;
 use App\Support\IncidentPresenter;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -16,7 +19,7 @@ class IncidentController extends Controller
     public function index(Request $request): Response
     {
         $query = Incident::query()
-            ->with(['monitor.project'])
+            ->with(['monitor.project', 'assignee', 'acknowledgedBy'])
             ->latest('started_at');
 
         $status = $request->string('status')->toString();
@@ -57,10 +60,11 @@ class IncidentController extends Controller
 
     public function show(Incident $incident): Response
     {
-        $incident->load(['monitor.project', 'updates.user']);
+        $incident->load(['monitor.project', 'updates.user', 'assignee', 'acknowledgedBy']);
 
         return Inertia::render('Incidents/Show', [
             'incident' => IncidentPresenter::payload($incident),
+            'team' => User::query()->orderBy('name')->get(['id', 'name']),
             'statusOptions' => collect(IncidentUpdateStatus::cases())
                 ->map(fn (IncidentUpdateStatus $status): array => [
                     'value' => $status->value,
@@ -69,5 +73,32 @@ class IncidentController extends Controller
                 ->values()
                 ->all(),
         ]);
+    }
+
+    public function acknowledge(Request $request, Incident $incident): RedirectResponse
+    {
+        $validated = $request->validate([
+            'snooze_minutes' => ['nullable', 'integer', Rule::in([0, 15, 60, 240])],
+        ]);
+
+        $snoozeMinutes = (int) ($validated['snooze_minutes'] ?? 0);
+
+        $incident->acknowledge(
+            $request->user(),
+            $snoozeMinutes > 0 ? now()->addMinutes($snoozeMinutes) : null,
+        );
+
+        return back()->with('success', __('Kesinti onaylandı.'));
+    }
+
+    public function assign(Request $request, Incident $incident): RedirectResponse
+    {
+        $validated = $request->validate([
+            'user_id' => ['nullable', 'integer', Rule::exists('users', 'id')],
+        ]);
+
+        $incident->forceFill(['assigned_to' => $validated['user_id'] ?? null])->save();
+
+        return back()->with('success', __('Kesinti atandı.'));
     }
 }

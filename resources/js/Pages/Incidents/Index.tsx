@@ -227,6 +227,20 @@ export default function IncidentsIndex({
                                                     <span className="block text-[11px] text-slate-400">
                                                         {incident.monitor.project?.name}
                                                     </span>
+                                                    {(incident.assignee_name || incident.acknowledged_at) && (
+                                                        <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                                                            {incident.assignee_name && (
+                                                                <span className="font-medium text-slate-600">
+                                                                    {incident.assignee_name}
+                                                                </span>
+                                                            )}
+                                                            {incident.acknowledged_at && (
+                                                                <span className="inline-flex items-center rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                                                                    {t('Onaylandı')}
+                                                                </span>
+                                                            )}
+                                                        </span>
+                                                    )}
                                                 </Link>
                                             ) : (
                                                 '—'

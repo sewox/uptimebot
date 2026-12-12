@@ -21,9 +21,11 @@ class IncidentAlertMail extends Mailable
     public function envelope(): Envelope
     {
         $monitorName = $this->incident->monitor->name;
-        $subject = $this->event === 'incident_opened'
-            ? __('[KESİNTİ] :monitor çevrimdışı', ['monitor' => $monitorName])
-            : __('[DÜZELDİ] :monitor yeniden çevrimiçi', ['monitor' => $monitorName]);
+        $subject = match ($this->event) {
+            'incident_opened' => __('[KESİNTİ] :monitor çevrimdışı', ['monitor' => $monitorName]),
+            'incident_reminder' => __('[HATIRLATMA] :monitor hâlâ kesintide', ['monitor' => $monitorName]),
+            default => __('[DÜZELDİ] :monitor yeniden çevrimiçi', ['monitor' => $monitorName]),
+        };
 
         return new Envelope(subject: $subject);
     }
