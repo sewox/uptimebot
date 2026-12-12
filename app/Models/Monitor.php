@@ -56,6 +56,13 @@ use Illuminate\Support\Str;
     'heartbeat_token',
     'last_ping_at',
     'heartbeat_grace_seconds',
+    'dns_record_type',
+    'expected_dns_value',
+    'domain_expires_at',
+    'domain_expiry_threshold_days',
+    'expected_response_headers',
+    'json_path',
+    'json_expected',
 ])]
 class Monitor extends Model
 {
@@ -86,6 +93,9 @@ class Monitor extends Model
             'ssl_expiry_threshold_days' => 'integer',
             'ssl_expires_at' => 'datetime',
             'heartbeat_grace_seconds' => 'integer',
+            'domain_expires_at' => 'datetime',
+            'domain_expiry_threshold_days' => 'integer',
+            'expected_response_headers' => 'array',
             'expected_status_code' => 'integer',
             'port' => 'integer',
             'interval_seconds' => 'integer',

@@ -747,5 +747,22 @@
     "Pushover kanalında uygulama tokenı veya kullanıcı anahtarı eksik.": "App token or user key is missing for the Pushover channel.",
     "[HATIRLATMA] :monitor hâlâ kesintide": "[REMINDER] :monitor is still down",
     "Kesinti devam ediyor": "Incident ongoing",
-    "Hatırlatma": "Reminder"
+    "Hatırlatma": "Reminder",
+    "DNS sorgusu": "DNS query",
+    "Alan adı süresi": "Domain expiry",
+    "DNS kayıtlarını sorgular": "Queries DNS records",
+    "Alan adının bitiş süresini izler": "Tracks domain expiration",
+    "Kayıt tipi": "Record type",
+    "Beklenen DNS değeri (opsiyonel)": "Expected DNS value (optional)",
+    "Alan adı bu kadar gün kaldığında sorun sayılır.": "Domain is flagged when this many days remain.",
+    "Alan adı": "Domain",
+    "Host / alan adı": "Host / domain",
+    "Yanıt başlığı kontrolü": "Response header check",
+    "Her satır: Başlık: içermesi gereken değer": "Each line: Header: required substring",
+    "JSON yolu": "JSON path",
+    "JSON beklenen değer": "JSON expected value",
+    "Örn: data.status": "E.g. data.status",
+    "Alan adı bitişi": "Domain expires",
+    "Klonla": "Clone",
+    "Monitör klonlandı.": "Monitor cloned."
 }

@@ -9,6 +9,8 @@ enum MonitorType: string
     case Port = 'port';
     case Ssl = 'ssl';
     case Heartbeat = 'heartbeat';
+    case Dns = 'dns';
+    case Domain = 'domain';
 
     public function label(): string
     {
@@ -18,6 +20,8 @@ enum MonitorType: string
             self::Port => 'Port (TCP)',
             self::Ssl => __('SSL Sertifikası'),
             self::Heartbeat => 'Heartbeat / Cron',
+            self::Dns => __('DNS sorgusu'),
+            self::Domain => __('Alan adı süresi'),
         };
     }
 
