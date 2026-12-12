@@ -2,16 +2,25 @@ import { t } from '@/lib/i18n';
 import { cn, formatInterval, formatUptime, timeAgo } from '@/lib/utils';
 import type { Monitor } from '@/types';
 import { Link } from '@inertiajs/react';
-import { ChevronRight, Clock3, Gauge } from 'lucide-react';
+import { Check, ChevronRight, Clock3, Gauge } from 'lucide-react';
 import StatusBadge from './ui/StatusBadge';
 import UptimeBar from './UptimeBar';
 
 interface MonitorCardProps {
     monitor: Monitor;
     compact?: boolean;
+    selectable?: boolean;
+    selected?: boolean;
+    onToggleSelect?: (id: number) => void;
 }
 
-export default function MonitorCard({ monitor, compact = false }: MonitorCardProps) {
+export default function MonitorCard({
+    monitor,
+    compact = false,
+    selectable = false,
+    selected = false,
+    onToggleSelect,
+}: MonitorCardProps) {
     return (
         <Link
             href={route('monitors.show', monitor.id)}
@@ -49,7 +58,37 @@ export default function MonitorCard({ monitor, compact = false }: MonitorCardPro
                         {monitor.display_target}
                     </p>
                 </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-500" />
+                <span className="flex shrink-0 items-center gap-1.5">
+                    {selectable && (
+                        <span
+                            role="checkbox"
+                            aria-checked={selected}
+                            aria-label={monitor.name}
+                            tabIndex={0}
+                            onClick={(event) => {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                onToggleSelect?.(monitor.id);
+                            }}
+                            onKeyDown={(event) => {
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                    event.preventDefault();
+                                    event.stopPropagation();
+                                    onToggleSelect?.(monitor.id);
+                                }
+                            }}
+                            className={cn(
+                                'flex h-5 w-5 items-center justify-center rounded border transition',
+                                selected
+                                    ? 'border-slate-900 bg-slate-900 text-white'
+                                    : 'border-slate-300 bg-white text-transparent hover:border-slate-400',
+                            )}
+                        >
+                            <Check className="h-3.5 w-3.5" />
+                        </span>
+                    )}
+                    <ChevronRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-500" />
+                </span>
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -65,6 +104,19 @@ export default function MonitorCard({ monitor, compact = false }: MonitorCardPro
                             style={{ backgroundColor: monitor.project.color }}
                         />
                         {monitor.project.name}
+                    </span>
+                )}
+                {monitor.tags?.slice(0, 3).map((tag) => (
+                    <span
+                        key={tag.id}
+                        className="inline-flex items-center rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600"
+                    >
+                        #{tag.name}
+                    </span>
+                ))}
+                {monitor.tags && monitor.tags.length > 3 && (
+                    <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-500">
+                        +{monitor.tags.length - 3}
                     </span>
                 )}
                 {monitor.is_active && monitor.interval_seconds && (

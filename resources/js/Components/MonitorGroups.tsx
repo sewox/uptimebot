@@ -1,8 +1,9 @@
 import MonitorCard from '@/Components/MonitorCard';
 import { t, intlLocale } from '@/lib/i18n';
-import type { Monitor } from '@/types';
+import type { Monitor, PageProps } from '@/types';
+import { router, usePage } from '@inertiajs/react';
 import { ChevronDown, ChevronRight, FolderOpen } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 const GROUPED_KEY = 'uptimebot:monitors-grouped';
 const COLLAPSED_KEY = 'uptimebot:monitors-collapsed';
@@ -35,19 +36,49 @@ interface MonitorGroup {
 
 interface MonitorGroupsProps {
     monitors: Monitor[];
+    selectable?: boolean;
+    selectedIds?: number[];
+    onToggleSelect?: (id: number) => void;
 }
 
-export default function MonitorGroups({ monitors }: MonitorGroupsProps) {
+export default function MonitorGroups({
+    monitors,
+    selectable = false,
+    selectedIds = [],
+    onToggleSelect,
+}: MonitorGroupsProps) {
+    const page = usePage<PageProps>();
+    const serverGrouped = page.props.preferences?.monitors_grouped;
+    const serverCollapsed = page.props.preferences?.monitors_collapsed;
+
     const [grouped, setGrouped] = useState<boolean>(() =>
-        readStored(GROUPED_KEY, true),
+        typeof serverGrouped === 'boolean'
+            ? serverGrouped
+            : readStored(GROUPED_KEY, true),
     );
     const [collapsed, setCollapsed] = useState<string[]>(() =>
-        readStored<string[]>(COLLAPSED_KEY, []),
+        Array.isArray(serverCollapsed)
+            ? (serverCollapsed as string[])
+            : readStored<string[]>(COLLAPSED_KEY, []),
     );
 
-    useEffect(() => {
-        storeValue(GROUPED_KEY, grouped);
-    }, [grouped]);
+    const savePreference = (key: string, value: boolean | string[]): void => {
+        router.post(
+            route('preferences.update'),
+            { key, value },
+            { preserveState: true, preserveScroll: true },
+        );
+    };
+
+    const toggleGrouped = (): void => {
+        setGrouped((previous) => {
+            const next = !previous;
+            storeValue(GROUPED_KEY, next);
+            savePreference('monitors_grouped', next);
+
+            return next;
+        });
+    };
 
     const toggleGroup = (key: string): void => {
         setCollapsed((previous) => {
@@ -56,6 +87,7 @@ export default function MonitorGroups({ monitors }: MonitorGroupsProps) {
                 : [...previous, key];
 
             storeValue(COLLAPSED_KEY, next);
+            savePreference('monitors_collapsed', next);
 
             return next;
         });
@@ -108,7 +140,7 @@ export default function MonitorGroups({ monitors }: MonitorGroupsProps) {
             <div className="mb-3 flex justify-end">
                 <button
                     type="button"
-                    onClick={() => setGrouped((value) => !value)}
+                    onClick={toggleGrouped}
                     aria-pressed={grouped}
                     className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium transition ${
                         grouped
@@ -166,7 +198,13 @@ export default function MonitorGroups({ monitors }: MonitorGroupsProps) {
                                 {!isCollapsed && (
                                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                                         {group.monitors.map((monitor) => (
-                                            <MonitorCard key={monitor.id} monitor={monitor} />
+                                            <MonitorCard
+                                                key={monitor.id}
+                                                monitor={monitor}
+                                                selectable={selectable}
+                                                selected={selectedIds.includes(monitor.id)}
+                                                onToggleSelect={onToggleSelect}
+                                            />
                                         ))}
                                     </div>
                                 )}
@@ -177,7 +215,13 @@ export default function MonitorGroups({ monitors }: MonitorGroupsProps) {
             ) : (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                     {monitors.map((monitor) => (
-                        <MonitorCard key={monitor.id} monitor={monitor} />
+                        <MonitorCard
+                            key={monitor.id}
+                            monitor={monitor}
+                            selectable={selectable}
+                            selected={selectedIds.includes(monitor.id)}
+                            onToggleSelect={onToggleSelect}
+                        />
                     ))}
                 </div>
             )}

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Monitor;
 use App\Models\MonitorDailyStat;
+use App\Models\Tag;
 use Illuminate\Support\Collection;
 
 class MonitorPresenter
@@ -122,6 +123,12 @@ class MonitorPresenter
                     'color' => $monitor->project->color,
                 ]
                 : null,
+            'tags' => $monitor->relationLoaded('tags')
+                ? $monitor->tags->map(fn (Tag $tag): array => [
+                    'id' => $tag->id,
+                    'name' => $tag->name,
+                ])->values()
+                : [],
         ];
     }
 }

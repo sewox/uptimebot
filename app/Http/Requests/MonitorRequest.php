@@ -81,11 +81,25 @@ class MonitorRequest extends FormRequest
             'sla_percentage' => ['nullable', 'numeric', 'between:0,100'],
             'notification_channels' => ['array'],
             'notification_channels.*' => ['integer', Rule::exists('notification_channels', 'id')],
+            'tags' => ['array', 'max:10'],
+            'tags.*' => ['string', 'max:30', 'regex:/^[\p{L}\p{N}_-]+$/u'],
         ];
     }
 
     protected function prepareForValidation(): void
     {
+        $rawTags = $this->input('tags', []);
+        $tagList = is_string($rawTags) ? explode(',', $rawTags) : (is_array($rawTags) ? $rawTags : []);
+
+        $normalizedTags = collect($tagList)
+            ->map(fn (mixed $tag): string => mb_strtolower(trim(ltrim(trim((string) $tag), '#'))))
+            ->filter(fn (string $tag): bool => $tag !== '')
+            ->unique()
+            ->values()
+            ->all();
+
+        $this->merge(['tags' => $normalizedTags]);
+
         $type = MonitorType::tryFrom((string) $this->input('type', MonitorType::Http->value))
             ?? MonitorType::Http;
         $usesHttp = $type->usesHttp();

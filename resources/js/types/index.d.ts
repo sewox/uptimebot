@@ -19,6 +19,7 @@ export type PageProps<
     };
     appName: string;
     appVersion: string;
+    preferences: Record<string, unknown>;
     locale: string;
     availableLocales: string[];
 };
@@ -87,6 +88,7 @@ export interface Monitor {
     uptime_30d: number | null;
     daily: DailyStat[];
     project: ProjectRef | null;
+    tags: { id: number; name: string }[];
     uptime_7d?: number | null;
     uptime_90d?: number | null;
     headers?: Record<string, string> | null;

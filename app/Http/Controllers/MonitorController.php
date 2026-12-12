@@ -4,17 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Enums\MonitorStatus;
 use App\Enums\MonitorType;
+use App\Http\Requests\MonitorBulkRequest;
 use App\Http\Requests\MonitorRequest;
 use App\Jobs\RunMonitorCheck;
 use App\Models\Monitor;
 use App\Models\NotificationChannel;
 use App\Models\NotificationLog;
 use App\Models\Project;
+use App\Models\Tag;
 use App\Support\IncidentPresenter;
 use App\Support\MonitorPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -25,6 +28,7 @@ class MonitorController extends Controller
         $query = Monitor::query()
             ->with([
                 'project',
+                'tags',
                 'activeMaintenance',
                 'dailyStats' => fn ($stats) => $stats->where('date', '>=', now()->subDays(29)->toDateString()),
             ])
@@ -52,12 +56,25 @@ class MonitorController extends Controller
             };
         }
 
+        if ($request->filled('tag')) {
+            $tag = mb_strtolower(trim($request->string('tag')->toString()));
+            $query->whereHas('tags', fn ($tags) => $tags->where('name', $tag));
+        }
+
         return Inertia::render('Monitors/Index', [
             'monitors' => $query->get()
                 ->map(fn (Monitor $monitor): array => MonitorPresenter::payload($monitor, 30))
                 ->values(),
             'projects' => Project::query()->orderBy('name')->get(['id', 'name', 'color']),
-            'filters' => $request->only(['q', 'project', 'status']),
+            'tags' => Tag::query()
+                ->has('monitors')
+                ->withCount('monitors')
+                ->orderBy('name')
+                ->get(['id', 'name']),
+            'savedViews' => $request->user()->savedViews()
+                ->orderBy('name')
+                ->get(['id', 'name', 'filters']),
+            'filters' => $request->only(['q', 'project', 'status', 'tag']),
         ]);
     }
 
@@ -74,13 +91,15 @@ class MonitorController extends Controller
     {
         $data = $request->validated();
         $channelIds = $data['notification_channels'] ?? [];
-        unset($data['notification_channels']);
+        $tagNames = $data['tags'] ?? [];
+        unset($data['notification_channels'], $data['tags']);
 
         $data = $this->normalize($data);
         $data['next_check_at'] = $data['is_active'] ? $this->initialNextCheckAt($data) : null;
 
         $monitor = Monitor::create($data);
         $monitor->notificationChannels()->sync($channelIds);
+        $this->syncTags($monitor, $tagNames);
 
         return redirect()
             ->route('monitors.show', $monitor)
@@ -199,7 +218,7 @@ class MonitorController extends Controller
 
     public function edit(Monitor $monitor): Response
     {
-        $monitor->load('notificationChannels');
+        $monitor->load(['notificationChannels', 'tags']);
 
         return Inertia::render('Monitors/Edit', [
             'monitor' => [
@@ -223,6 +242,7 @@ class MonitorController extends Controller
                 'failure_threshold' => $monitor->failure_threshold,
                 'recovery_threshold' => $monitor->recovery_threshold,
                 'notification_channels' => $monitor->notificationChannels->pluck('id')->values(),
+                'tags' => $monitor->tags->pluck('name')->implode(', '),
             ],
             'projects' => Project::query()->orderBy('name')->get(['id', 'name', 'color']),
             'channels' => NotificationChannel::query()->orderBy('name')->get(['id', 'name', 'type']),
@@ -234,7 +254,8 @@ class MonitorController extends Controller
         $wasActive = $monitor->is_active;
         $data = $request->validated();
         $channelIds = $data['notification_channels'] ?? [];
-        unset($data['notification_channels']);
+        $tagNames = $data['tags'] ?? [];
+        unset($data['notification_channels'], $data['tags']);
 
         $data = $this->normalize($data);
 
@@ -254,6 +275,7 @@ class MonitorController extends Controller
 
         $monitor->update($data);
         $monitor->notificationChannels()->sync($channelIds);
+        $this->syncTags($monitor, $tagNames);
 
         return back()->with('success', __('Monitör güncellendi.'));
     }
@@ -287,6 +309,101 @@ class MonitorController extends Controller
         RunMonitorCheck::dispatch($monitor);
 
         return back()->with('success', __('Kontrol kuyruğa alındı. Sonuç birkaç saniye içinde görünecek.'));
+    }
+
+    public function bulk(MonitorBulkRequest $request): RedirectResponse
+    {
+        $validated = $request->validated();
+        $monitors = Monitor::query()->whereIn('id', $validated['monitor_ids'])->get();
+        $count = $monitors->count();
+
+        return match ($validated['action']) {
+            'pause' => $this->bulkPause($monitors, $count),
+            'resume' => $this->bulkResume($monitors, $count),
+            'check' => $this->bulkCheck($monitors),
+            'delete' => $this->bulkDelete($monitors, $count),
+            'assign_project' => $this->bulkAssignProject($monitors, $count, $validated['project_id'] ?? null),
+        };
+    }
+
+    /**
+     * @param  Collection<int, Monitor>  $monitors
+     */
+    private function bulkPause($monitors, int $count): RedirectResponse
+    {
+        $monitors->each(fn (Monitor $monitor) => $monitor->forceFill([
+            'is_active' => false,
+            'next_check_at' => null,
+        ])->save());
+
+        return back()->with('success', __(':count monitör duraklatıldı', ['count' => $count]));
+    }
+
+    /**
+     * @param  Collection<int, Monitor>  $monitors
+     */
+    private function bulkResume($monitors, int $count): RedirectResponse
+    {
+        $monitors->each(function (Monitor $monitor): void {
+            $monitor->forceFill([
+                'is_active' => true,
+                'next_check_at' => $monitor->type === MonitorType::Heartbeat
+                    ? now()->addSeconds($monitor->interval_seconds + $monitor->heartbeat_grace_seconds)
+                    : now(),
+            ])->save();
+        });
+
+        return back()->with('success', __(':count monitör aktifleştirildi', ['count' => $count]));
+    }
+
+    /**
+     * @param  Collection<int, Monitor>  $monitors
+     */
+    private function bulkCheck($monitors): RedirectResponse
+    {
+        $eligible = $monitors->filter(
+            fn (Monitor $monitor): bool => $monitor->is_active && $monitor->type !== MonitorType::Heartbeat,
+        );
+
+        if ($eligible->isEmpty()) {
+            return back()->with('error', __('Kontrol edilebilecek monitör yok.'));
+        }
+
+        $eligible->each(fn (Monitor $monitor) => RunMonitorCheck::dispatch($monitor));
+
+        return back()->with('success', __(':count monitör için kontrol kuyruğa alındı', ['count' => $eligible->count()]));
+    }
+
+    /**
+     * @param  Collection<int, Monitor>  $monitors
+     */
+    private function bulkDelete($monitors, int $count): RedirectResponse
+    {
+        $monitors->each(fn (Monitor $monitor) => $monitor->delete());
+
+        return back()->with('success', __(':count monitör silindi', ['count' => $count]));
+    }
+
+    /**
+     * @param  Collection<int, Monitor>  $monitors
+     */
+    private function bulkAssignProject($monitors, int $count, ?int $projectId): RedirectResponse
+    {
+        $monitors->each(fn (Monitor $monitor) => $monitor->forceFill(['project_id' => $projectId])->save());
+
+        return back()->with('success', __(':count monitör projeye taşındı', ['count' => $count]));
+    }
+
+    /**
+     * @param  array<int, string>  $names
+     */
+    private function syncTags(Monitor $monitor, array $names): void
+    {
+        $ids = collect($names)
+            ->map(fn (string $name): int => Tag::query()->firstOrCreate(['name' => $name])->id)
+            ->all();
+
+        $monitor->tags()->sync($ids);
     }
 
     /**

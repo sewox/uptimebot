@@ -38,6 +38,7 @@ export interface MonitorFormMonitor {
     failure_threshold: number;
     recovery_threshold: number;
     notification_channels: number[];
+    tags?: string;
     headers?: Record<string, string> | null;
     auth_type?: 'none' | 'basic' | 'bearer';
     auth_username?: string | null;
@@ -69,6 +70,7 @@ interface MonitorFormData {
     ssl_expiry_threshold_days: number;
     heartbeat_grace_seconds: number;
     notification_channels: number[];
+    tags: string;
     headers: string;
     auth_type: 'none' | 'basic' | 'bearer';
     auth_username: string;
@@ -154,6 +156,7 @@ export default function MonitorForm({
         ssl_expiry_threshold_days: monitor?.ssl_expiry_threshold_days ?? 14,
         heartbeat_grace_seconds: monitor?.heartbeat_grace_seconds ?? 300,
         notification_channels: monitor?.notification_channels ?? [],
+        tags: monitor?.tags ?? '',
         headers: monitor?.headers
             ? Object.entries(monitor.headers).map(([key, value]) => `${key}: ${value}`).join('\n')
             : '',
@@ -264,6 +267,23 @@ export default function MonitorForm({
                             value={data.name}
                             onChange={(event) => setData('name', event.target.value)}
                             placeholder={t('Örn. Ana web sitesi')}
+                            className="w-full"
+                        />
+                    </Field>
+
+                    <Field
+                        label={t('Etiketler')}
+                        htmlFor="tags"
+                        error={errors.tags}
+                        hint={t('Virgülle ayırarak birden fazla etiket ekleyebilirsin.')}
+                        className="sm:col-span-2"
+                    >
+                        <input
+                            id="tags"
+                            type="text"
+                            value={data.tags}
+                            onChange={(event) => setData('tags', event.target.value)}
+                            placeholder="prod, kritik"
                             className="w-full"
                         />
                     </Field>
