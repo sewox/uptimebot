@@ -29,6 +29,12 @@ class IncidentPresenter
             'started_at' => $incident->started_at?->toIso8601String(),
             'resolved_at' => $incident->resolved_at?->toIso8601String(),
             'duration_seconds' => $incident->duration_seconds,
+            'acknowledged_at' => $incident->acknowledged_at?->toIso8601String(),
+            'acknowledged_by_name' => $incident->relationLoaded('acknowledgedBy') ? $incident->acknowledgedBy?->name : null,
+            'assigned_to' => $incident->assigned_to,
+            'assignee_name' => $incident->relationLoaded('assignee') ? $incident->assignee?->name : null,
+            'snoozed_until' => $incident->snoozed_until?->toIso8601String(),
+            'last_reminded_at' => $incident->last_reminded_at?->toIso8601String(),
             'updates' => $updates
                 ->sortBy('created_at')
                 ->map(fn (IncidentUpdate $update): array => [

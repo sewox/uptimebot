@@ -150,8 +150,12 @@ class NotificationChannelController extends Controller
                 'url' => $data['url'] ?? '',
                 'secret' => $data['secret'] ?? null,
             ],
-            ChannelType::Slack, ChannelType::Discord => [
+            ChannelType::Slack, ChannelType::Discord, ChannelType::Teams => [
                 'webhook_url' => $data['webhook_url'] ?? '',
+            ],
+            ChannelType::Pushover => [
+                'api_token' => $data['pushover_token'] ?? '',
+                'user_key' => $data['pushover_user'] ?? '',
             ],
             ChannelType::Ntfy => [
                 'server_url' => $data['ntfy_server'] ?? 'https://ntfy.sh',

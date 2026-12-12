@@ -26,6 +26,11 @@ class AlertNotifier
         $this->notify($incident, 'incident_resolved');
     }
 
+    public function incidentReminder(Incident $incident): void
+    {
+        $this->notify($incident, 'incident_reminder');
+    }
+
     public function sendTest(NotificationChannel $channel): void
     {
         $this->deliver($channel, null, 'test');
@@ -58,6 +63,8 @@ class AlertNotifier
                 ChannelType::Slack => $this->sendSlack($channel, $incident, $event),
                 ChannelType::Discord => $this->sendDiscord($channel, $incident, $event),
                 ChannelType::Ntfy => $this->sendNtfy($channel, $incident, $event),
+                ChannelType::Teams => $this->sendTeams($channel, $incident, $event),
+                ChannelType::Pushover => $this->sendPushover($channel, $incident, $event),
             };
 
             $this->log($channel, $incident, $event, 'sent');
@@ -112,11 +119,29 @@ class AlertNotifier
             ->throw();
     }
 
+    private function isDownEvent(string $event): bool
+    {
+        return in_array($event, ['incident_opened', 'incident_reminder'], true);
+    }
+
+    private function eventTitle(string $event): string
+    {
+        return match ($event) {
+            'incident_opened' => __('Kesinti başladı'),
+            'incident_reminder' => __('Kesinti devam ediyor'),
+            default => __('Hizmet yeniden çalışıyor'),
+        };
+    }
+
     private function telegramText(Incident $incident, string $event): string
     {
         $monitor = $incident->monitor;
-        $emoji = $event === 'incident_opened' ? '🔴' : '🟢';
-        $title = $event === 'incident_opened' ? __('Kesinti başladı') : __('Hizmet yeniden çalışıyor');
+        $emoji = match ($event) {
+            'incident_opened' => '🔴',
+            'incident_reminder' => '🟡',
+            default => '🟢',
+        };
+        $title = $this->eventTitle($event);
 
         $lines = [
             "{$emoji} <b>{$title}</b>",
@@ -124,7 +149,7 @@ class AlertNotifier
             e($monitor->displayTarget()),
         ];
 
-        if ($event === 'incident_opened') {
+        if ($this->isDownEvent($event)) {
             $lines[] = __('Sebep: :reason', ['reason' => e((string) $incident->message)]);
         } else {
             $lines[] = __('Kesinti süresi: :duration', ['duration' => $this->humanDuration((int) $incident->duration_seconds)]);
@@ -230,9 +255,13 @@ class AlertNotifier
             ->withHeaders([
                 'Title' => $incident === null
                     ? __('UptimeBot test bildirimi')
-                    : ($event === 'incident_opened' ? __('Kesinti başladı') : __('Hizmet yeniden çalışıyor')),
-                'Priority' => $event === 'incident_opened' ? '5' : '3',
-                'Tags' => $event === 'incident_opened' ? 'rotating_light' : 'white_check_mark',
+                    : $this->eventTitle($event),
+                'Priority' => match ($event) {
+                    'incident_opened' => '5',
+                    'incident_reminder' => '4',
+                    default => '3',
+                },
+                'Tags' => $event === 'incident_resolved' ? 'white_check_mark' : 'rotating_light',
             ]);
 
         $token = (string) ($channel->config['token'] ?? '');
@@ -247,10 +276,72 @@ class AlertNotifier
             ->throw();
     }
 
+    private function sendTeams(NotificationChannel $channel, ?Incident $incident, string $event): void
+    {
+        $webhookUrl = (string) ($channel->config['webhook_url'] ?? '');
+
+        if (filter_var($webhookUrl, FILTER_VALIDATE_URL) === false) {
+            throw new RuntimeException(__('Microsoft Teams kanalı için geçerli bir webhook URL tanımlı değil.'));
+        }
+
+        if ($incident === null) {
+            $title = __('UptimeBot test bildirimi');
+            $text = __('UptimeBot test bildirimi');
+            $color = '1a7f37';
+        } else {
+            $title = $this->eventTitle($event);
+            $text = $this->plainText($incident, $event);
+            $color = match ($event) {
+                'incident_opened' => 'cf222e',
+                'incident_reminder' => 'bf8700',
+                default => '1a7f37',
+            };
+        }
+
+        Http::timeout(10)
+            ->post($webhookUrl, [
+                '@type' => 'MessageCard',
+                '@context' => 'http://schema.org/extensions',
+                'summary' => $title,
+                'themeColor' => $color,
+                'title' => $title,
+                'text' => $text,
+            ])
+            ->throw();
+    }
+
+    private function sendPushover(NotificationChannel $channel, ?Incident $incident, string $event): void
+    {
+        $token = (string) ($channel->config['api_token'] ?? '');
+        $userKey = (string) ($channel->config['user_key'] ?? '');
+
+        if ($token === '' || $userKey === '') {
+            throw new RuntimeException(__('Pushover kanalında uygulama tokenı veya kullanıcı anahtarı eksik.'));
+        }
+
+        Http::timeout(10)
+            ->asForm()
+            ->post('https://api.pushover.net/1/messages.json', [
+                'token' => $token,
+                'user' => $userKey,
+                'title' => $incident === null ? __('UptimeBot test bildirimi') : $this->eventTitle($event),
+                'message' => $incident === null
+                    ? __('UptimeBot test bildirimi')
+                    : $this->plainText($incident, $event),
+                'priority' => $event === 'incident_resolved' ? 0 : 1,
+            ])
+            ->throw();
+    }
+
     private function plainText(Incident $incident, string $event): string
     {
         $monitor = $incident->monitor;
-        $title = $event === 'incident_opened' ? __('🔴 Kesinti başladı') : __('🟢 Hizmet yeniden çalışıyor');
+        $emoji = match ($event) {
+            'incident_opened' => '🔴',
+            'incident_reminder' => '🟡',
+            default => '🟢',
+        };
+        $title = "{$emoji} ".$this->eventTitle($event);
 
         $lines = [
             $title,
@@ -258,7 +349,7 @@ class AlertNotifier
             $monitor->displayTarget(),
         ];
 
-        if ($event === 'incident_opened') {
+        if ($this->isDownEvent($event)) {
             $lines[] = __('Sebep: :reason', ['reason' => (string) $incident->message]);
         } else {
             $lines[] = __('Kesinti süresi: :duration', ['duration' => $this->humanDuration((int) $incident->duration_seconds)]);

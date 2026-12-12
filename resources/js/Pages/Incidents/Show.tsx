@@ -12,15 +12,17 @@ import {
     timeAgo,
 } from '@/lib/utils';
 import type { Incident, IncidentUpdate } from '@/types';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     Activity,
+    Check,
     CheckCircle2,
     Clock3,
     Globe2,
     Lock,
     Send,
     TriangleAlert,
+    UserCheck,
 } from 'lucide-react';
 import type { FormEventHandler } from 'react';
 
@@ -32,6 +34,7 @@ interface StatusOption {
 interface IncidentShowProps {
     incident: Incident;
     statusOptions: StatusOption[];
+    team: { id: number; name: string }[];
 }
 
 const toneClasses: Record<string, string> = {
@@ -104,6 +107,7 @@ function UpdateRow({
 export default function IncidentShow({
     incident,
     statusOptions,
+    team,
 }: IncidentShowProps) {
     const monitorMeta = incident.monitor ? statusMeta(incident.monitor.status) : null;
     const availableStatuses =
@@ -127,6 +131,22 @@ export default function IncidentShow({
             preserveScroll: true,
             onSuccess: () => reset('body'),
         });
+    };
+
+    const acknowledge = (snoozeMinutes: number): void => {
+        router.post(
+            route('incidents.acknowledge', incident.id),
+            { snooze_minutes: snoozeMinutes },
+            { preserveScroll: true },
+        );
+    };
+
+    const assign = (userId: string): void => {
+        router.post(
+            route('incidents.assign', incident.id),
+            { user_id: userId === '' ? null : Number(userId) },
+            { preserveScroll: true },
+        );
     };
 
     return (
@@ -176,6 +196,13 @@ export default function IncidentShow({
                                                 ? t('Devam ediyor')
                                                 : t('Çözüldü')}
                                         </span>
+                                        {incident.acknowledged_at && (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                                                <Check className="h-3 w-3" />
+                                                {t('Onaylandı')}
+                                                {incident.acknowledged_by_name && ` · ${incident.acknowledged_by_name}`}
+                                            </span>
+                                        )}
                                     </div>
                                     <div className="mt-1 truncate text-xs text-slate-500">
                                         {incident.monitor?.display_target}
@@ -249,6 +276,72 @@ export default function IncidentShow({
                 </div>
 
                 <div className="space-y-5">
+                    {incident.status === 'open' && (
+                        <Card>
+                            <h2 className="text-sm font-semibold text-slate-900">
+                                {t('Kesinti yönetimi')}
+                            </h2>
+
+                            <div className="mt-3">
+                                <Field label={t('Atanan kullanıcı')} htmlFor="incident-assignee">
+                                    <select
+                                        id="incident-assignee"
+                                        value={incident.assigned_to ?? ''}
+                                        onChange={(event) => assign(event.target.value)}
+                                        className="w-full"
+                                    >
+                                        <option value="">{t('Atanmamış')}</option>
+                                        {team.map((member) => (
+                                            <option key={member.id} value={member.id}>
+                                                {member.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </Field>
+                            </div>
+
+                            <div className="mt-4">
+                                <span className="block text-sm font-medium text-slate-700">
+                                    {t('Onay')}
+                                </span>
+                                {incident.acknowledged_at ? (
+                                    <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-600">
+                                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                                        {t('Onaylandı')}
+                                        {incident.acknowledged_by_name && ` · ${incident.acknowledged_by_name}`}
+                                        {' · '}
+                                        {formatDateTime(incident.acknowledged_at)}
+                                    </p>
+                                ) : (
+                                    <p className="mt-1.5 text-xs leading-5 text-slate-500">
+                                        {t('Onay verirsen hatırlatma bildirimleri durur.')}
+                                    </p>
+                                )}
+                                {incident.snoozed_until && (
+                                    <p className="mt-1 flex items-center gap-1.5 text-xs text-amber-700">
+                                        <Clock3 className="h-3.5 w-3.5 shrink-0" />
+                                        {t('Erteleme bitişi')}: {formatDateTime(incident.snoozed_until)}
+                                    </p>
+                                )}
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                    <Button size="sm" onClick={() => acknowledge(0)}>
+                                        <UserCheck className="h-3.5 w-3.5" />
+                                        {t('Onayla')}
+                                    </Button>
+                                    <Button variant="secondary" size="sm" onClick={() => acknowledge(15)}>
+                                        {t('15 dk ertele')}
+                                    </Button>
+                                    <Button variant="secondary" size="sm" onClick={() => acknowledge(60)}>
+                                        {t('1 sa ertele')}
+                                    </Button>
+                                    <Button variant="secondary" size="sm" onClick={() => acknowledge(240)}>
+                                        {t('4 sa ertele')}
+                                    </Button>
+                                </div>
+                            </div>
+                        </Card>
+                    )}
+
                     <Card>
                         <h2 className="text-sm font-semibold text-slate-900">
                             {t('Güncelleme ekle')}

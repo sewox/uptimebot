@@ -167,6 +167,12 @@ export interface Incident {
     started_at: string | null;
     resolved_at: string | null;
     duration_seconds: number | null;
+    acknowledged_at?: string | null;
+    acknowledged_by_name?: string | null;
+    assigned_to?: number | null;
+    assignee_name?: string | null;
+    snoozed_until?: string | null;
+    last_reminded_at?: string | null;
     updates: IncidentUpdate[];
     monitor: {
         id: number;
@@ -192,7 +198,7 @@ export interface Project {
 export interface NotificationChannel {
     id: number;
     name: string;
-    type: 'email' | 'telegram' | 'webhook' | 'slack' | 'discord' | 'ntfy';
+    type: 'email' | 'telegram' | 'webhook' | 'slack' | 'discord' | 'ntfy' | 'teams' | 'pushover';
     type_label: string;
     summary: string;
     is_active: boolean;

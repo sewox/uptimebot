@@ -10,6 +10,8 @@ enum ChannelType: string
     case Slack = 'slack';
     case Discord = 'discord';
     case Ntfy = 'ntfy';
+    case Teams = 'teams';
+    case Pushover = 'pushover';
 
     public function label(): string
     {
@@ -20,6 +22,8 @@ enum ChannelType: string
             self::Slack => 'Slack',
             self::Discord => 'Discord',
             self::Ntfy => 'ntfy',
+            self::Teams => 'Microsoft Teams',
+            self::Pushover => 'Pushover',
         };
     }
 }
