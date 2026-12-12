@@ -46,7 +46,17 @@ interface EditableStatusPage {
     show_subscribe_form: boolean;
     show_powered_by: boolean;
     custom_css: string | null;
-    monitors: number[];
+    monitors: {
+        id: number;
+        override_status: string | null;
+        override_message: string | null;
+    }[];
+}
+
+interface MonitorEntry {
+    id: number;
+    override_status: string | null;
+    override_message: string | null;
 }
 
 interface StatusPageFormProps {
@@ -77,6 +87,7 @@ export default function StatusPageForm({
         accent_color: statusPage?.accent_color ?? accentOptions[0],
         is_published: statusPage?.is_published ?? true,
         visibility: statusPage?.visibility ?? 'public',
+        password: '',
         logo_url: statusPage?.logo_url ?? '',
         logo_file: null as File | null,
         logo_remove: false,
@@ -89,7 +100,7 @@ export default function StatusPageForm({
         show_subscribe_form: statusPage?.show_subscribe_form ?? true,
         show_powered_by: statusPage?.show_powered_by ?? true,
         custom_css: statusPage?.custom_css ?? '',
-        monitors: statusPage?.monitors ?? ([] as number[]),
+        monitors: (statusPage?.monitors ?? []) as MonitorEntry[],
     });
 
     const submit: FormEventHandler = (event) => {
@@ -103,21 +114,39 @@ export default function StatusPageForm({
     };
 
     const selectedMonitors = data.monitors
-        .map((id) => monitors.find((monitor) => monitor.id === id))
-        .filter((monitor): monitor is MonitorOption => Boolean(monitor));
+        .map((entry) => ({
+            entry,
+            monitor: monitors.find((monitor) => monitor.id === entry.id),
+        }))
+        .filter(
+            (item): item is { entry: MonitorEntry; monitor: MonitorOption } =>
+                Boolean(item.monitor),
+        );
 
     const addMonitor = (id: number) => {
-        if (data.monitors.includes(id)) {
+        if (data.monitors.some((entry) => entry.id === id)) {
             return;
         }
 
-        setData('monitors', [...data.monitors, id]);
+        setData('monitors', [
+            ...data.monitors,
+            { id, override_status: null, override_message: null },
+        ]);
     };
 
     const removeMonitor = (id: number) => {
         setData(
             'monitors',
-            data.monitors.filter((monitorId) => monitorId !== id),
+            data.monitors.filter((entry) => entry.id !== id),
+        );
+    };
+
+    const updateEntry = (id: number, patch: Partial<MonitorEntry>) => {
+        setData(
+            'monitors',
+            data.monitors.map((entry) =>
+                entry.id === id ? { ...entry, ...patch } : entry,
+            ),
         );
     };
 
@@ -337,9 +366,13 @@ export default function StatusPageForm({
                                         ? t(
                                               'Özel sayfalar yalnızca giriş yapmış ekip üyeleri tarafından görüntülenir.',
                                           )
-                                        : t(
-                                              'Herkese açık sayfalar herkes tarafından görüntülenebilir.',
-                                          )
+                                        : data.visibility === 'password'
+                                          ? t(
+                                                'Parola ile korunan sayfalar yalnızca parolayı bilenler tarafından görüntülenir.',
+                                            )
+                                          : t(
+                                                'Herkese açık sayfalar herkes tarafından görüntülenebilir.',
+                                            )
                                 }
                             >
                                 <select
@@ -356,8 +389,36 @@ export default function StatusPageForm({
                                     <option value="private">
                                         {t('Özel (giriş gerekli)')}
                                     </option>
+                                    <option value="password">
+                                        {t('Parola korumalı')}
+                                    </option>
                                 </select>
                             </Field>
+
+                            {data.visibility === 'password' && (
+                                <Field
+                                    label={t('Sayfa parolası')}
+                                    htmlFor="page-password"
+                                    error={errors.password}
+                                    hint={
+                                        statusPage
+                                            ? t('Boş bırakırsan mevcut parola korunur.')
+                                            : undefined
+                                    }
+                                    className="mt-3"
+                                >
+                                    <input
+                                        id="page-password"
+                                        type="password"
+                                        value={data.password}
+                                        onChange={(event) =>
+                                            setData('password', event.target.value)
+                                        }
+                                        className="w-full"
+                                        autoComplete="new-password"
+                                    />
+                                </Field>
+                            )}
                         </div>
 
                         <div className="mt-5 border-t border-slate-100 pt-4">
@@ -580,8 +641,8 @@ export default function StatusPageForm({
                             </div>
                             <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
                                 {monitors.map((monitor) => {
-                                    const selected = data.monitors.includes(
-                                        monitor.id,
+                                    const selected = data.monitors.some(
+                                        (entry) => entry.id === monitor.id,
                                     );
 
                                     return (
@@ -653,11 +714,12 @@ export default function StatusPageForm({
                                 </div>
                             ) : (
                                 <div className="space-y-2">
-                                    {selectedMonitors.map((monitor, index) => (
+                                    {selectedMonitors.map(({ entry, monitor }, index) => (
                                         <div
                                             key={monitor.id}
-                                            className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5"
+                                            className="rounded-xl border border-slate-200 bg-white px-3 py-2.5"
                                         >
+                                        <div className="flex items-center gap-2">
                                             <GripVertical className="h-4 w-4 shrink-0 text-slate-300" />
                                             <span className="w-5 shrink-0 text-center text-[11px] font-medium text-slate-400">
                                                 {index + 1}
@@ -701,6 +763,38 @@ export default function StatusPageForm({
                                             >
                                                 <X className="h-3.5 w-3.5" />
                                             </button>
+                                        </div>
+                                        <div className="mt-2 flex flex-wrap items-center gap-2 pl-9">
+                                            <select
+                                                value={entry.override_status ?? ''}
+                                                onChange={(event) =>
+                                                    updateEntry(monitor.id, {
+                                                        override_status: event.target.value || null,
+                                                    })
+                                                }
+                                                className="w-40 py-1 text-xs"
+                                                aria-label={t('Bileşen durumu (el ile)')}
+                                            >
+                                                <option value="">{t('Otomatik')} ({t('Bileşen durumu (el ile)')})</option>
+                                                <option value="operational">{t('Operasyonel')}</option>
+                                                <option value="degraded">{t('Bozulmuş')}</option>
+                                                <option value="down">{t('Kesinti')}</option>
+                                                <option value="maintenance">{t('Bakımda')}</option>
+                                            </select>
+                                            {entry.override_status && (
+                                                <input
+                                                    type="text"
+                                                    value={entry.override_message ?? ''}
+                                                    onChange={(event) =>
+                                                        updateEntry(monitor.id, {
+                                                            override_message: event.target.value || null,
+                                                        })
+                                                    }
+                                                    placeholder={t('Kullanıcılara gösterilecek kısa açıklama (isteğe bağlı)')}
+                                                    className="min-w-40 flex-1 py-1 text-xs"
+                                                />
+                                            )}
+                                        </div>
                                         </div>
                                     ))}
                                 </div>

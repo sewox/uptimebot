@@ -713,5 +713,17 @@
     "Seçili monitörler kalıcı olarak silinecek. Emin misin?": "Seçili monitörler kalıcı olarak silinecek. Emin misin?",
     "Kontrol et": "Kontrol et",
     "Projeye taşı": "Projeye taşı",
-    "Seçimi temizle": "Seçimi temizle"
+    "Seçimi temizle": "Seçimi temizle",
+    "Parola korumalı": "Parola korumalı",
+    "Parola korumalı sayfa": "Parola korumalı sayfa",
+    "Bu sayfayı görüntülemek için parolayı gir.": "Bu sayfayı görüntülemek için parolayı gir.",
+    "Parola hatalı.": "Parola hatalı.",
+    "Sayfa parolası": "Sayfa parolası",
+    "Parola ile korunan sayfalar yalnızca parolayı bilenler tarafından görüntülenir.": "Parola ile korunan sayfalar yalnızca parolayı bilenler tarafından görüntülenir.",
+    "Boş bırakırsan mevcut parola korunur.": "Boş bırakırsan mevcut parola korunur.",
+    "Kısmi kesinti": "Kısmi kesinti",
+    "Bozulmuş": "Bozulmuş",
+    "Otomatik": "Otomatik",
+    "Bileşen durumu (el ile)": "Bileşen durumu (el ile)",
+    "Kullanıcılara gösterilecek kısa açıklama (isteğe bağlı)": "Kullanıcılara gösterilecek kısa açıklama (isteğe bağlı)"
 }

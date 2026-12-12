@@ -89,6 +89,8 @@ export interface Monitor {
     daily: DailyStat[];
     project: ProjectRef | null;
     tags: { id: number; name: string }[];
+    component_override_status?: string | null;
+    component_override_message?: string | null;
     uptime_7d?: number | null;
     uptime_90d?: number | null;
     headers?: Record<string, string> | null;

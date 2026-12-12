@@ -6,6 +6,7 @@ use App\Models\Incident;
 use App\Models\MaintenanceWindow;
 use App\Models\Monitor;
 use App\Models\StatusPage;
+use App\Support\ComponentStatus;
 use App\Support\IncidentPresenter;
 use App\Support\MonitorPresenter;
 use Illuminate\Http\RedirectResponse;
@@ -25,6 +26,11 @@ class PublicStatusPageController extends Controller
             return redirect()->guest(route('login'));
         }
 
+        if ($statusPage->isPasswordProtected() && ! auth()->check()
+            && session('status_page_access_'.$statusPage->id) !== true) {
+            return redirect()->route('status.unlock', $statusPage->slug);
+        }
+
         $monitors = $statusPage->monitors()
             ->with([
                 'project',
@@ -33,20 +39,7 @@ class PublicStatusPageController extends Controller
             ])
             ->get();
 
-        $activeMonitors = $monitors->where('is_active', true);
-        $maintenanceMonitors = $monitors->filter(
-            fn (Monitor $monitor): bool => $monitor->is_active && $monitor->activeMaintenanceWindow() !== null,
-        );
-        $downMonitors = $activeMonitors->filter(
-            fn (Monitor $monitor): bool => $monitor->isDown() && $monitor->activeMaintenanceWindow() === null,
-        );
-
-        $overallStatus = match (true) {
-            $monitors->isEmpty() => 'empty',
-            $downMonitors->isNotEmpty() => 'down',
-            $maintenanceMonitors->isNotEmpty() => 'maintenance',
-            default => 'operational',
-        };
+        $overallStatus = ComponentStatus::overall($monitors);
 
         $monitorPayloads = $monitors->map(function (Monitor $monitor): array {
             $series = MonitorPresenter::series($monitor, 90);
@@ -55,6 +48,8 @@ class PublicStatusPageController extends Controller
                 ...MonitorPresenter::payload($monitor, 90),
                 'uptime_7d' => MonitorPresenter::uptimeFromSeries($series, 7),
                 'uptime_90d' => MonitorPresenter::uptimeFromSeries($series, 90),
+                'component_override_status' => $monitor->pivot?->override_status,
+                'component_override_message' => $monitor->pivot?->override_message,
             ];
         })->values();
 

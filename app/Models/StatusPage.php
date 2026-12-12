@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'name', 'slug', 'headline', 'description', 'accent_color', 'is_published',
-    'visibility', 'logo_url', 'support_url', 'announcement', 'footer_text',
+    'visibility', 'password_hash', 'logo_url', 'support_url', 'announcement', 'footer_text',
     'show_uptime_bars', 'show_incident_history', 'show_maintenance',
     'show_subscribe_form', 'show_powered_by', 'custom_css',
 ])]
@@ -69,13 +69,23 @@ class StatusPage extends Model
         return $this->visibility === StatusPageVisibility::Private;
     }
 
+    public function isPasswordProtected(): bool
+    {
+        return $this->visibility === StatusPageVisibility::Password;
+    }
+
+    public function requiresAuthentication(): bool
+    {
+        return $this->visibility === StatusPageVisibility::Private;
+    }
+
     /**
      * @return BelongsToMany<Monitor, $this>
      */
     public function monitors(): BelongsToMany
     {
         return $this->belongsToMany(Monitor::class, 'status_page_monitor')
-            ->withPivot('display_order')
+            ->withPivot(['display_order', 'override_status', 'override_message'])
             ->orderBy('status_page_monitor.display_order');
     }
 

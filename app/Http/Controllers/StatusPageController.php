@@ -7,6 +7,7 @@ use App\Models\Monitor;
 use App\Models\StatusPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -48,12 +49,17 @@ class StatusPageController extends Controller
     public function store(StatusPageRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $monitorIds = $data['monitors'] ?? [];
+        $monitorEntries = $data['monitors'] ?? [];
         $logoFile = $data['logo_file'] ?? null;
-        unset($data['monitors'], $data['logo_file'], $data['logo_remove']);
+        $plainPassword = $data['password'] ?? null;
+        unset($data['monitors'], $data['logo_file'], $data['logo_remove'], $data['password']);
 
         if (blank($data['slug'] ?? null)) {
             unset($data['slug']);
+        }
+
+        if (($data['visibility'] ?? null) === 'password' && filled($plainPassword)) {
+            $data['password_hash'] = Hash::make($plainPassword);
         }
 
         if ($logoFile instanceof UploadedFile) {
@@ -61,7 +67,7 @@ class StatusPageController extends Controller
         }
 
         $statusPage = StatusPage::create($data);
-        $this->syncMonitors($statusPage, $monitorIds);
+        $this->syncMonitors($statusPage, $monitorEntries);
 
         return redirect()->route('status-pages.index')->with('success', __('Durum sayfası oluşturuldu.'));
     }
@@ -88,7 +94,11 @@ class StatusPageController extends Controller
                 'show_subscribe_form' => $statusPage->show_subscribe_form,
                 'show_powered_by' => $statusPage->show_powered_by,
                 'custom_css' => $statusPage->custom_css,
-                'monitors' => $statusPage->monitors()->pluck('monitors.id')->all(),
+                'monitors' => $statusPage->monitors->map(fn (Monitor $monitor): array => [
+                    'id' => $monitor->id,
+                    'override_status' => $monitor->pivot->override_status,
+                    'override_message' => $monitor->pivot->override_message,
+                ])->values(),
             ],
             'monitors' => $this->monitorOptions(),
         ]);
@@ -97,13 +107,22 @@ class StatusPageController extends Controller
     public function update(StatusPageRequest $request, StatusPage $statusPage): RedirectResponse
     {
         $data = $request->validated();
-        $monitorIds = $data['monitors'] ?? [];
+        $monitorEntries = $data['monitors'] ?? [];
         $logoFile = $data['logo_file'] ?? null;
         $logoRemove = (bool) ($data['logo_remove'] ?? false);
-        unset($data['monitors'], $data['logo_file'], $data['logo_remove']);
+        $plainPassword = $data['password'] ?? null;
+        unset($data['monitors'], $data['logo_file'], $data['logo_remove'], $data['password']);
 
         if (blank($data['slug'] ?? null)) {
             unset($data['slug']);
+        }
+
+        if (($data['visibility'] ?? $statusPage->visibility->value) === 'password') {
+            if (filled($plainPassword)) {
+                $data['password_hash'] = Hash::make($plainPassword);
+            }
+        } elseif (array_key_exists('visibility', $data)) {
+            $data['password_hash'] = null;
         }
 
         $previous = clone $statusPage;
@@ -120,7 +139,7 @@ class StatusPageController extends Controller
             $previous->deleteLogoFile();
         }
 
-        $this->syncMonitors($statusPage, $monitorIds);
+        $this->syncMonitors($statusPage, $monitorEntries);
 
         return redirect()->route('status-pages.index')->with('success', __('Durum sayfası güncellendi.'));
     }
@@ -161,14 +180,22 @@ class StatusPageController extends Controller
     }
 
     /**
-     * @param  array<int, mixed>  $monitorIds
+     * @param  array<int, mixed>  $entries  Monitor ids or normalized entries with overrides.
      */
-    private function syncMonitors(StatusPage $statusPage, array $monitorIds): void
+    private function syncMonitors(StatusPage $statusPage, array $entries): void
     {
         $sync = [];
 
-        foreach (array_values($monitorIds) as $index => $id) {
-            $sync[(int) $id] = ['display_order' => $index];
+        foreach (array_values($entries) as $index => $entry) {
+            if (is_array($entry)) {
+                $sync[(int) $entry['id']] = [
+                    'display_order' => $index,
+                    'override_status' => $entry['override_status'] ?? null,
+                    'override_message' => $entry['override_message'] ?? null,
+                ];
+            } else {
+                $sync[(int) $entry] = ['display_order' => $index];
+            }
         }
 
         $statusPage->monitors()->sync($sync);

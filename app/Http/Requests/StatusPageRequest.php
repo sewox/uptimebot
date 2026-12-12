@@ -35,6 +35,16 @@ class StatusPageRequest extends FormRequest
             'accent_color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'is_published' => ['boolean'],
             'visibility' => ['sometimes', Rule::enum(StatusPageVisibility::class)],
+            'password' => [
+                Rule::requiredIf(
+                    fn (): bool => $this->input('visibility') === StatusPageVisibility::Password->value
+                        && $this->route('status_page') === null,
+                ),
+                'nullable',
+                'string',
+                'min:6',
+                'max:255',
+            ],
             'logo_url' => ['nullable', 'url', 'max:2048'],
             'logo_file' => ['nullable', 'file', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
             'logo_remove' => ['boolean'],
@@ -57,12 +67,35 @@ class StatusPageRequest extends FormRequest
                 },
             ],
             'monitors' => ['array'],
-            'monitors.*' => ['integer', Rule::exists('monitors', 'id')],
+            'monitors.*.id' => ['required', 'integer', Rule::exists('monitors', 'id')],
+            'monitors.*.override_status' => ['nullable', Rule::in(['operational', 'degraded', 'down', 'maintenance'])],
+            'monitors.*.override_message' => ['nullable', 'string', 'max:500'],
         ];
     }
 
     protected function prepareForValidation(): void
     {
+        $monitors = collect($this->input('monitors', []))
+            ->map(function (mixed $monitor): array {
+                if (is_array($monitor)) {
+                    return [
+                        'id' => (int) ($monitor['id'] ?? 0),
+                        'override_status' => ($monitor['override_status'] ?? null) ?: null,
+                        'override_message' => ($monitor['override_message'] ?? null) ?: null,
+                    ];
+                }
+
+                return [
+                    'id' => (int) $monitor,
+                    'override_status' => null,
+                    'override_message' => null,
+                ];
+            })
+            ->values()
+            ->all();
+
+        $this->merge(['monitors' => $monitors]);
+
         $this->merge([
             'is_published' => $this->boolean('is_published'),
             'logo_remove' => $this->boolean('logo_remove'),
