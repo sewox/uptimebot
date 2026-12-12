@@ -152,6 +152,14 @@ class Monitor extends Model
     }
 
     /**
+     * @return BelongsToMany<Tag, $this>
+     */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class)->orderBy('name');
+    }
+
+    /**
      * @return BelongsToMany<StatusPage, $this>
      */
     public function statusPages(): BelongsToMany

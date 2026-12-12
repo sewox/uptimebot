@@ -12,11 +12,13 @@ use App\Http\Controllers\NotificationChannelController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PublicStatusPageController;
+use App\Http\Controllers\SavedMonitorViewController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StatusPageController;
 use App\Http\Controllers\StatusPageSubscriptionController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UpdateController;
+use App\Http\Controllers\UserPreferenceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -43,6 +45,10 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::resource('projects', ProjectController::class);
+    Route::post('monitors/bulk', [MonitorController::class, 'bulk'])->name('monitors.bulk');
+    Route::post('monitors/saved-views', [SavedMonitorViewController::class, 'store'])->name('monitors.saved-views.store');
+    Route::delete('monitors/saved-views/{savedView}', [SavedMonitorViewController::class, 'destroy'])->name('monitors.saved-views.destroy');
+    Route::post('preferences', UserPreferenceController::class)->name('preferences.update');
     Route::resource('monitors', MonitorController::class);
     Route::resource('maintenance-windows', MaintenanceWindowController::class)
         ->except(['show'])
