@@ -747,5 +747,22 @@
     "Pushover kanalında uygulama tokenı veya kullanıcı anahtarı eksik.": "Pushover kanalında uygulama tokenı veya kullanıcı anahtarı eksik.",
     "[HATIRLATMA] :monitor hâlâ kesintide": "[HATIRLATMA] :monitor hâlâ kesintide",
     "Kesinti devam ediyor": "Kesinti devam ediyor",
-    "Hatırlatma": "Hatırlatma"
+    "Hatırlatma": "Hatırlatma",
+    "DNS sorgusu": "DNS sorgusu",
+    "Alan adı süresi": "Alan adı süresi",
+    "DNS kayıtlarını sorgular": "DNS kayıtlarını sorgular",
+    "Alan adının bitiş süresini izler": "Alan adının bitiş süresini izler",
+    "Kayıt tipi": "Kayıt tipi",
+    "Beklenen DNS değeri (opsiyonel)": "Beklenen DNS değeri (opsiyonel)",
+    "Alan adı bu kadar gün kaldığında sorun sayılır.": "Alan adı bu kadar gün kaldığında sorun sayılır.",
+    "Alan adı": "Alan adı",
+    "Host / alan adı": "Host / alan adı",
+    "Yanıt başlığı kontrolü": "Yanıt başlığı kontrolü",
+    "Her satır: Başlık: içermesi gereken değer": "Her satır: Başlık: içermesi gereken değer",
+    "JSON yolu": "JSON yolu",
+    "JSON beklenen değer": "JSON beklenen değer",
+    "Örn: data.status": "Örn: data.status",
+    "Alan adı bitişi": "Alan adı bitişi",
+    "Klonla": "Klonla",
+    "Monitör klonlandı.": "Monitör klonlandı."
 }

@@ -28,9 +28,18 @@ class MonitorRequest extends FormRequest
             'type' => ['required', Rule::in(array_column(MonitorType::cases(), 'value'))],
             'url' => match (true) {
                 $type === MonitorType::Heartbeat => ['nullable', 'string', 'max:255'],
-                $type === MonitorType::Port, $type === MonitorType::Ssl => ['required', 'string', 'max:255'],
+                $type === MonitorType::Domain => ['required', 'string', 'max:255', 'regex:/^(?=.{1,253}$)([a-zA-Z0-9-]{1,63}\.)+[a-zA-Z]{2,}$/'],
+                $type === MonitorType::Port, $type === MonitorType::Ssl, $type === MonitorType::Dns => ['required', 'string', 'max:255'],
                 default => ['required', 'url:http,https', 'max:2048'],
             },
+            'dns_record_type' => ['nullable', Rule::in(['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS'])],
+            'expected_dns_value' => ['nullable', 'string', 'max:500'],
+            'domain_expiry_threshold_days' => ['nullable', 'integer', 'between:1,365'],
+            'expected_response_headers' => ['nullable', 'array', 'max:20'],
+            'expected_response_headers.*.name' => ['required_with:expected_response_headers', 'string', 'max:100'],
+            'expected_response_headers.*.value' => ['nullable', 'string', 'max:500'],
+            'json_path' => ['nullable', 'string', 'max:255'],
+            'json_expected' => ['nullable', 'string', 'max:500'],
             'method' => ['nullable', Rule::in(['GET', 'HEAD', 'POST'])],
             'expected_status_code' => [
                 Rule::requiredIf($usesHttp),
@@ -115,7 +124,29 @@ class MonitorRequest extends FormRequest
             'heartbeat_grace_seconds' => $type === MonitorType::Heartbeat
                 ? $this->input('heartbeat_grace_seconds', 300)
                 : 300,
+            'dns_record_type' => $this->input('dns_record_type', 'A'),
+            'domain_expiry_threshold_days' => $this->input('domain_expiry_threshold_days', 30),
         ]);
+
+        $rawExpectedHeaders = $this->input('expected_response_headers');
+        $parsedHeaders = [];
+
+        if (is_string($rawExpectedHeaders)) {
+            foreach (preg_split('/\r\n|\r|\n/', $rawExpectedHeaders) ?: [] as $line) {
+                $separator = strpos($line, ':');
+                if ($separator === false) {
+                    continue;
+                }
+                $name = trim(substr($line, 0, $separator));
+                if ($name !== '') {
+                    $parsedHeaders[] = ['name' => $name, 'value' => trim(substr($line, $separator + 1))];
+                }
+            }
+        } elseif (is_array($rawExpectedHeaders)) {
+            $parsedHeaders = $rawExpectedHeaders;
+        }
+
+        $this->merge(['expected_response_headers' => $parsedHeaders]);
 
         if ($usesHttp) {
             $this->merge([

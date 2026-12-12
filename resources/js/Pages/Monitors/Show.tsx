@@ -127,6 +127,12 @@ export default function MonitorShow({
           )
         : null;
 
+    const domainDaysRemaining = monitor.domain_expires_at
+        ? Math.floor(
+              (new Date(monitor.domain_expires_at).getTime() - Date.now()) / 86_400_000,
+          )
+        : null;
+
     const eventLabel = (event: string): string => {
         switch (event) {
             case 'incident_opened':
@@ -185,6 +191,14 @@ export default function MonitorShow({
                                     {t('Devam et')}
                                 </>
                             )}
+                        </Button>
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => router.post(route('monitors.clone', monitor.id))}
+                        >
+                            <Copy className="h-3.5 w-3.5" />
+                            {t('Klonla')}
                         </Button>
                         <Link href={route('monitors.edit', monitor.id)}>
                             <Button size="sm">
@@ -582,6 +596,45 @@ export default function MonitorShow({
                                         <dd className="text-xs font-medium text-slate-800">
                                             {t(':count gün', {
                                                 count: monitor.ssl_expiry_threshold_days,
+                                            })}
+                                        </dd>
+                                    </div>
+                                </>
+                            )}
+                            {monitor.type === 'domain' && (
+                                <>
+                                    <div className="flex items-center justify-between">
+                                        <dt className="text-xs text-slate-500">
+                                            {t('Alan adı bitişi')}
+                                        </dt>
+                                        <dd className="text-xs font-medium text-slate-800">
+                                            {formatDateTime(monitor.domain_expires_at)}
+                                        </dd>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <dt className="text-xs text-slate-500">{t('Kalan gün')}</dt>
+                                        <dd
+                                            className={`text-xs font-medium ${
+                                                domainDaysRemaining === null
+                                                    ? 'text-slate-400'
+                                                    : domainDaysRemaining <=
+                                                        (monitor.domain_expiry_threshold_days ?? 30)
+                                                      ? 'text-rose-700'
+                                                      : 'text-emerald-700'
+                                            }`}
+                                        >
+                                            {domainDaysRemaining === null
+                                                ? t('Henüz kontrol edilmedi')
+                                                : t(':count gün', { count: domainDaysRemaining })}
+                                        </dd>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <dt className="text-xs text-slate-500">
+                                            {t('Uyarı eşiği')}
+                                        </dt>
+                                        <dd className="text-xs font-medium text-slate-800">
+                                            {t(':count gün', {
+                                                count: monitor.domain_expiry_threshold_days ?? 30,
                                             })}
                                         </dd>
                                     </div>

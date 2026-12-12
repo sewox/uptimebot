@@ -64,6 +64,7 @@ Route::middleware('auth')->group(function (): void {
 
     Route::post('monitors/{monitor}/toggle', [MonitorController::class, 'toggle'])->name('monitors.toggle');
     Route::post('monitors/{monitor}/check', [MonitorController::class, 'checkNow'])->name('monitors.check');
+    Route::post('monitors/{monitor}/clone', [MonitorController::class, 'clone'])->name('monitors.clone');
 
     Route::get('incidents', [IncidentController::class, 'index'])->name('incidents.index');
     Route::get('incidents/{incident}', [IncidentController::class, 'show'])->name('incidents.show');

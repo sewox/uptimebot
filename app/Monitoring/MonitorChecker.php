@@ -18,6 +18,8 @@ class MonitorChecker
             MonitorType::Keyword => $this->checkHttp($monitor, $monitor->keyword),
             MonitorType::Port => $this->checkPort($monitor),
             MonitorType::Ssl => $this->checkSsl($monitor),
+            MonitorType::Dns => $this->checkDns($monitor),
+            MonitorType::Domain => $this->checkDomain($monitor),
             MonitorType::Heartbeat => CheckResult::down(
                 'configuration',
                 'Heartbeat monitörleri pasif kontrol yerine ping bekler.',
@@ -132,6 +134,68 @@ class MonitorChecker
                         responseTimeMs: $responseTime,
                     );
                 }
+            }
+        }
+
+        foreach ((array) ($monitor->expected_response_headers ?? []) as $expectedHeader) {
+            $headerName = (string) ($expectedHeader['name'] ?? '');
+            $headerValue = (string) ($expectedHeader['value'] ?? '');
+
+            if ($headerName === '') {
+                continue;
+            }
+
+            $actual = $response->header($headerName);
+
+            if ($actual === null || ($headerValue !== '' && ! str_contains((string) $actual, $headerValue))) {
+                return CheckResult::down(
+                    cause: 'response_header_mismatch',
+                    errorMessage: sprintf('Yanıt başlığı beklenenden farklı: %s.', $headerName),
+                    statusCode: $statusCode,
+                    responseTimeMs: $responseTime,
+                );
+            }
+        }
+
+        if ($monitor->json_path !== null && $monitor->json_path !== '') {
+            $decoded = json_decode($response->body(), true);
+            $current = $decoded;
+            $found = is_array($decoded);
+
+            foreach (explode('.', (string) $monitor->json_path) as $segment) {
+                if (is_array($current) && array_key_exists($segment, $current)) {
+                    $current = $current[$segment];
+                } elseif (is_array($current) && ctype_digit($segment) && array_key_exists((int) $segment, $current)) {
+                    $current = $current[(int) $segment];
+                } else {
+                    $found = false;
+                    break;
+                }
+            }
+
+            if (! $found) {
+                return CheckResult::down(
+                    cause: 'json_path_missing',
+                    errorMessage: sprintf('JSON yolu bulunamadı: %s.', $monitor->json_path),
+                    statusCode: $statusCode,
+                    responseTimeMs: $responseTime,
+                );
+            }
+
+            $expected = (string) ($monitor->json_expected ?? '');
+            $matches = is_bool($current)
+                ? $expected === ($current ? 'true' : 'false')
+                : (is_numeric($current) && is_numeric($expected)
+                    ? (float) $current === (float) $expected
+                    : (string) ($current ?? '') === $expected);
+
+            if (! $matches) {
+                return CheckResult::down(
+                    cause: 'json_value_mismatch',
+                    errorMessage: sprintf('JSON değeri beklenenden farklı: %s.', $monitor->json_path),
+                    statusCode: $statusCode,
+                    responseTimeMs: $responseTime,
+                );
             }
         }
 
@@ -276,6 +340,159 @@ class MonitorChecker
         }
 
         return CheckResult::up(null, $responseTime, $expiresAt, $issuer);
+    }
+
+    private function checkDns(Monitor $monitor): CheckResult
+    {
+        $startedAt = hrtime(true);
+        $host = $this->sslHost($monitor);
+        $type = strtoupper((string) ($monitor->dns_record_type ?: 'A'));
+
+        if ($host === '') {
+            return CheckResult::down('configuration', 'DNS kontrolü için alan adı tanımlanmamış.');
+        }
+
+        $values = $this->dnsValues($host, $type);
+        $responseTime = $this->elapsedMs($startedAt);
+
+        if ($values === []) {
+            return CheckResult::down(
+                cause: 'dns_missing',
+                errorMessage: sprintf('DNS kaydı bulunamadı: %s %s.', $type, $host),
+                responseTimeMs: $responseTime,
+            );
+        }
+
+        $expected = (string) ($monitor->expected_dns_value ?? '');
+
+        if ($expected !== '') {
+            $matched = collect($values)->contains(
+                fn (string $value): bool => mb_stripos($value, $expected) !== false,
+            );
+
+            if (! $matched) {
+                return CheckResult::down(
+                    cause: 'dns_value_mismatch',
+                    errorMessage: sprintf('DNS kaydında beklenen değer yok: %s.', $expected),
+                    responseTimeMs: $responseTime,
+                );
+            }
+        }
+
+        return CheckResult::up(null, $responseTime);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    protected function dnsValues(string $host, string $type): array
+    {
+        $typeConstant = match (strtoupper($type)) {
+            'AAAA' => DNS_AAAA,
+            'CNAME' => DNS_CNAME,
+            'MX' => DNS_MX,
+            'TXT' => DNS_TXT,
+            'NS' => DNS_NS,
+            default => DNS_A,
+        };
+
+        $records = @dns_get_record($host, $typeConstant);
+
+        if ($records === false) {
+            return [];
+        }
+
+        return collect($records)
+            ->map(fn (array $record): string => match ($type) {
+                'A' => (string) ($record['ip'] ?? ''),
+                'AAAA' => (string) ($record['ipv6'] ?? ''),
+                'CNAME', 'NS' => rtrim((string) ($record['target'] ?? ''), '.'),
+                'MX' => rtrim((string) ($record['target'] ?? ''), '.'),
+                'TXT' => is_array($record['txt'] ?? null) ? implode('', $record['txt']) : (string) ($record['txt'] ?? ''),
+                default => implode(' ', array_filter(array_map(
+                    fn (mixed $value): string => is_string($value) ? $value : '',
+                    $record,
+                ))),
+            })
+            ->filter(fn (string $value): bool => $value !== '')
+            ->values()
+            ->all();
+    }
+
+    private function checkDomain(Monitor $monitor): CheckResult
+    {
+        $startedAt = hrtime(true);
+        $host = $this->sslHost($monitor);
+
+        if ($host === '') {
+            return CheckResult::down('configuration', 'Alan adı süresi kontrolü için alan adı tanımlanmamış.');
+        }
+
+        try {
+            $response = Http::timeout($monitor->timeout_seconds)
+                ->acceptJson()
+                ->get('https://rdap.org/domain/'.rawurlencode($host));
+        } catch (Throwable $exception) {
+            return CheckResult::down(
+                cause: 'domain_lookup_failed',
+                errorMessage: $this->cleanMessage($exception->getMessage()),
+                responseTimeMs: $this->elapsedMs($startedAt),
+            );
+        }
+
+        $responseTime = $this->elapsedMs($startedAt);
+
+        if ($response->failed()) {
+            return CheckResult::down(
+                cause: 'domain_lookup_failed',
+                errorMessage: sprintf('Alan adı sorgulanamadı: HTTP %d.', $response->status()),
+                responseTimeMs: $responseTime,
+            );
+        }
+
+        $expiresAt = null;
+
+        foreach ((array) $response->json('events', []) as $event) {
+            if (($event['eventAction'] ?? null) === 'expiration' && ! empty($event['eventDate'])) {
+                $expiresAt = CarbonImmutable::parse((string) $event['eventDate'])->setTimezone(config('app.timezone'));
+                break;
+            }
+        }
+
+        if ($expiresAt === null) {
+            return CheckResult::down(
+                cause: 'domain_expiry_missing',
+                errorMessage: 'Alan adı bitiş tarihi bulunamadı.',
+                responseTimeMs: $responseTime,
+            );
+        }
+
+        $daysRemaining = (int) floor(($expiresAt->timestamp - now()->timestamp) / 86400);
+        $threshold = (int) $monitor->domain_expiry_threshold_days;
+
+        if ($daysRemaining < 0) {
+            return CheckResult::down(
+                cause: 'domain_expired',
+                errorMessage: sprintf('Alan adının süresi %s tarihinde doldu.', $expiresAt->format('d.m.Y H:i')),
+                responseTimeMs: $responseTime,
+                domainExpiresAt: $expiresAt,
+            );
+        }
+
+        if ($daysRemaining <= $threshold) {
+            return CheckResult::down(
+                cause: 'domain_expiring',
+                errorMessage: sprintf(
+                    'Alan adının süresi %d gün içinde doluyor (%s).',
+                    $daysRemaining,
+                    $expiresAt->format('d.m.Y H:i'),
+                ),
+                responseTimeMs: $responseTime,
+                domainExpiresAt: $expiresAt,
+            );
+        }
+
+        return CheckResult::up(null, $responseTime, domainExpiresAt: $expiresAt);
     }
 
     private function sslHost(Monitor $monitor): string

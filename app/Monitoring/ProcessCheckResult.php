@@ -48,6 +48,10 @@ class ProcessCheckResult
                 $monitor->ssl_issuer = $result->sslIssuer;
             }
 
+            if ($result->domainExpiresAt !== null) {
+                $monitor->domain_expires_at = $result->domainExpiresAt;
+            }
+
             $openedIncident = null;
             $resolvedIncident = null;
 

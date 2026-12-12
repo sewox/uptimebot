@@ -18,6 +18,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -237,6 +238,13 @@ class MonitorController extends Controller
                 'verify_ssl' => $monitor->verify_ssl,
                 'follow_redirects' => $monitor->follow_redirects,
                 'ssl_expiry_threshold_days' => $monitor->ssl_expiry_threshold_days,
+                'dns_record_type' => $monitor->dns_record_type,
+                'expected_dns_value' => $monitor->expected_dns_value,
+                'domain_expires_at' => $monitor->domain_expires_at?->toIso8601String(),
+                'domain_expiry_threshold_days' => $monitor->domain_expiry_threshold_days,
+                'expected_response_headers' => $monitor->expected_response_headers ?? [],
+                'json_path' => $monitor->json_path,
+                'json_expected' => $monitor->json_expected,
                 'heartbeat_grace_seconds' => $monitor->heartbeat_grace_seconds,
                 'is_active' => $monitor->is_active,
                 'failure_threshold' => $monitor->failure_threshold,
@@ -298,6 +306,33 @@ class MonitorController extends Controller
         $monitor->save();
 
         return back()->with('success', $monitor->is_active ? __('İzleme devam ediyor.') : __('İzleme duraklatıldı.'));
+    }
+
+    public function clone(Monitor $monitor): RedirectResponse
+    {
+        $copy = $monitor->replicate();
+        $copy->name = Str::limit($monitor->name.' (kopya)', 120, '');
+        $copy->status = MonitorStatus::Pending;
+        $copy->consecutive_failures = 0;
+        $copy->consecutive_successes = 0;
+        $copy->last_checked_at = null;
+        $copy->last_status_code = null;
+        $copy->last_response_time_ms = null;
+        $copy->last_error = null;
+        $copy->last_ping_at = null;
+        $copy->next_check_at = $copy->is_active
+            ? $this->initialNextCheckAt(['type' => $copy->type->value, 'interval_seconds' => $copy->interval_seconds, 'heartbeat_grace_seconds' => $copy->heartbeat_grace_seconds])
+            : null;
+
+        if ($copy->type === MonitorType::Heartbeat) {
+            $copy->heartbeat_token = Str::random(48);
+        }
+
+        $copy->save();
+        $copy->notificationChannels()->sync($monitor->notificationChannels()->pluck('notification_channels.id')->all());
+        $copy->tags()->sync($monitor->tags()->pluck('tags.id')->all());
+
+        return redirect()->route('monitors.show', $copy)->with('success', __('Monitör klonlandı.'));
     }
 
     public function checkNow(Monitor $monitor): RedirectResponse
@@ -445,6 +480,20 @@ class MonitorController extends Controller
             $data['keyword'] = null;
             $data['port'] = null;
             $data['verify_ssl'] = false;
+            $data['follow_redirects'] = false;
+        }
+
+        if ($type === MonitorType::Dns || $type === MonitorType::Domain) {
+            $url = (string) $data['url'];
+            if (! str_contains($url, '://')) {
+                $url = 'https://'.$url;
+            }
+            $host = parse_url($url, PHP_URL_HOST) ?: (string) $data['url'];
+            $data['url'] = trim($host, '[]');
+            $data['method'] = 'GET';
+            $data['expected_status_code'] = 200;
+            $data['keyword'] = null;
+            $data['port'] = null;
             $data['follow_redirects'] = false;
         }
 

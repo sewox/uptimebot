@@ -15,6 +15,7 @@ final readonly class CheckResult
         public ?string $cause = null,
         public ?CarbonImmutable $sslExpiresAt = null,
         public ?string $sslIssuer = null,
+        public ?CarbonImmutable $domainExpiresAt = null,
     ) {}
 
     public static function up(
@@ -22,6 +23,7 @@ final readonly class CheckResult
         ?int $responseTimeMs,
         ?CarbonImmutable $sslExpiresAt = null,
         ?string $sslIssuer = null,
+        ?CarbonImmutable $domainExpiresAt = null,
     ): self {
         return new self(
             status: MonitorStatus::Up,
@@ -29,6 +31,7 @@ final readonly class CheckResult
             responseTimeMs: $responseTimeMs,
             sslExpiresAt: $sslExpiresAt,
             sslIssuer: $sslIssuer,
+            domainExpiresAt: $domainExpiresAt,
         );
     }
 
@@ -39,6 +42,7 @@ final readonly class CheckResult
         ?int $responseTimeMs = null,
         ?CarbonImmutable $sslExpiresAt = null,
         ?string $sslIssuer = null,
+        ?CarbonImmutable $domainExpiresAt = null,
     ): self {
         return new self(
             status: MonitorStatus::Down,
@@ -48,6 +52,7 @@ final readonly class CheckResult
             cause: $cause,
             sslExpiresAt: $sslExpiresAt,
             sslIssuer: $sslIssuer,
+            domainExpiresAt: $domainExpiresAt,
         );
     }
 }

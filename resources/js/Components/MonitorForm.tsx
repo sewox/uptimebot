@@ -8,8 +8,10 @@ import type { NotificationChannel, Project } from '@/types';
 import { Link, useForm } from '@inertiajs/react';
 import {
     BellRing,
+    CalendarDays,
     Globe2,
     HeartPulse,
+    Network,
     Save,
     Server,
     ShieldCheck,
@@ -21,13 +23,19 @@ export interface MonitorFormMonitor {
     id: number;
     project_id: number;
     name: string;
-    type: 'http' | 'keyword' | 'port' | 'ssl' | 'heartbeat';
+    type: 'http' | 'keyword' | 'port' | 'ssl' | 'heartbeat' | 'dns' | 'domain';
     url: string;
     method: string;
     expected_status_code: number;
     keyword: string | null;
     keyword_case_sensitive: boolean;
     port: number | null;
+    dns_record_type?: string;
+    expected_dns_value?: string | null;
+    domain_expiry_threshold_days?: number;
+    expected_response_headers?: { name: string; value: string }[] | null;
+    json_path?: string | null;
+    json_expected?: string | null;
     interval_seconds: number;
     timeout_seconds: number;
     verify_ssl: boolean;
@@ -53,13 +61,19 @@ export interface MonitorFormMonitor {
 interface MonitorFormData {
     project_id: number | '';
     name: string;
-    type: 'http' | 'keyword' | 'port' | 'ssl' | 'heartbeat';
+    type: 'http' | 'keyword' | 'port' | 'ssl' | 'heartbeat' | 'dns' | 'domain';
     url: string;
     method: string;
     expected_status_code: number;
     keyword: string;
     keyword_case_sensitive: boolean;
     port: number;
+    dns_record_type: string;
+    expected_dns_value: string;
+    domain_expiry_threshold_days: number;
+    expected_response_headers: string;
+    json_path: string;
+    json_expected: string;
     interval_seconds: number;
     timeout_seconds: number;
     failure_threshold: number;
@@ -124,6 +138,18 @@ const types = [
         description: t('Düzenli ping bekler'),
         icon: HeartPulse,
     },
+    {
+        value: 'dns' as const,
+        label: t('DNS sorgusu'),
+        description: t('DNS kayıtlarını sorgular'),
+        icon: Network,
+    },
+    {
+        value: 'domain' as const,
+        label: t('Alan adı süresi'),
+        description: t('Alan adının bitiş süresini izler'),
+        icon: CalendarDays,
+    },
 ];
 
 export default function MonitorForm({
@@ -146,6 +172,14 @@ export default function MonitorForm({
         keyword: monitor?.keyword ?? '',
         keyword_case_sensitive: monitor?.keyword_case_sensitive ?? false,
         port: monitor?.port ?? 443,
+        dns_record_type: monitor?.dns_record_type ?? 'A',
+        expected_dns_value: monitor?.expected_dns_value ?? '',
+        domain_expiry_threshold_days: monitor?.domain_expiry_threshold_days ?? 30,
+        expected_response_headers: monitor?.expected_response_headers
+            ? monitor.expected_response_headers.map((h) => `${h.name}: ${h.value}`).join('\n')
+            : '',
+        json_path: monitor?.json_path ?? '',
+        json_expected: monitor?.json_expected ?? '',
         interval_seconds: monitor?.interval_seconds ?? 300,
         timeout_seconds: monitor?.timeout_seconds ?? 30,
         failure_threshold: monitor?.failure_threshold ?? 2,
@@ -230,7 +264,9 @@ export default function MonitorForm({
     const isPort = data.type === 'port';
     const isSsl = data.type === 'ssl';
     const isHeartbeat = data.type === 'heartbeat';
-    const isHttp = !isPort && !isSsl && !isHeartbeat;
+    const isDns = data.type === 'dns';
+    const isDomain = data.type === 'domain';
+    const isHttp = data.type === 'http' || data.type === 'keyword';
     const isHostTarget = isPort || isSsl;
 
     return (
@@ -293,7 +329,7 @@ export default function MonitorForm({
                     <span className="block text-sm font-medium text-slate-700">
                         {t('Kontrol tipi')}
                     </span>
-                    <div className="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                    <div className="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                         {types.map((type) => {
                             const Icon = type.icon;
                             const selected = data.type === type.value;
@@ -352,30 +388,38 @@ export default function MonitorForm({
                     ) : (
                         <Field
                             label={
-                                isSsl
-                                    ? t('Alan adı / host')
-                                    : isPort
-                                      ? t('Host / IP')
-                                      : 'URL'
+                                isDomain
+                                    ? t('Alan adı')
+                                    : isDns
+                                      ? t('Host / alan adı')
+                                      : isSsl
+                                        ? t('Alan adı / host')
+                                        : isPort
+                                          ? t('Host / IP')
+                                          : 'URL'
                             }
                             htmlFor="url"
                             error={errors.url}
                             hint={
-                                isSsl
-                                    ? t('Örn. example.com veya https://example.com')
-                                    : isPort
-                                      ? t('Örn. example.com veya 1.1.1.1')
-                                      : t('Tam adres girin: https://example.com/saglik')
+                                isDomain
+                                    ? t('Örn. example.com')
+                                    : isDns
+                                      ? t('Örn. example.com')
+                                      : isSsl
+                                        ? t('Örn. example.com veya https://example.com')
+                                        : isPort
+                                          ? t('Örn. example.com veya 1.1.1.1')
+                                          : t('Tam adres girin: https://example.com/saglik')
                             }
                             className="sm:col-span-2"
                         >
                             <input
                                 id="url"
-                                type={isHostTarget ? 'text' : 'url'}
+                                type={isHostTarget || isDns || isDomain ? 'text' : 'url'}
                                 value={data.url}
                                 onChange={(event) => setData('url', event.target.value)}
                                 placeholder={
-                                    isHostTarget ? 'example.com' : 'https://example.com'
+                                    isHostTarget || isDns || isDomain ? 'example.com' : 'https://example.com'
                                 }
                                 className="w-full"
                             />
@@ -392,6 +436,67 @@ export default function MonitorForm({
                                 value={data.port}
                                 onChange={(event) =>
                                     setData('port', Number(event.target.value))
+                                }
+                                className="w-full"
+                            />
+                        </Field>
+                    )}
+
+                    {isDns && (
+                        <>
+                            <Field label={t('Kayıt tipi')} htmlFor="dns_record_type" error={errors.dns_record_type}>
+                                <select
+                                    id="dns_record_type"
+                                    value={data.dns_record_type}
+                                    onChange={(event) =>
+                                        setData('dns_record_type', event.target.value)
+                                    }
+                                    className="w-full"
+                                >
+                                    {['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS'].map((recordType) => (
+                                        <option key={recordType} value={recordType}>
+                                            {recordType}
+                                        </option>
+                                    ))}
+                                </select>
+                            </Field>
+
+                            <Field
+                                label={t('Beklenen DNS değeri (opsiyonel)')}
+                                htmlFor="expected_dns_value"
+                                error={errors.expected_dns_value}
+                            >
+                                <input
+                                    id="expected_dns_value"
+                                    type="text"
+                                    value={data.expected_dns_value}
+                                    onChange={(event) =>
+                                        setData('expected_dns_value', event.target.value)
+                                    }
+                                    className="w-full font-mono"
+                                />
+                            </Field>
+                        </>
+                    )}
+
+                    {isDomain && (
+                        <Field
+                            label={t('Uyarı eşiği (gün)')}
+                            htmlFor="domain_expiry_threshold_days"
+                            error={errors.domain_expiry_threshold_days}
+                            hint={t('Alan adı bu kadar gün kaldığında sorun sayılır.')}
+                        >
+                            <input
+                                id="domain_expiry_threshold_days"
+                                type="number"
+                                min={1}
+                                max={365}
+                                value={data.domain_expiry_threshold_days}
+                                onChange={(event) =>
+                                    setData(
+                                        'domain_expiry_threshold_days',
+                                        Number(event.target.value),
+                                    )
                                 }
                                 className="w-full"
                             />
@@ -658,6 +763,56 @@ export default function MonitorForm({
                                 placeholder="/status/"
                             />
                         </Field>
+
+                        <Field
+                            label={t('Yanıt başlığı kontrolü')}
+                            htmlFor="expected_response_headers"
+                            error={errors.expected_response_headers}
+                            hint={t('Her satır: Başlık: içermesi gereken değer')}
+                        >
+                            <textarea
+                                id="expected_response_headers"
+                                rows={3}
+                                value={data.expected_response_headers}
+                                onChange={(event) =>
+                                    setData('expected_response_headers', event.target.value)
+                                }
+                                placeholder={'X-Version: 2.\nContent-Type: application/json'}
+                                className="w-full font-mono text-sm"
+                                spellCheck={false}
+                            />
+                        </Field>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field
+                                label={t('JSON yolu')}
+                                htmlFor="json_path"
+                                error={errors.json_path}
+                                hint={t('Örn: data.status')}
+                            >
+                                <input
+                                    id="json_path"
+                                    type="text"
+                                    value={data.json_path}
+                                    onChange={(event) => setData('json_path', event.target.value)}
+                                    className="w-full font-mono text-sm"
+                                />
+                            </Field>
+
+                            <Field
+                                label={t('JSON beklenen değer')}
+                                htmlFor="json_expected"
+                                error={errors.json_expected}
+                            >
+                                <input
+                                    id="json_expected"
+                                    type="text"
+                                    value={data.json_expected}
+                                    onChange={(event) => setData('json_expected', event.target.value)}
+                                    className="w-full font-mono text-sm"
+                                />
+                            </Field>
+                        </div>
 
                         <Field
                             label={t('SLA hedefi (%)')}

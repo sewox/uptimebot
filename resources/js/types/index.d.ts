@@ -26,7 +26,7 @@ export type PageProps<
 
 export type MonitorStatus = 'up' | 'down' | 'pending';
 
-export type MonitorType = 'http' | 'keyword' | 'port' | 'ssl' | 'heartbeat';
+export type MonitorType = 'http' | 'keyword' | 'port' | 'ssl' | 'heartbeat' | 'dns' | 'domain';
 
 export interface MaintenanceInfo {
     id: number;
@@ -101,6 +101,13 @@ export interface Monitor {
     max_response_time_ms?: number | null;
     expected_body?: string | null;
     expected_body_regex?: string | null;
+    dns_record_type?: string;
+    expected_dns_value?: string | null;
+    domain_expires_at?: string | null;
+    domain_expiry_threshold_days?: number;
+    expected_response_headers?: { name: string; value: string }[];
+    json_path?: string | null;
+    json_expected?: string | null;
 }
 
 export interface MonitorDetail extends Monitor {

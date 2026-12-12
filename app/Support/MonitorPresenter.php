@@ -123,6 +123,13 @@ class MonitorPresenter
                     'color' => $monitor->project->color,
                 ]
                 : null,
+            'dns_record_type' => $monitor->dns_record_type,
+            'expected_dns_value' => $monitor->expected_dns_value,
+            'domain_expires_at' => $monitor->domain_expires_at?->toIso8601String(),
+            'domain_expiry_threshold_days' => $monitor->domain_expiry_threshold_days,
+            'expected_response_headers' => $monitor->expected_response_headers ?? [],
+            'json_path' => $monitor->json_path,
+            'json_expected' => $monitor->json_expected,
             'tags' => $monitor->relationLoaded('tags')
                 ? $monitor->tags->map(fn (Tag $tag): array => [
                     'id' => $tag->id,
