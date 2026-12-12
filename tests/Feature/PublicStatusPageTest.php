@@ -9,6 +9,7 @@ use App\Models\StatusPage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -312,6 +313,115 @@ class PublicStatusPageTest extends TestCase
                 'monitors' => [],
             ])
             ->assertSessionHasErrors('logo_file');
+    }
+
+    public function test_password_protected_page_unlock_flow(): void
+    {
+        StatusPage::factory()->create([
+            'slug' => 'kilitli',
+            'is_published' => true,
+            'visibility' => StatusPageVisibility::Password,
+            'password_hash' => Hash::make('secret1'),
+        ]);
+
+        $this->get(route('status.show', 'kilitli'))
+            ->assertRedirect(route('status.unlock', 'kilitli'));
+
+        $this->get(route('status.unlock', 'kilitli'))->assertOk();
+
+        $this->post(route('status.unlock.store', 'kilitli'), ['password' => 'wrong'])
+            ->assertSessionHasErrors('password');
+
+        $this->post(route('status.unlock.store', 'kilitli'), ['password' => 'secret1'])
+            ->assertRedirect(route('status.show', 'kilitli'));
+
+        $this->get(route('status.show', 'kilitli'))->assertOk();
+    }
+
+    public function test_password_protected_page_is_visible_to_signed_in_users_without_unlock(): void
+    {
+        StatusPage::factory()->create([
+            'slug' => 'kilitli',
+            'is_published' => true,
+            'visibility' => StatusPageVisibility::Password,
+            'password_hash' => Hash::make('secret1'),
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('status.show', 'kilitli'))
+            ->assertOk();
+    }
+
+    public function test_component_override_down_marks_page_down(): void
+    {
+        $statusPage = StatusPage::factory()->create(['is_published' => true]);
+        $monitor = Monitor::factory()->up()->create();
+        $statusPage->monitors()->attach($monitor, [
+            'display_order' => 0,
+            'override_status' => 'down',
+            'override_message' => 'El ile bakıma alındı',
+        ]);
+
+        $this->get(route('status.show', $statusPage->slug))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('overallStatus', 'down')
+                ->where('monitors.0.component_override_status', 'down')
+                ->where('monitors.0.component_override_message', 'El ile bakıma alındı')
+            );
+    }
+
+    public function test_component_override_degraded_marks_page_degraded(): void
+    {
+        $statusPage = StatusPage::factory()->create(['is_published' => true]);
+        $monitor = Monitor::factory()->up()->create();
+        $statusPage->monitors()->attach($monitor, [
+            'display_order' => 0,
+            'override_status' => 'degraded',
+        ]);
+
+        $this->get(route('status.show', $statusPage->slug))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('overallStatus', 'degraded')
+            );
+    }
+
+    public function test_status_badge_renders_svg_for_public_page(): void
+    {
+        $statusPage = StatusPage::factory()->create(['is_published' => true, 'name' => 'Acme']);
+        $monitor = Monitor::factory()->up()->create();
+        $statusPage->monitors()->attach($monitor, ['display_order' => 0]);
+
+        $this->get(route('status.badge', $statusPage->slug))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/svg+xml')
+            ->assertSee('Acme')
+            ->assertSee('Operasyonel');
+    }
+
+    public function test_status_badge_is_hidden_for_private_pages(): void
+    {
+        $statusPage = StatusPage::factory()->create([
+            'is_published' => true,
+            'visibility' => StatusPageVisibility::Private,
+        ]);
+
+        $this->get(route('status.badge', $statusPage->slug))->assertNotFound();
+    }
+
+    public function test_monitor_badge_reflects_component_override(): void
+    {
+        $statusPage = StatusPage::factory()->create(['is_published' => true]);
+        $monitor = Monitor::factory()->up()->create(['name' => 'Api']);
+        $statusPage->monitors()->attach($monitor, [
+            'display_order' => 0,
+            'override_status' => 'maintenance',
+        ]);
+
+        $this->get(route('status.badge.monitor', [$statusPage->slug, $monitor->id]))
+            ->assertOk()
+            ->assertSee('Api')
+            ->assertSee('Bakımda');
     }
 
     public function test_custom_css_cannot_break_out_of_style_tag(): void

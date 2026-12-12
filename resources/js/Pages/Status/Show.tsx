@@ -68,11 +68,24 @@ interface StatusShowProps {
     monitors: Monitor[];
     incidents: Incident[];
     maintenanceWindows: MaintenanceNotice[];
-    overallStatus: 'operational' | 'down' | 'maintenance' | 'empty';
+    overallStatus: 'operational' | 'down' | 'degraded' | 'maintenance' | 'empty';
     updatedAt: string;
 }
 
 function monitorStatusLabel(monitor: Monitor): string {
+    switch (monitor.component_override_status) {
+        case 'operational':
+            return t('Operasyonel');
+        case 'degraded':
+            return t('Bozulmuş');
+        case 'down':
+            return t('Kesinti');
+        case 'maintenance':
+            return t('Bakımda');
+        default:
+            break;
+    }
+
     if (!monitor.is_active) {
         return t('Duraklatıldı');
     }
@@ -93,6 +106,19 @@ function monitorStatusLabel(monitor: Monitor): string {
 }
 
 function monitorStatusColor(monitor: Monitor): string {
+    switch (monitor.component_override_status) {
+        case 'operational':
+            return 'bg-emerald-500';
+        case 'degraded':
+            return 'bg-amber-500';
+        case 'down':
+            return 'bg-rose-500';
+        case 'maintenance':
+            return 'bg-amber-500';
+        default:
+            break;
+    }
+
     if (!monitor.is_active) {
         return 'bg-slate-400';
     }
@@ -181,6 +207,15 @@ export default function StatusShow({
             textClass: 'text-rose-900',
             badgeClass: 'bg-rose-100 text-rose-700',
         },
+        degraded: {
+            title: t('Kısmi kesinti'),
+            description: t('Bazı servislerde sorun yaşanıyor. Ekip inceliyor.'),
+            icon: AlertTriangle,
+            iconClass: 'text-amber-600',
+            ringClass: 'border-amber-200 bg-amber-50',
+            textClass: 'text-amber-900',
+            badgeClass: 'bg-amber-100 text-amber-700',
+        },
         maintenance: {
             title: t('Planlı bakım sürüyor'),
             description: t(
@@ -206,6 +241,27 @@ export default function StatusShow({
     }[overallStatus];
 
     const OverallIcon = overall.icon;
+
+    const groupedMonitors = [...monitors].sort((a, b) => {
+        const aKey = a.project?.name ?? '';
+        const bKey = b.project?.name ?? '';
+
+        if (!a.project && b.project) {
+            return 1;
+        }
+
+        if (a.project && !b.project) {
+            return -1;
+        }
+
+        return aKey.localeCompare(bKey, 'tr');
+    });
+    const groupCount = new Set(
+        groupedMonitors.map((monitor) => monitor.project?.id ?? 'none'),
+    ).size;
+    const showGroupHeaders =
+        groupCount > 1 ||
+        (groupCount === 1 && groupedMonitors[0]?.project !== undefined && groupedMonitors[0]?.project !== null);
 
     return (
         <div className="min-h-screen bg-slate-50">
@@ -242,6 +298,12 @@ export default function StatusShow({
                                     <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-white">
                                         <Lock className="h-3 w-3" />
                                         {t('Özel sayfa')}
+                                    </span>
+                                )}
+                                {statusPage.visibility === 'password' && (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-white">
+                                        <Lock className="h-3 w-3" />
+                                        {t('Parola korumalı')}
                                     </span>
                                 )}
                             </div>
@@ -331,9 +393,11 @@ export default function StatusShow({
                                 ? t('Operasyonel')
                                 : overallStatus === 'down'
                                   ? t('Kesinti')
-                                  : overallStatus === 'maintenance'
-                                    ? t('Bakım')
-                                    : t('Beklemede')}
+                                  : overallStatus === 'degraded'
+                                    ? t('Kısmi kesinti')
+                                    : overallStatus === 'maintenance'
+                                      ? t('Bakım')
+                                      : t('Beklemede')}
                         </span>
                     </div>
 
@@ -369,9 +433,28 @@ export default function StatusShow({
                         </p>
                     ) : (
                         <div className="divide-y divide-slate-100">
-                            {monitors.map((monitor) => (
+                            {groupedMonitors.map((monitor, index) => {
+                                const previous = groupedMonitors[index - 1];
+                                const showHeader =
+                                    showGroupHeaders &&
+                                    (!previous || previous.project?.id !== monitor.project?.id);
+
+                                return (
+                                <div key={monitor.id}>
+                                    {showHeader && (
+                                        <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-5 py-2.5">
+                                            {monitor.project?.color && (
+                                                <span
+                                                    className="h-2 w-2 rounded-full"
+                                                    style={{ backgroundColor: monitor.project.color }}
+                                                />
+                                            )}
+                                            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                                {monitor.project?.name ?? t('Projeye bağlı olmayanlar')}
+                                            </span>
+                                        </div>
+                                    )}
                                 <div
-                                    key={monitor.id}
                                     className="flex flex-col gap-4 px-5 py-5 lg:flex-row lg:items-center"
                                 >
                                     <div className="flex min-w-0 items-start gap-3 lg:w-64 lg:shrink-0">
@@ -396,6 +479,11 @@ export default function StatusShow({
                                                     : ''}
                                                 {monitorStatusLabel(monitor)}
                                             </div>
+                                            {monitor.component_override_message && (
+                                                <p className="mt-0.5 text-[11px] italic leading-4 text-slate-500">
+                                                    {monitor.component_override_message}
+                                                </p>
+                                            )}
                                         </div>
                                     </div>
 
@@ -446,7 +534,9 @@ export default function StatusShow({
                                         )}
                                     </div>
                                 </div>
-                            ))}
+                                </div>
+                                );
+                            })}
                         </div>
                     )}
                 </section>

@@ -61,5 +61,19 @@
     "Devam et": "Resume",
     "Kontrol et": "Check now",
     "Projeye taşı": "Move to project",
-    "Seçimi temizle": "Clear selection"
+    "Seçimi temizle": "Clear selection",
+    "Parola korumalı": "Password protected",
+    "Parola korumalı sayfa": "Password protected page",
+    "Bu sayfayı görüntülemek için parolayı gir.": "Enter the password to view this page.",
+    "Parola": "Password",
+    "Parola hatalı.": "Incorrect password.",
+    "Sayfa parolası": "Page password",
+    "Parola ile korunan sayfalar yalnızca parolayı bilenler tarafından görüntülenir.": "Password-protected pages are only visible to people who know the password.",
+    "Boş bırakırsan mevcut parola korunur.": "Leave blank to keep the current password.",
+    "Kısmi kesinti": "Partial outage",
+    "Bozulmuş": "Degraded",
+    "Bakımda": "Under maintenance",
+    "Otomatik": "Automatic",
+    "Bileşen durumu (el ile)": "Component status (manual)",
+    "Kullanıcılara gösterilecek kısa açıklama (isteğe bağlı)": "Short explanation shown to visitors (optional)"
 }

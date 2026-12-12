@@ -109,6 +109,12 @@ export default function StatusPagesIndex({ statusPages }: StatusPagesIndexProps)
                                             {t('Özel sayfa')}
                                         </span>
                                     )}
+                                    {page.visibility === 'password' && (
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-white">
+                                            <Lock className="h-3 w-3" />
+                                            {t('Parola korumalı')}
+                                        </span>
+                                    )}
                                 </span>
                             </div>
 

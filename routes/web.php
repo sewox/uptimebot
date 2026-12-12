@@ -14,8 +14,10 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PublicStatusPageController;
 use App\Http\Controllers\SavedMonitorViewController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\StatusBadgeController;
 use App\Http\Controllers\StatusPageController;
 use App\Http\Controllers\StatusPageSubscriptionController;
+use App\Http\Controllers\StatusPageUnlockController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UpdateController;
 use App\Http\Controllers\UserPreferenceController;
@@ -28,6 +30,12 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/status/{slug}', PublicStatusPageController::class)->name('status.show');
+Route::get('/status/{slug}/unlock', [StatusPageUnlockController::class, 'show'])->name('status.unlock');
+Route::post('/status/{slug}/unlock', [StatusPageUnlockController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('status.unlock.store');
+Route::get('/status/{slug}/badge', StatusBadgeController::class)->name('status.badge');
+Route::get('/status/{slug}/badge/{monitor}', [StatusBadgeController::class, 'monitor'])->name('status.badge.monitor');
 Route::post('/status/{slug}/subscribe', [StatusPageSubscriptionController::class, 'subscribe'])
     ->middleware('throttle:10,1')
     ->name('status.subscribe');
