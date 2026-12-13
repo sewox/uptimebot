@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\AuditLog;
 use App\Models\Check;
 use App\Models\MonitorDailyStat;
 use App\Models\NotificationLog;
@@ -21,8 +22,9 @@ class PruneChecks extends Command
         $checks = Check::query()->where('checked_at', '<', $cutoff)->delete();
         $logs = NotificationLog::query()->where('created_at', '<', $cutoff)->delete();
         $stats = MonitorDailyStat::query()->where('date', '<', now()->subDays(400)->startOfDay())->delete();
+        $audits = AuditLog::query()->where('created_at', '<', now()->subDays(365))->delete();
 
-        $this->info("{$checks} kontrol, {$logs} bildirim günlüğü ve {$stats} günlük istatistik silindi.");
+        $this->info("{$checks} kontrol, {$logs} bildirim günlüğü, {$stats} günlük istatistik ve {$audits} denetim kaydı silindi.");
 
         return self::SUCCESS;
     }

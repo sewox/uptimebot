@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ApiToken;
+use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -36,6 +37,8 @@ class SettingsApiTokenController extends Controller
             'expires_at' => $expiresInDays > 0 ? Carbon::now()->addDays($expiresInDays) : null,
         ]);
 
+        AuditLogger::record('api_token.created', null, $validated['name']);
+
         return back()->with([
             'success' => __('API token oluşturuldu.'),
             'api_token_plain' => $token,
@@ -45,6 +48,8 @@ class SettingsApiTokenController extends Controller
     public function destroy(Request $request, ApiToken $token): RedirectResponse
     {
         abort_unless($token->user_id === $request->user()->id, 404);
+
+        AuditLogger::record('api_token.deleted', $token, $token->name);
 
         $token->delete();
 

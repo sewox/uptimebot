@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ApiToken;
+use App\Support\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -53,6 +54,8 @@ class ApiTokenController extends Controller
                 : null,
         ]);
 
+        AuditLogger::record('api_token.created', $apiToken, $apiToken->name);
+
         return response()->json([
             'token' => $token,
             'id' => $apiToken->id,
@@ -66,6 +69,8 @@ class ApiTokenController extends Controller
         $apiToken = ApiToken::query()
             ->where('user_id', $request->user()->id)
             ->findOrFail($token);
+
+        AuditLogger::record('api_token.deleted', $apiToken, $apiToken->name);
 
         $apiToken->delete();
 

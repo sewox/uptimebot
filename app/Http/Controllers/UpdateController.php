@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\AppUpdater;
+use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 
 class UpdateController extends Controller
@@ -59,8 +60,12 @@ class UpdateController extends Controller
                 // Geri dönüş de başarısız oldu; kullanıcıya yine de hata bildirilir.
             }
 
+            AuditLogger::record('update.failed', null, "v{$latest}");
+
             return back()->with('error', __('Güncelleme başarısız oldu; v:current sürümüne geri dönüldü.', ['current' => $current]));
         }
+
+        AuditLogger::record('update.applied', null, "v{$latest}");
 
         return back()->with('success', __('Uygulama v:latest sürümüne güncellendi. Yeni kodun etkinleşmesi için sunucuda "git pull && docker compose up -d --build" çalıştır.', ['latest' => $latest]));
     }

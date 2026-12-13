@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\ApiToken;
+use App\Models\AuditLog;
 use App\Support\AppUpdater;
+use App\Support\SystemHealth;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,6 +27,21 @@ class SettingsController extends Controller
                     'expires_at' => $token->expires_at?->toIso8601String(),
                     'last_used_at' => $token->last_used_at?->toIso8601String(),
                     'created_at' => $token->created_at?->toIso8601String(),
+                ])
+                ->values(),
+            'health' => SystemHealth::snapshot(),
+            'auditLogs' => AuditLog::query()
+                ->with('user')
+                ->latest()
+                ->limit(30)
+                ->get()
+                ->map(fn (AuditLog $log): array => [
+                    'id' => $log->id,
+                    'action' => $log->action,
+                    'description' => $log->description,
+                    'user_name' => $log->user?->name,
+                    'ip_address' => $log->ip_address,
+                    'created_at' => $log->created_at?->toIso8601String(),
                 ])
                 ->values(),
             'update' => $updater->status(),
