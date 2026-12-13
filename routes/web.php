@@ -92,6 +92,7 @@ Route::middleware(['auth', 'two-factor', 'writable'])->group(function (): void {
     Route::delete('notifications/{channel}', [NotificationChannelController::class, 'destroy'])->name('notifications.destroy');
     Route::post('notifications/{channel}/test', [NotificationChannelController::class, 'test'])->name('notifications.test');
 
+    Route::post('status-pages/{statusPage}/verify-domain', [StatusPageController::class, 'verifyDomain'])->name('status-pages.verify-domain');
     Route::resource('status-pages', StatusPageController::class)->except(['show']);
 
     Route::get('/communication', CommunicationController::class)->name('communication.index');

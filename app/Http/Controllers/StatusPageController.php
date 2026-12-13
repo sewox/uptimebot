@@ -6,10 +6,13 @@ use App\Http\Requests\StatusPageRequest;
 use App\Models\Monitor;
 use App\Models\StatusPage;
 use App\Support\AuditLogger;
+use App\Support\DnsTxtLookup;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,6 +32,8 @@ class StatusPageController extends Controller
                 'accent_color' => $page->accent_color,
                 'is_published' => $page->is_published,
                 'visibility' => $page->visibility->value,
+                'custom_domain' => $page->custom_domain,
+                'custom_domain_verified' => $page->hasVerifiedCustomDomain(),
                 'monitors_count' => $page->monitors_count,
                 'subscribers_count' => $page->subscribers_count,
                 'public_url' => route('status.show', $page->slug),
@@ -67,6 +72,8 @@ class StatusPageController extends Controller
             $data['logo_url'] = $this->storeLogo($logoFile);
         }
 
+        $data = $this->applyCustomDomain($data, null);
+
         $statusPage = StatusPage::create($data);
 
         AuditLogger::record('status_page.created', $statusPage, $statusPage->name);
@@ -97,6 +104,9 @@ class StatusPageController extends Controller
                 'show_subscribe_form' => $statusPage->show_subscribe_form,
                 'show_powered_by' => $statusPage->show_powered_by,
                 'custom_css' => $statusPage->custom_css,
+                'custom_domain' => $statusPage->custom_domain,
+                'custom_domain_token' => $statusPage->custom_domain_token,
+                'custom_domain_verified_at' => $statusPage->custom_domain_verified_at?->toIso8601String(),
                 'monitors' => $statusPage->monitors->map(fn (Monitor $monitor): array => [
                     'id' => $monitor->id,
                     'override_status' => $monitor->pivot->override_status,
@@ -136,6 +146,8 @@ class StatusPageController extends Controller
             $data['logo_url'] = null;
         }
 
+        $data = $this->applyCustomDomain($data, $statusPage);
+
         $statusPage->update($data);
 
         AuditLogger::record('status_page.updated', $statusPage, $statusPage->name);
@@ -147,6 +159,64 @@ class StatusPageController extends Controller
         $this->syncMonitors($statusPage, $monitorEntries);
 
         return redirect()->route('status-pages.index')->with('success', __('Durum sayfası güncellendi.'));
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function applyCustomDomain(array $data, ?StatusPage $existing): array
+    {
+        if (! array_key_exists('custom_domain', $data)) {
+            return $data;
+        }
+
+        $domain = $data['custom_domain'];
+        $previousDomain = $existing?->custom_domain;
+
+        if (is_string($domain) && $domain !== '') {
+            Cache::forget('custom-domain:'.$domain);
+        }
+
+        if (is_string($previousDomain) && $previousDomain !== '' && $previousDomain !== $domain) {
+            Cache::forget('custom-domain:'.$previousDomain);
+        }
+
+        if (! $domain) {
+            $data['custom_domain_token'] = null;
+            $data['custom_domain_verified_at'] = null;
+
+            return $data;
+        }
+
+        if ($existing !== null && $existing->custom_domain === $domain) {
+            return $data;
+        }
+
+        $data['custom_domain_token'] = Str::random(32);
+        $data['custom_domain_verified_at'] = null;
+
+        return $data;
+    }
+
+    public function verifyDomain(StatusPage $statusPage, DnsTxtLookup $dns): RedirectResponse
+    {
+        if (blank($statusPage->custom_domain) || blank($statusPage->custom_domain_token)) {
+            return back()->with('error', __('Özel domain tanımlı değil.'));
+        }
+
+        $records = $dns->txt('_uptimebot-challenge.'.$statusPage->custom_domain);
+
+        if (! in_array($statusPage->custom_domain_token, $records, true)) {
+            return back()->with('error', __('DNS doğrulaması başarısız oldu. TXT kaydını kontrol et.'));
+        }
+
+        $statusPage->forceFill(['custom_domain_verified_at' => now()])->save();
+        Cache::forget('custom-domain:'.$statusPage->custom_domain);
+
+        AuditLogger::record('status_page.domain_verified', $statusPage, $statusPage->custom_domain);
+
+        return back()->with('success', __('Özel domain doğrulandı.'));
     }
 
     private function storeLogo(UploadedFile $file): string

@@ -89,6 +89,14 @@ export default function StatusPagesIndex({ statusPages }: StatusPagesIndexProps)
                                         <div className="truncate font-mono text-[11px] text-slate-400">
                                             /status/{page.slug}
                                         </div>
+                                        {page.custom_domain && (
+                                            <div className="truncate font-mono text-[11px] text-slate-500">
+                                                {page.custom_domain}
+                                                {page.custom_domain_verified
+                                                    ? ` · ${t('Doğrulandı')}`
+                                                    : ` · ${t('Doğrulanmadı')}`}
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                                 <span className="flex shrink-0 flex-col items-end gap-1">

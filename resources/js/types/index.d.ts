@@ -237,6 +237,8 @@ export interface StatusPage {
     show_subscribe_form?: boolean;
     show_powered_by?: boolean;
     custom_css?: string | null;
+    custom_domain?: string | null;
+    custom_domain_verified?: boolean;
     monitors_count?: number;
     subscribers_count?: number;
     public_url?: string;

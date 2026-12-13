@@ -45,6 +45,13 @@ class StatusPageRequest extends FormRequest
                 'min:6',
                 'max:255',
             ],
+            'custom_domain' => [
+                'nullable',
+                'string',
+                'max:255',
+                'regex:/^(?=.{1,253}$)([a-zA-Z0-9-]{1,63}\.)+[a-zA-Z]{2,}$/i',
+                Rule::unique('status_pages', 'custom_domain')->ignore($statusPage?->id),
+            ],
             'logo_url' => ['nullable', 'url', 'max:2048'],
             'logo_file' => ['nullable', 'file', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
             'logo_remove' => ['boolean'],
@@ -75,6 +82,9 @@ class StatusPageRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $customDomain = strtolower(rtrim(trim((string) $this->input('custom_domain', '')), '.'));
+        $this->merge(['custom_domain' => $customDomain !== '' ? $customDomain : null]);
+
         $monitors = collect($this->input('monitors', []))
             ->map(function (mixed $monitor): array {
                 if (is_array($monitor)) {

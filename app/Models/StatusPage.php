@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'name', 'slug', 'headline', 'description', 'accent_color', 'is_published',
-    'visibility', 'password_hash', 'logo_url', 'support_url', 'announcement', 'footer_text',
+    'visibility', 'password_hash', 'custom_domain', 'custom_domain_token', 'custom_domain_verified_at',
+    'logo_url', 'support_url', 'announcement', 'footer_text',
     'show_uptime_bars', 'show_incident_history', 'show_maintenance',
     'show_subscribe_form', 'show_powered_by', 'custom_css',
 ])]
@@ -30,6 +31,7 @@ class StatusPage extends Model
     {
         return [
             'is_published' => 'boolean',
+            'custom_domain_verified_at' => 'datetime',
             'visibility' => StatusPageVisibility::class,
             'show_uptime_bars' => 'boolean',
             'show_incident_history' => 'boolean',
@@ -67,6 +69,11 @@ class StatusPage extends Model
     public function isPrivate(): bool
     {
         return $this->visibility === StatusPageVisibility::Private;
+    }
+
+    public function hasVerifiedCustomDomain(): bool
+    {
+        return $this->custom_domain_verified_at !== null && ! blank($this->custom_domain);
     }
 
     public function isPasswordProtected(): bool
