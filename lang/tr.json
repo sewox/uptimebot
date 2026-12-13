@@ -873,5 +873,15 @@
     "Alan adının süresi :date tarihinde doldu.": "Alan adının süresi :date tarihinde doldu.",
     "Alan adının süresi :days gün içinde doluyor (:date).": "Alan adının süresi :days gün içinde doluyor (:date).",
     "Heartbeat monitörü henüz hiç ping almadı.": "Heartbeat monitörü henüz hiç ping almadı.",
-    "Beklenen ping zamanında alınmadı. Son ping: :time.": "Beklenen ping zamanında alınmadı. Son ping: :time."
+    "Beklenen ping zamanında alınmadı. Son ping: :time.": "Beklenen ping zamanında alınmadı. Son ping: :time.",
+    "Yedekler": "Yedekler",
+    "Yedekler veritabanı ve depolama dosyalarını içerir. Geri yükleme sunucuda \"php artisan app:restore <dosya>\" komutuyla yapılır.": "Yedekler veritabanı ve depolama dosyalarını içerir. Geri yükleme sunucuda \"php artisan app:restore <dosya>\" komutuyla yapılır.",
+    "Şimdi yedek al": "Şimdi yedek al",
+    "Henüz yedek yok.": "Henüz yedek yok.",
+    "İndir": "İndir",
+    "Yedek oluşturuldu.": "Yedek oluşturuldu.",
+    "Yedek silindi.": "Yedek silindi.",
+    "Yedek oluşturuldu": "Yedek oluşturuldu",
+    "Yedek silindi": "Yedek silindi",
+    "Yedek geri yüklendi": "Yedek geri yüklendi"
 }

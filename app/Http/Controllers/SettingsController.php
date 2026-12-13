@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ApiToken;
 use App\Models\AuditLog;
 use App\Support\AppUpdater;
+use App\Support\BackupService;
 use App\Support\SystemHealth;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -29,6 +30,7 @@ class SettingsController extends Controller
                     'created_at' => $token->created_at?->toIso8601String(),
                 ])
                 ->values(),
+            'backups' => app(BackupService::class)->list(),
             'health' => SystemHealth::snapshot(),
             'auditLogs' => AuditLog::query()
                 ->with('user')

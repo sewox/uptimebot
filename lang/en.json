@@ -873,5 +873,15 @@
     "Alan adının süresi :date tarihinde doldu.": "The domain expired on :date.",
     "Alan adının süresi :days gün içinde doluyor (:date).": "The domain expires within :days days (:date).",
     "Heartbeat monitörü henüz hiç ping almadı.": "The heartbeat monitor has not received any ping yet.",
-    "Beklenen ping zamanında alınmadı. Son ping: :time.": "Expected ping was not received on time. Last ping: :time."
+    "Beklenen ping zamanında alınmadı. Son ping: :time.": "Expected ping was not received on time. Last ping: :time.",
+    "Yedekler": "Backups",
+    "Yedekler veritabanı ve depolama dosyalarını içerir. Geri yükleme sunucuda \"php artisan app:restore <dosya>\" komutuyla yapılır.": "Backups include the database and storage files. Restore on the server with the \"php artisan app:restore <file>\" command.",
+    "Şimdi yedek al": "Create backup now",
+    "Henüz yedek yok.": "No backups yet.",
+    "İndir": "Download",
+    "Yedek oluşturuldu.": "Backup created.",
+    "Yedek silindi.": "Backup deleted.",
+    "Yedek oluşturuldu": "Backup created",
+    "Yedek silindi": "Backup deleted",
+    "Yedek geri yüklendi": "Backup restored"
 }

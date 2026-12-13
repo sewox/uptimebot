@@ -37,4 +37,9 @@ return [
     | 0 veya negatif değer hatırlatmaları devre dışı bırakır.
     */
     'incident_reminder_minutes' => (int) env('UPTIMEBOT_INCIDENT_REMINDER_MINUTES', 60),
+
+    /*
+    | Otomatik yedeklerin saklanma süresi (gün)
+    */
+    'backup_retention_days' => (int) env('UPTIMEBOT_BACKUP_RETENTION_DAYS', 30),
 ];
