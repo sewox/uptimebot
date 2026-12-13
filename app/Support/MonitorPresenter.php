@@ -5,12 +5,13 @@ namespace App\Support;
 use App\Models\Monitor;
 use App\Models\MonitorDailyStat;
 use App\Models\Tag;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 class MonitorPresenter
 {
     /**
-     * @return array<int, array{date: string, uptime: float|null, avg_response_time_ms: int|null, total_checks: int, successful_checks: int}>
+     * @return array<int, array{date: string, uptime: float|null, avg_response_time_ms: int|null, total_checks: int, successful_checks: int, downtime_seconds: int}>
      */
     public static function series(Monitor $monitor, int $days): array
     {
@@ -22,17 +23,43 @@ class MonitorPresenter
                 ->get();
 
         $byDate = $stats->keyBy(fn (MonitorDailyStat $stat): string => $stat->date->toDateString());
+
+        $rangeStart = now()->subDays($days - 1)->startOfDay();
+        $rangeEnd = now();
+        $incidents = $monitor->exists
+            ? $monitor->incidents()
+                ->where('started_at', '<=', $rangeEnd)
+                ->where(fn ($query) => $query->whereNull('resolved_at')->orWhere('resolved_at', '>=', $rangeStart))
+                ->get(['started_at', 'resolved_at'])
+            : collect();
+
         $series = [];
 
         for ($offset = $days - 1; $offset >= 0; $offset--) {
             $date = now()->subDays($offset)->toDateString();
             $stat = $byDate->get($date);
+            $dayStart = Carbon::parse($date)->startOfDay();
+            $dayEnd = $dayStart->copy()->addDay();
+
+            $downtimeSeconds = 0;
+
+            foreach ($incidents as $incident) {
+                $overlapStart = $incident->started_at->gt($dayStart) ? $incident->started_at : $dayStart;
+                $resolvedAt = $incident->resolved_at ?? $rangeEnd;
+                $overlapEnd = $resolvedAt->lt($dayEnd) ? $resolvedAt : $dayEnd;
+
+                if ($overlapEnd->gt($overlapStart)) {
+                    $downtimeSeconds += (int) $overlapStart->diffInSeconds($overlapEnd);
+                }
+            }
+
             $series[] = [
                 'date' => $date,
                 'uptime' => $stat?->uptimePercentage(),
                 'avg_response_time_ms' => $stat?->avg_response_time_ms,
                 'total_checks' => $stat?->total_checks ?? 0,
                 'successful_checks' => $stat?->successful_checks ?? 0,
+                'downtime_seconds' => $downtimeSeconds,
             ];
         }
 
@@ -40,7 +67,7 @@ class MonitorPresenter
     }
 
     /**
-     * @param  array<int, array{date: string, uptime: float|null, avg_response_time_ms: int|null, total_checks: int, successful_checks: int}>  $series
+     * @param  array<int, array{date: string, uptime: mixed, avg_response_time_ms: mixed, total_checks: int, successful_checks: int, downtime_seconds?: int}>  $series
      */
     public static function uptimeFromSeries(array $series, int $days): ?float
     {
