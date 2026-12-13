@@ -42,6 +42,7 @@ class HandleInertiaRequests extends Middleware
             'appName' => config('app.name', 'UptimeBot'),
             'appVersion' => (string) (AppVersion::current()?->version ?? config('app.version')),
             'preferences' => $request->user()?->preferences ?? [],
+            'apiTokenPlain' => $request->session()->pull('api_token_plain'),
             'locale' => app()->getLocale(),
             'availableLocales' => array_values(config('app.available_locales', ['en', 'tr'])),
         ];

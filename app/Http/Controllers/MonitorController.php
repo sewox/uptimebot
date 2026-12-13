@@ -14,9 +14,9 @@ use App\Models\Project;
 use App\Models\Tag;
 use App\Support\IncidentPresenter;
 use App\Support\MonitorPresenter;
+use App\Support\MonitorWriter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -88,19 +88,9 @@ class MonitorController extends Controller
         ]);
     }
 
-    public function store(MonitorRequest $request): RedirectResponse
+    public function store(MonitorRequest $request, MonitorWriter $writer): RedirectResponse
     {
-        $data = $request->validated();
-        $channelIds = $data['notification_channels'] ?? [];
-        $tagNames = $data['tags'] ?? [];
-        unset($data['notification_channels'], $data['tags']);
-
-        $data = $this->normalize($data);
-        $data['next_check_at'] = $data['is_active'] ? $this->initialNextCheckAt($data) : null;
-
-        $monitor = Monitor::create($data);
-        $monitor->notificationChannels()->sync($channelIds);
-        $this->syncTags($monitor, $tagNames);
+        $monitor = $writer->create($request->validated());
 
         return redirect()
             ->route('monitors.show', $monitor)
@@ -257,33 +247,9 @@ class MonitorController extends Controller
         ]);
     }
 
-    public function update(MonitorRequest $request, Monitor $monitor): RedirectResponse
+    public function update(MonitorRequest $request, Monitor $monitor, MonitorWriter $writer): RedirectResponse
     {
-        $wasActive = $monitor->is_active;
-        $data = $request->validated();
-        $channelIds = $data['notification_channels'] ?? [];
-        $tagNames = $data['tags'] ?? [];
-        unset($data['notification_channels'], $data['tags']);
-
-        $data = $this->normalize($data);
-
-        if (! $data['is_active']) {
-            $data['next_check_at'] = null;
-        } elseif (! $wasActive) {
-            $data['next_check_at'] = $this->initialNextCheckAt($data);
-        } elseif ($data['type'] === MonitorType::Heartbeat->value
-            && ($monitor->type !== MonitorType::Heartbeat
-                || $monitor->interval_seconds !== $data['interval_seconds']
-                || $monitor->heartbeat_grace_seconds !== $data['heartbeat_grace_seconds'])) {
-            $data['next_check_at'] = $this->initialNextCheckAt($data);
-        } elseif ($data['type'] !== MonitorType::Heartbeat->value
-            && $monitor->type === MonitorType::Heartbeat) {
-            $data['next_check_at'] = now();
-        }
-
-        $monitor->update($data);
-        $monitor->notificationChannels()->sync($channelIds);
-        $this->syncTags($monitor, $tagNames);
+        $writer->update($monitor, $request->validated());
 
         return back()->with('success', __('Monitör güncellendi.'));
     }
@@ -308,7 +274,7 @@ class MonitorController extends Controller
         return back()->with('success', $monitor->is_active ? __('İzleme devam ediyor.') : __('İzleme duraklatıldı.'));
     }
 
-    public function clone(Monitor $monitor): RedirectResponse
+    public function clone(Monitor $monitor, MonitorWriter $writer): RedirectResponse
     {
         $copy = $monitor->replicate();
         $copy->name = Str::limit($monitor->name.' (kopya)', 120, '');
@@ -321,7 +287,7 @@ class MonitorController extends Controller
         $copy->last_error = null;
         $copy->last_ping_at = null;
         $copy->next_check_at = $copy->is_active
-            ? $this->initialNextCheckAt(['type' => $copy->type->value, 'interval_seconds' => $copy->interval_seconds, 'heartbeat_grace_seconds' => $copy->heartbeat_grace_seconds])
+            ? $writer->initialNextCheckAt(['type' => $copy->type->value, 'interval_seconds' => $copy->interval_seconds, 'heartbeat_grace_seconds' => $copy->heartbeat_grace_seconds])
             : null;
 
         if ($copy->type === MonitorType::Heartbeat) {
@@ -427,88 +393,5 @@ class MonitorController extends Controller
         $monitors->each(fn (Monitor $monitor) => $monitor->forceFill(['project_id' => $projectId])->save());
 
         return back()->with('success', __(':count monitör projeye taşındı', ['count' => $count]));
-    }
-
-    /**
-     * @param  array<int, string>  $names
-     */
-    private function syncTags(Monitor $monitor, array $names): void
-    {
-        $ids = collect($names)
-            ->map(fn (string $name): int => Tag::query()->firstOrCreate(['name' => $name])->id)
-            ->all();
-
-        $monitor->tags()->sync($ids);
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
-     */
-    private function normalize(array $data): array
-    {
-        $type = MonitorType::from((string) $data['type']);
-
-        if ($type === MonitorType::Port) {
-            $host = parse_url((string) $data['url'], PHP_URL_HOST) ?: (string) $data['url'];
-            $data['url'] = trim($host, '[]');
-            $data['method'] = 'GET';
-            $data['expected_status_code'] = 200;
-            $data['keyword'] = null;
-        }
-
-        if ($type === MonitorType::Ssl) {
-            $url = (string) $data['url'];
-
-            if (! str_contains($url, '://')) {
-                $url = 'ssl://'.$url;
-            }
-
-            $host = parse_url($url, PHP_URL_HOST) ?: (string) $data['url'];
-            $data['url'] = trim($host, '[]');
-            $data['port'] = (int) ($data['port'] ?? 443);
-            $data['method'] = 'GET';
-            $data['expected_status_code'] = 200;
-            $data['keyword'] = null;
-            $data['follow_redirects'] = false;
-        }
-
-        if ($type === MonitorType::Heartbeat) {
-            $data['url'] = '';
-            $data['method'] = 'GET';
-            $data['expected_status_code'] = 200;
-            $data['keyword'] = null;
-            $data['port'] = null;
-            $data['verify_ssl'] = false;
-            $data['follow_redirects'] = false;
-        }
-
-        if ($type === MonitorType::Dns || $type === MonitorType::Domain) {
-            $url = (string) $data['url'];
-            if (! str_contains($url, '://')) {
-                $url = 'https://'.$url;
-            }
-            $host = parse_url($url, PHP_URL_HOST) ?: (string) $data['url'];
-            $data['url'] = trim($host, '[]');
-            $data['method'] = 'GET';
-            $data['expected_status_code'] = 200;
-            $data['keyword'] = null;
-            $data['port'] = null;
-            $data['follow_redirects'] = false;
-        }
-
-        return $data;
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function initialNextCheckAt(array $data): Carbon
-    {
-        if ($data['type'] === MonitorType::Heartbeat->value) {
-            return now()->addSeconds((int) $data['interval_seconds'] + (int) $data['heartbeat_grace_seconds']);
-        }
-
-        return now();
     }
 }

@@ -764,5 +764,20 @@
     "Örn: data.status": "Örn: data.status",
     "Alan adı bitişi": "Alan adı bitişi",
     "Klonla": "Klonla",
-    "Monitör klonlandı.": "Monitör klonlandı."
+    "Monitör klonlandı.": "Monitör klonlandı.",
+    "API Tokenları": "API Tokenları",
+    "Tokenlar yalnızca oluşturulurken gösterilir. Salt okunur tokenlar veri okuyabilir, yazma yetkili tokenlar monitör oluşturup güncelleyebilir.": "Tokenlar yalnızca oluşturulurken gösterilir. Salt okunur tokenlar veri okuyabilir, yazma yetkili tokenlar monitör oluşturup güncelleyebilir.",
+    "Yeni token (bir kez gösteriliyor)": "Yeni token (bir kez gösteriliyor)",
+    "Token adı": "Token adı",
+    "Kapsam": "Kapsam",
+    "Salt okunur": "Salt okunur",
+    "Okuma + yazma": "Okuma + yazma",
+    "Süresiz": "Süresiz",
+    "1 yıl": "1 yıl",
+    "Token oluştur": "Token oluştur",
+    "Henüz token yok.": "Henüz token yok.",
+    "Son kullanım": "Son kullanım",
+    "API token oluşturuldu.": "API token oluşturuldu.",
+    "API token silindi.": "API token silindi.",
+    "Örn. example.com": "Örn. example.com"
 }

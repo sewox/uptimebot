@@ -764,5 +764,20 @@
     "Örn: data.status": "E.g. data.status",
     "Alan adı bitişi": "Domain expires",
     "Klonla": "Clone",
-    "Monitör klonlandı.": "Monitor cloned."
+    "Monitör klonlandı.": "Monitor cloned.",
+    "API Tokenları": "API Tokens",
+    "Tokenlar yalnızca oluşturulurken gösterilir. Salt okunur tokenlar veri okuyabilir, yazma yetkili tokenlar monitör oluşturup güncelleyebilir.": "Tokens are only shown once at creation. Read-only tokens can read data; write tokens can create and update monitors.",
+    "Yeni token (bir kez gösteriliyor)": "New token (shown once)",
+    "Token adı": "Token name",
+    "Kapsam": "Scope",
+    "Salt okunur": "Read-only",
+    "Okuma + yazma": "Read + write",
+    "Süresiz": "Never expires",
+    "1 yıl": "1 year",
+    "Token oluştur": "Create token",
+    "Henüz token yok.": "No tokens yet.",
+    "Son kullanım": "Last used",
+    "API token oluşturuldu.": "API token created.",
+    "API token silindi.": "API token deleted.",
+    "Örn. example.com": "E.g. example.com"
 }

@@ -20,6 +20,7 @@ export type PageProps<
     appName: string;
     appVersion: string;
     preferences: Record<string, unknown>;
+    apiTokenPlain?: string | null;
     locale: string;
     availableLocales: string[];
 };

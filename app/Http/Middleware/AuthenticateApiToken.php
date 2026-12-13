@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthenticateApiToken
 {
-    public function handle(Request $request, Closure $next): mixed
+    public function handle(Request $request, Closure $next, ?string $scope = null): mixed
     {
         $token = $request->header('X-API-TOKEN');
 
@@ -34,9 +34,15 @@ class AuthenticateApiToken
 
         }
 
-        $apiToken->forceFill([
-            'last_used_at' => now(),
-        ])->save();
+        if ($scope !== null && ! $apiToken->hasScope($scope)) {
+            return response()->json(['message' => 'Insufficient scope.'], 403);
+        }
+
+        if ($apiToken->last_used_at === null || $apiToken->last_used_at->lt(now()->subMinute())) {
+            $apiToken->forceFill([
+                'last_used_at' => now(),
+            ])->save();
+        }
 
         Auth::guard()->setUser($apiToken->user);
 
