@@ -35,7 +35,7 @@ class CreateUser extends Command
             'password' => $password,
         ]);
 
-        $user->forceFill(['is_admin' => (bool) $this->option('admin')])->save();
+        $user->forceFill(['role' => $this->option('admin') ? 'admin' : 'member'])->save();
 
         $this->info("Kullanıcı oluşturuldu: {$user->email}");
 

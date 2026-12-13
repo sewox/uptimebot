@@ -36,6 +36,10 @@ class AuthenticatedSessionController extends Controller
 
         AuditLogger::record('auth.login', $request->user());
 
+        if ($request->user()->hasEnabledTwoFactor()) {
+            return redirect()->route('two-factor.challenge');
+        }
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 

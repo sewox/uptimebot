@@ -10,6 +10,7 @@ use App\Http\Controllers\MaintenanceWindowController;
 use App\Http\Controllers\MonitorController;
 use App\Http\Controllers\NotificationChannelController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfileTwoFactorController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PublicStatusPageController;
 use App\Http\Controllers\SavedMonitorViewController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\StatusPageController;
 use App\Http\Controllers\StatusPageSubscriptionController;
 use App\Http\Controllers\StatusPageUnlockController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TwoFactorChallengeController;
 use App\Http\Controllers\UpdateController;
 use App\Http\Controllers\UserPreferenceController;
 use Illuminate\Support\Facades\Route;
@@ -51,6 +53,13 @@ Route::post('/locale', [LocaleController::class, 'update'])
     ->name('locale.update');
 
 Route::middleware('auth')->group(function (): void {
+    Route::get('/two-factor-challenge', [TwoFactorChallengeController::class, 'show'])->name('two-factor.challenge');
+    Route::post('/two-factor-challenge', [TwoFactorChallengeController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('two-factor.verify');
+});
+
+Route::middleware(['auth', 'two-factor', 'writable'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::resource('projects', ProjectController::class);
@@ -89,6 +98,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::post('/profile/two-factor', [ProfileTwoFactorController::class, 'store'])->name('profile.two-factor.store');
+    Route::post('/profile/two-factor/confirm', [ProfileTwoFactorController::class, 'confirm'])->name('profile.two-factor.confirm');
+    Route::post('/profile/two-factor/disable', [ProfileTwoFactorController::class, 'disable'])->name('profile.two-factor.disable');
 
     Route::middleware('admin')->group(function (): void {
         Route::get('team', [TeamController::class, 'index'])->name('team.index');

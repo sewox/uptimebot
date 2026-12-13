@@ -3,6 +3,8 @@ export interface User {
     name: string;
     email: string;
     is_admin: boolean;
+    role?: string;
+    two_factor_confirmed_at?: string | null;
     locale?: string | null;
     email_verified_at?: string | null;
 }
@@ -21,6 +23,8 @@ export type PageProps<
     appVersion: string;
     preferences: Record<string, unknown>;
     apiTokenPlain?: string | null;
+    twoFactorSecret?: string | null;
+    twoFactorRecoveryCodes?: string[] | null;
     locale: string;
     availableLocales: string[];
 };
