@@ -230,7 +230,7 @@ class NewMonitorTypesTest extends TestCase
         );
     }
 
-    public function test_dispatch_dispatches_one_job_per_monitor_region(): void
+    public function test_dispatch_dispatches_a_single_local_job_regardless_of_region_rows(): void
     {
         Queue::fake();
 
@@ -251,13 +251,10 @@ class NewMonitorTypesTest extends TestCase
 
         $this->artisan('monitors:dispatch')->assertSuccessful();
 
+        Queue::assertPushed(RunMonitorCheck::class, 1);
         Queue::assertPushed(
             RunMonitorCheck::class,
-            fn (RunMonitorCheck $job): bool => $job->monitor->id === $http->id && $job->region?->code === 'eu',
-        );
-        Queue::assertPushed(
-            RunMonitorCheck::class,
-            fn (RunMonitorCheck $job): bool => $job->monitor->id === $http->id && $job->region?->code === 'us',
+            fn (RunMonitorCheck $job): bool => $job->monitor->id === $http->id && $job->region === null,
         );
     }
 }

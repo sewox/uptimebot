@@ -1,0 +1,11 @@
+UptimeBot is being deployed.
+
+Access the app through your ingress host:
+  {{ .Values.ingress.host }} (ingress.enabled={{ .Values.ingress.enabled }})
+
+First deployment runs database migrations automatically on app startup.
+Create the first admin user afterwards:
+
+  kubectl exec -it deploy/{{ .Release.Name }}-app -- php artisan user:create you@example.com --admin
+
+Upgrades: bump image.tag, publish the new image, then helm upgrade.

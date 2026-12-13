@@ -99,7 +99,7 @@ git pull
 docker compose up -d --build
 ```
 
-Docker Compose installs can use the helper instead: `./scripts/deploy.sh` (pull, build, startup health check). On Kubernetes, build and push a new image and roll out the deployment — the Settings page detects the runtime and shows the matching command (override with `UPTIMEBOT_UPDATE_DEPLOY_COMMAND` in `.env`).
+Docker Compose installs can use the helper instead: `./scripts/deploy.sh` (pull, build, startup health check). On Kubernetes, build and push a new image and roll out the deployment — the Settings page detects the runtime and shows the matching command (override with `UPTIMEBOT_UPDATE_DEPLOY_COMMAND` in `.env`). A Helm chart is available at `deploy/helm/uptimebot/`.
 
 Data lives in Docker volumes (`uptimebot-db`, `uptimebot-storage`) and is preserved across rebuilds.
 

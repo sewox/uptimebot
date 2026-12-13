@@ -342,4 +342,23 @@ class MonitorCheckerTest extends TestCase
         $this->assertSame(99.9, $payload['sla_percentage']);
         $this->assertFalse($payload['sla_breach']);
     }
+
+    public function test_checker_error_messages_are_localized_to_english(): void
+    {
+        app()->setLocale('en');
+
+        Http::fake([
+            'https://example.com*' => Http::response('Service unavailable', 503),
+        ]);
+
+        $monitor = Monitor::factory()->create([
+            'type' => MonitorType::Http,
+            'url' => 'https://example.com',
+            'expected_status_code' => 200,
+        ]);
+
+        $result = app(MonitorChecker::class)->check($monitor);
+
+        $this->assertSame('Expected HTTP 200, received HTTP 503.', $result->errorMessage);
+    }
 }

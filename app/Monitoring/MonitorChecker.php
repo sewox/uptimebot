@@ -22,7 +22,7 @@ class MonitorChecker
             MonitorType::Domain => $this->checkDomain($monitor),
             MonitorType::Heartbeat => CheckResult::down(
                 'configuration',
-                'Heartbeat monitörleri pasif kontrol yerine ping bekler.',
+                __('Heartbeat monitörleri pasif kontrol yerine ping bekler.'),
             ),
         };
     }
@@ -87,11 +87,10 @@ class MonitorChecker
         if ($statusCode !== $monitor->expected_status_code) {
             return CheckResult::down(
                 cause: 'status_code',
-                errorMessage: sprintf(
-                    'Beklenen HTTP %d, alınan HTTP %d.',
-                    $monitor->expected_status_code,
-                    $statusCode,
-                ),
+                errorMessage: __('Beklenen HTTP :expected, alınan HTTP :actual.', [
+                    'expected' => $monitor->expected_status_code,
+                    'actual' => $statusCode,
+                ]),
                 statusCode: $statusCode,
                 responseTimeMs: $responseTime,
             );
@@ -106,7 +105,7 @@ class MonitorChecker
             if (! $found) {
                 return CheckResult::down(
                     cause: 'keyword_missing',
-                    errorMessage: sprintf('Anahtar kelime bulunamadı: "%s".', $keyword),
+                    errorMessage: __('Anahtar kelime bulunamadı: ":keyword".', ['keyword' => $keyword]),
                     statusCode: $statusCode,
                     responseTimeMs: $responseTime,
                 );
@@ -120,7 +119,7 @@ class MonitorChecker
                 if (preg_match($pattern, $response->body()) !== 1) {
                     return CheckResult::down(
                         cause: 'expected_body_regex_missing',
-                        errorMessage: sprintf('Beklenen HTTP body deseni bulunamadı: %s.', $pattern),
+                        errorMessage: __('Beklenen HTTP body deseni bulunamadı: :pattern.', ['pattern' => $pattern]),
                         statusCode: $statusCode,
                         responseTimeMs: $responseTime,
                     );
@@ -129,7 +128,7 @@ class MonitorChecker
                 if (mb_stripos($response->body(), $monitor->expected_body) === false) {
                     return CheckResult::down(
                         cause: 'expected_body_missing',
-                        errorMessage: sprintf('Beklenen HTTP body bulunamadı: "%s".', $monitor->expected_body),
+                        errorMessage: __('Beklenen HTTP body bulunamadı: ":expected".', ['expected' => $monitor->expected_body]),
                         statusCode: $statusCode,
                         responseTimeMs: $responseTime,
                     );
@@ -150,7 +149,7 @@ class MonitorChecker
             if ($actual === null || ($headerValue !== '' && ! str_contains((string) $actual, $headerValue))) {
                 return CheckResult::down(
                     cause: 'response_header_mismatch',
-                    errorMessage: sprintf('Yanıt başlığı beklenenden farklı: %s.', $headerName),
+                    errorMessage: __('Yanıt başlığı beklenenden farklı: :header.', ['header' => $headerName]),
                     statusCode: $statusCode,
                     responseTimeMs: $responseTime,
                 );
@@ -176,7 +175,7 @@ class MonitorChecker
             if (! $found) {
                 return CheckResult::down(
                     cause: 'json_path_missing',
-                    errorMessage: sprintf('JSON yolu bulunamadı: %s.', $monitor->json_path),
+                    errorMessage: __('JSON yolu bulunamadı: :path.', ['path' => $monitor->json_path]),
                     statusCode: $statusCode,
                     responseTimeMs: $responseTime,
                 );
@@ -192,7 +191,7 @@ class MonitorChecker
             if (! $matches) {
                 return CheckResult::down(
                     cause: 'json_value_mismatch',
-                    errorMessage: sprintf('JSON değeri beklenenden farklı: %s.', $monitor->json_path),
+                    errorMessage: __('JSON değeri beklenenden farklı: :path.', ['path' => $monitor->json_path]),
                     statusCode: $statusCode,
                     responseTimeMs: $responseTime,
                 );
@@ -202,11 +201,10 @@ class MonitorChecker
         if ($monitor->max_response_time_ms !== null && $responseTime > (int) $monitor->max_response_time_ms) {
             return CheckResult::down(
                 cause: 'response_time_threshold',
-                errorMessage: sprintf(
-                    'Yanıt süresi eşiği aşıldı: %d ms (sınırlı: %d ms).',
-                    $responseTime,
-                    (int) $monitor->max_response_time_ms,
-                ),
+                errorMessage: __('Yanıt süresi eşiği aşıldı: :response ms (sınırlı: :limit ms).', [
+                    'response' => $responseTime,
+                    'limit' => (int) $monitor->max_response_time_ms,
+                ]),
                 statusCode: $statusCode,
                 responseTimeMs: $responseTime,
             );
@@ -222,7 +220,7 @@ class MonitorChecker
         $port = $monitor->port;
 
         if ($port === null) {
-            return CheckResult::down('configuration', 'Port tanımlanmamış.');
+            return CheckResult::down('configuration', __('Port tanımlanmamış.'));
         }
 
         $startedAt = hrtime(true);
@@ -235,7 +233,7 @@ class MonitorChecker
         if ($connection === false) {
             return CheckResult::down(
                 cause: 'connection',
-                errorMessage: $this->cleanMessage($errorMessage) ?: 'TCP bağlantısı kurulamadı.',
+                errorMessage: $this->cleanMessage($errorMessage) ?: __('TCP bağlantısı kurulamadı.'),
                 responseTimeMs: $responseTime,
             );
         }
@@ -251,7 +249,7 @@ class MonitorChecker
         $port = $monitor->port ?: 443;
 
         if ($host === '') {
-            return CheckResult::down('configuration', 'SSL kontrolü için alan adı tanımlanmamış.');
+            return CheckResult::down('configuration', __('SSL kontrolü için alan adı tanımlanmamış.'));
         }
 
         $startedAt = hrtime(true);
@@ -281,7 +279,7 @@ class MonitorChecker
         if ($connection === false) {
             return CheckResult::down(
                 cause: 'ssl_connection',
-                errorMessage: $this->cleanMessage($errorMessage) ?: 'TLS bağlantısı kurulamadı.',
+                errorMessage: $this->cleanMessage($errorMessage) ?: __('TLS bağlantısı kurulamadı.'),
                 responseTimeMs: $responseTime,
             );
         }
@@ -294,7 +292,7 @@ class MonitorChecker
         if ($certificate === null) {
             return CheckResult::down(
                 cause: 'ssl_certificate',
-                errorMessage: 'Sunucu bir TLS sertifikası sunmadı.',
+                errorMessage: __('Sunucu bir TLS sertifikası sunmadı.'),
                 responseTimeMs: $responseTime,
             );
         }
@@ -304,7 +302,7 @@ class MonitorChecker
         if ($parsed === false || ! isset($parsed['validTo_time_t'])) {
             return CheckResult::down(
                 cause: 'ssl_certificate',
-                errorMessage: 'TLS sertifikası okunamadı.',
+                errorMessage: __('TLS sertifikası okunamadı.'),
                 responseTimeMs: $responseTime,
             );
         }
@@ -318,7 +316,7 @@ class MonitorChecker
         if ($daysRemaining < 0) {
             return CheckResult::down(
                 cause: 'ssl_expired',
-                errorMessage: sprintf('SSL sertifikasının süresi %s tarihinde doldu.', $expiresAt->format('d.m.Y H:i')),
+                errorMessage: __('SSL sertifikasının süresi :date tarihinde doldu.', ['date' => $expiresAt->format('d.m.Y H:i')]),
                 responseTimeMs: $responseTime,
                 sslExpiresAt: $expiresAt,
                 sslIssuer: $issuer,
@@ -328,11 +326,10 @@ class MonitorChecker
         if ($daysRemaining <= $threshold) {
             return CheckResult::down(
                 cause: 'ssl_expiring',
-                errorMessage: sprintf(
-                    'SSL sertifikasının süresi %d gün içinde doluyor (%s).',
-                    $daysRemaining,
-                    $expiresAt->format('d.m.Y H:i'),
-                ),
+                errorMessage: __('SSL sertifikasının süresi :days gün içinde doluyor (:date).', [
+                    'days' => $daysRemaining,
+                    'date' => $expiresAt->format('d.m.Y H:i'),
+                ]),
                 responseTimeMs: $responseTime,
                 sslExpiresAt: $expiresAt,
                 sslIssuer: $issuer,
@@ -349,7 +346,7 @@ class MonitorChecker
         $type = strtoupper((string) ($monitor->dns_record_type ?: 'A'));
 
         if ($host === '') {
-            return CheckResult::down('configuration', 'DNS kontrolü için alan adı tanımlanmamış.');
+            return CheckResult::down('configuration', __('DNS kontrolü için alan adı tanımlanmamış.'));
         }
 
         $values = $this->dnsValues($host, $type);
@@ -358,7 +355,7 @@ class MonitorChecker
         if ($values === []) {
             return CheckResult::down(
                 cause: 'dns_missing',
-                errorMessage: sprintf('DNS kaydı bulunamadı: %s %s.', $type, $host),
+                errorMessage: __('DNS kaydı bulunamadı: :type :host.', ['type' => $type, 'host' => $host]),
                 responseTimeMs: $responseTime,
             );
         }
@@ -373,7 +370,7 @@ class MonitorChecker
             if (! $matched) {
                 return CheckResult::down(
                     cause: 'dns_value_mismatch',
-                    errorMessage: sprintf('DNS kaydında beklenen değer yok: %s.', $expected),
+                    errorMessage: __('DNS kaydında beklenen değer yok: :expected.', ['expected' => $expected]),
                     responseTimeMs: $responseTime,
                 );
             }
@@ -425,7 +422,7 @@ class MonitorChecker
         $host = $this->sslHost($monitor);
 
         if ($host === '') {
-            return CheckResult::down('configuration', 'Alan adı süresi kontrolü için alan adı tanımlanmamış.');
+            return CheckResult::down('configuration', __('Alan adı süresi kontrolü için alan adı tanımlanmamış.'));
         }
 
         try {
@@ -445,7 +442,7 @@ class MonitorChecker
         if ($response->failed()) {
             return CheckResult::down(
                 cause: 'domain_lookup_failed',
-                errorMessage: sprintf('Alan adı sorgulanamadı: HTTP %d.', $response->status()),
+                errorMessage: __('Alan adı sorgulanamadı: HTTP :status.', ['status' => $response->status()]),
                 responseTimeMs: $responseTime,
             );
         }
@@ -462,7 +459,7 @@ class MonitorChecker
         if ($expiresAt === null) {
             return CheckResult::down(
                 cause: 'domain_expiry_missing',
-                errorMessage: 'Alan adı bitiş tarihi bulunamadı.',
+                errorMessage: __('Alan adı bitiş tarihi bulunamadı.'),
                 responseTimeMs: $responseTime,
             );
         }
@@ -473,7 +470,7 @@ class MonitorChecker
         if ($daysRemaining < 0) {
             return CheckResult::down(
                 cause: 'domain_expired',
-                errorMessage: sprintf('Alan adının süresi %s tarihinde doldu.', $expiresAt->format('d.m.Y H:i')),
+                errorMessage: __('Alan adının süresi :date tarihinde doldu.', ['date' => $expiresAt->format('d.m.Y H:i')]),
                 responseTimeMs: $responseTime,
                 domainExpiresAt: $expiresAt,
             );
@@ -482,11 +479,10 @@ class MonitorChecker
         if ($daysRemaining <= $threshold) {
             return CheckResult::down(
                 cause: 'domain_expiring',
-                errorMessage: sprintf(
-                    'Alan adının süresi %d gün içinde doluyor (%s).',
-                    $daysRemaining,
-                    $expiresAt->format('d.m.Y H:i'),
-                ),
+                errorMessage: __('Alan adının süresi :days gün içinde doluyor (:date).', [
+                    'days' => $daysRemaining,
+                    'date' => $expiresAt->format('d.m.Y H:i'),
+                ]),
                 responseTimeMs: $responseTime,
                 domainExpiresAt: $expiresAt,
             );

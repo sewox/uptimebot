@@ -34,8 +34,8 @@ class CheckHeartbeats extends Command
                     }
 
                     $message = $monitor->last_ping_at === null
-                        ? 'Heartbeat monitörü henüz hiç ping almadı.'
-                        : 'Beklenen ping zamanında alınmadı. Son ping: '.$monitor->last_ping_at->format('d.m.Y H:i:s');
+                        ? __('Heartbeat monitörü henüz hiç ping almadı.')
+                        : __('Beklenen ping zamanında alınmadı. Son ping: :time.', ['time' => $monitor->last_ping_at->format('d.m.Y H:i:s')]);
 
                     $processor->handle($monitor, CheckResult::down('heartbeat', $message));
                     $monitor->refresh();
