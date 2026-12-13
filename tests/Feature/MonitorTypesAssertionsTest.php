@@ -4,11 +4,13 @@ namespace Tests\Feature;
 
 use App\Enums\MonitorStatus;
 use App\Enums\MonitorType;
+use App\Models\Incident;
 use App\Models\Monitor;
 use App\Models\NotificationChannel;
 use App\Models\Tag;
 use App\Models\User;
 use App\Monitoring\MonitorChecker;
+use App\Support\MonitorPresenter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -162,6 +164,23 @@ class MonitorTypesAssertionsTest extends TestCase
 
         $this->assertSame(MonitorStatus::Down, $result->status);
         $this->assertSame('json_value_mismatch', $result->cause);
+    }
+
+    public function test_presenter_series_includes_daily_downtime_from_incidents(): void
+    {
+        $monitor = Monitor::factory()->create();
+        Incident::factory()->create([
+            'monitor_id' => $monitor->id,
+            'started_at' => now()->subHours(2),
+            'resolved_at' => now()->subHour(),
+            'duration_seconds' => 3600,
+        ]);
+
+        $series = MonitorPresenter::series($monitor, 7);
+        $today = $series[array_key_last($series)];
+
+        $this->assertSame(3600, $today['downtime_seconds']);
+        $this->assertSame(0, $series[0]['downtime_seconds']);
     }
 
     public function test_monitor_can_be_cloned_with_tags_and_channels(): void

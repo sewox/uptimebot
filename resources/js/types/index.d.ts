@@ -62,6 +62,7 @@ export interface DailyStat {
     avg_response_time_ms: number | null;
     total_checks: number;
     successful_checks: number;
+    downtime_seconds: number;
 }
 
 export interface ProjectRef {

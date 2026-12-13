@@ -897,5 +897,7 @@
     "Bildirimleri aç": "Bildirimleri aç",
     "Bildirimleri kapat": "Bildirimleri kapat",
     "Sunucuda Web Push yapılandırılmadı (VAPID anahtarları eksik).": "Sunucuda Web Push yapılandırılmadı (VAPID anahtarları eksik).",
-    "Tarayıcınız Web Push desteklemiyor.": "Tarayıcınız Web Push desteklemiyor."
+    "Tarayıcınız Web Push desteklemiyor.": "Tarayıcınız Web Push desteklemiyor.",
+    "Veri yok": "Veri yok",
+    ":duration kesinti": ":duration kesinti"
 }
