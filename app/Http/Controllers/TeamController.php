@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\TeamMemberRequest;
 use App\Models\User;
+use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -47,6 +48,8 @@ class TeamController extends Controller
             'email_verified_at' => now(),
         ])->save();
 
+        AuditLogger::record('team.user_created', $user, $user->email);
+
         return back()->with('success', __('Kullanıcı oluşturuldu.'));
     }
 
@@ -62,6 +65,8 @@ class TeamController extends Controller
 
         $user->forceFill(['is_admin' => $data['is_admin']])->save();
 
+        AuditLogger::record('team.user_updated', $user, $user->is_admin ? 'admin' : 'user');
+
         return back()->with('success', __('Kullanıcı yetkisi güncellendi.'));
     }
 
@@ -74,6 +79,8 @@ class TeamController extends Controller
         if ($user->is_admin && $this->adminCount() <= 1) {
             return back()->with('error', __('Son yönetici silinemez.'));
         }
+
+        AuditLogger::record('team.user_deleted', $user, $user->email);
 
         $user->delete();
 

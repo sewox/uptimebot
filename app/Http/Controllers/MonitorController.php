@@ -12,6 +12,7 @@ use App\Models\NotificationChannel;
 use App\Models\NotificationLog;
 use App\Models\Project;
 use App\Models\Tag;
+use App\Support\AuditLogger;
 use App\Support\IncidentPresenter;
 use App\Support\MonitorPresenter;
 use App\Support\MonitorWriter;
@@ -91,6 +92,8 @@ class MonitorController extends Controller
     public function store(MonitorRequest $request, MonitorWriter $writer): RedirectResponse
     {
         $monitor = $writer->create($request->validated());
+
+        AuditLogger::record('monitor.created', $monitor, $monitor->name);
 
         return redirect()
             ->route('monitors.show', $monitor)
@@ -251,11 +254,15 @@ class MonitorController extends Controller
     {
         $writer->update($monitor, $request->validated());
 
+        AuditLogger::record('monitor.updated', $monitor, $monitor->name);
+
         return back()->with('success', __('Monitör güncellendi.'));
     }
 
     public function destroy(Monitor $monitor): RedirectResponse
     {
+        AuditLogger::record('monitor.deleted', $monitor, $monitor->name);
+
         $monitor->delete();
 
         return redirect()->route('monitors.index')->with('success', __('Monitör silindi.'));
@@ -270,6 +277,8 @@ class MonitorController extends Controller
                 : now())
             : null;
         $monitor->save();
+
+        AuditLogger::record($monitor->is_active ? 'monitor.resumed' : 'monitor.paused', $monitor, $monitor->name);
 
         return back()->with('success', $monitor->is_active ? __('İzleme devam ediyor.') : __('İzleme duraklatıldı.'));
     }
@@ -297,6 +306,8 @@ class MonitorController extends Controller
         $copy->save();
         $copy->notificationChannels()->sync($monitor->notificationChannels()->pluck('notification_channels.id')->all());
         $copy->tags()->sync($monitor->tags()->pluck('tags.id')->all());
+
+        AuditLogger::record('monitor.cloned', $copy, $monitor->name);
 
         return redirect()->route('monitors.show', $copy)->with('success', __('Monitör klonlandı.'));
     }
@@ -337,6 +348,8 @@ class MonitorController extends Controller
             'next_check_at' => null,
         ])->save());
 
+        AuditLogger::record('monitor.bulk_paused', null, (string) $count);
+
         return back()->with('success', __(':count monitör duraklatıldı', ['count' => $count]));
     }
 
@@ -353,6 +366,8 @@ class MonitorController extends Controller
                     : now(),
             ])->save();
         });
+
+        AuditLogger::record('monitor.bulk_resumed', null, (string) $count);
 
         return back()->with('success', __(':count monitör aktifleştirildi', ['count' => $count]));
     }
@@ -372,6 +387,8 @@ class MonitorController extends Controller
 
         $eligible->each(fn (Monitor $monitor) => RunMonitorCheck::dispatch($monitor));
 
+        AuditLogger::record('monitor.bulk_checked', null, (string) $eligible->count());
+
         return back()->with('success', __(':count monitör için kontrol kuyruğa alındı', ['count' => $eligible->count()]));
     }
 
@@ -382,6 +399,8 @@ class MonitorController extends Controller
     {
         $monitors->each(fn (Monitor $monitor) => $monitor->delete());
 
+        AuditLogger::record('monitor.bulk_deleted', null, (string) $count);
+
         return back()->with('success', __(':count monitör silindi', ['count' => $count]));
     }
 
@@ -391,6 +410,8 @@ class MonitorController extends Controller
     private function bulkAssignProject($monitors, int $count, ?int $projectId): RedirectResponse
     {
         $monitors->each(fn (Monitor $monitor) => $monitor->forceFill(['project_id' => $projectId])->save());
+
+        AuditLogger::record('monitor.bulk_moved', null, (string) $count);
 
         return back()->with('success', __(':count monitör projeye taşındı', ['count' => $count]));
     }

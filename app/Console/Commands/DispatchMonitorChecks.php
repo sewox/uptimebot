@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Jobs\RunMonitorCheck;
 use App\Models\Monitor;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 
 class DispatchMonitorChecks extends Command
 {
@@ -40,6 +41,8 @@ class DispatchMonitorChecks extends Command
                     }
                 }
             });
+
+        Cache::put('scheduler:last-dispatch-at', now()->toIso8601String());
 
         $this->info("{$dispatched} monitör kontrolü kuyruğa eklendi.");
 

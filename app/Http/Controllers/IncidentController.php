@@ -7,6 +7,7 @@ use App\Enums\IncidentUpdateStatus;
 use App\Models\Incident;
 use App\Models\Monitor;
 use App\Models\User;
+use App\Support\AuditLogger;
 use App\Support\IncidentPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -88,6 +89,8 @@ class IncidentController extends Controller
             $snoozeMinutes > 0 ? now()->addMinutes($snoozeMinutes) : null,
         );
 
+        AuditLogger::record('incident.acknowledged', $incident, $incident->monitor?->name);
+
         return back()->with('success', __('Kesinti onaylandı.'));
     }
 
@@ -98,6 +101,8 @@ class IncidentController extends Controller
         ]);
 
         $incident->forceFill(['assigned_to' => $validated['user_id'] ?? null])->save();
+
+        AuditLogger::record('incident.assigned', $incident, $incident->assignee?->name);
 
         return back()->with('success', __('Kesinti atandı.'));
     }

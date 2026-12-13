@@ -7,6 +7,7 @@ use App\Http\Requests\NotificationChannelRequest;
 use App\Models\NotificationChannel;
 use App\Models\NotificationLog;
 use App\Monitoring\AlertNotifier;
+use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -64,12 +65,14 @@ class NotificationChannelController extends Controller
         $data = $request->validated();
         $type = ChannelType::from($data['type']);
 
-        NotificationChannel::create([
+        $channel = NotificationChannel::create([
             'name' => $data['name'],
             'type' => $type,
             'config' => $this->configFrom($data, $type),
             'is_active' => $data['is_active'],
         ]);
+
+        AuditLogger::record('notification_channel.created', $channel, $channel->name);
 
         return redirect()->route('notifications.index')->with('success', __('Bildirim kanalı oluşturuldu.'));
     }
@@ -100,11 +103,15 @@ class NotificationChannelController extends Controller
             'is_active' => $data['is_active'],
         ]);
 
+        AuditLogger::record('notification_channel.updated', $channel, $channel->name);
+
         return redirect()->route('notifications.index')->with('success', __('Bildirim kanalı güncellendi.'));
     }
 
     public function destroy(NotificationChannel $channel): RedirectResponse
     {
+        AuditLogger::record('notification_channel.deleted', $channel, $channel->name);
+
         $channel->delete();
 
         return back()->with('success', __('Bildirim kanalı silindi.'));

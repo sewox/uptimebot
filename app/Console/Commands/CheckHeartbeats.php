@@ -7,6 +7,7 @@ use App\Models\Monitor;
 use App\Monitoring\CheckResult;
 use App\Monitoring\ProcessCheckResult;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 
 class CheckHeartbeats extends Command
 {
@@ -48,6 +49,8 @@ class CheckHeartbeats extends Command
                     $missed++;
                 }
             });
+
+        Cache::put('scheduler:last-heartbeat-check-at', now()->toIso8601String());
 
         $this->info("{$missed} heartbeat kontrolü işlendi.");
 

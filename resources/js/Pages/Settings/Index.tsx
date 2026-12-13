@@ -29,6 +29,26 @@ interface SettingsProps {
         last_used_at: string | null;
         created_at: string | null;
     }[];
+    health: {
+        php_version: string;
+        database: { ok: boolean };
+        cache: { ok: boolean };
+        queue: { ok: boolean; pending_jobs: number | null; failed_jobs: number | null };
+        scheduler: {
+            last_dispatch_at: string | null;
+            last_heartbeat_check_at: string | null;
+        };
+        disk_free_mb: number | null;
+        storage_link: boolean;
+    };
+    auditLogs: {
+        id: number;
+        action: string;
+        description: string | null;
+        user_name: string | null;
+        ip_address: string | null;
+        created_at: string | null;
+    }[];
 }
 
 type UpdatePhase = 'idle' | 'checking' | 'updating';
@@ -39,11 +59,44 @@ const environmentLabels: Record<string, string> = {
     other: 'Diğer',
 };
 
+const auditActionLabels: Record<string, string> = {
+    'auth.login': 'Giriş yapıldı',
+    'auth.logout': 'Çıkış yapıldı',
+    'team.user_created': 'Kullanıcı oluşturuldu',
+    'team.user_updated': 'Kullanıcı güncellendi',
+    'team.user_deleted': 'Kullanıcı silindi',
+    'monitor.created': 'Monitör oluşturuldu',
+    'monitor.updated': 'Monitör güncellendi',
+    'monitor.deleted': 'Monitör silindi',
+    'monitor.cloned': 'Monitör klonlandı',
+    'monitor.paused': 'İzleme duraklatıldı',
+    'monitor.resumed': 'İzleme devam ettirildi',
+    'monitor.bulk_paused': 'Toplu duraklatma',
+    'monitor.bulk_resumed': 'Toplu devam ettirme',
+    'monitor.bulk_checked': 'Toplu kontrol',
+    'monitor.bulk_deleted': 'Toplu silme',
+    'monitor.bulk_moved': 'Toplu taşıma',
+    'status_page.created': 'Durum sayfası oluşturuldu',
+    'status_page.updated': 'Durum sayfası güncellendi',
+    'status_page.deleted': 'Durum sayfası silindi',
+    'notification_channel.created': 'Bildirim kanalı oluşturuldu',
+    'notification_channel.updated': 'Bildirim kanalı güncellendi',
+    'notification_channel.deleted': 'Bildirim kanalı silindi',
+    'api_token.created': 'API tokenı oluşturuldu',
+    'api_token.deleted': 'API tokenı silindi',
+    'incident.acknowledged': 'Kesinti onaylandı',
+    'incident.assigned': 'Kesinti atandı',
+    'update.applied': 'Uygulama güncellendi',
+    'update.failed': 'Güncelleme başarısız oldu',
+};
+
 export default function Settings({
     update,
     checkInterval,
     repository,
     apiTokens,
+    health,
+    auditLogs,
 }: SettingsProps) {
     const page = usePage();
     const [phase, setPhase] = useState<UpdatePhase>('idle');
@@ -325,6 +378,70 @@ export default function Settings({
                 </Card>
 
                 <Card>
+                    <h2 className="text-sm font-semibold text-slate-900">
+                        {t('Sistem Durumu')}
+                    </h2>
+                    <dl className="mt-5 space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <dt className="text-xs text-slate-500">{t('Veritabanı')}</dt>
+                            <dd className={`inline-flex items-center gap-1.5 text-xs font-medium ${health.database.ok ? 'text-emerald-700' : 'text-rose-700'}`}>
+                                <span className={`h-1.5 w-1.5 rounded-full ${health.database.ok ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                                {health.database.ok ? t('Çalışıyor') : t('Hata')}
+                            </dd>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <dt className="text-xs text-slate-500">{t('Önbellek')}</dt>
+                            <dd className={`inline-flex items-center gap-1.5 text-xs font-medium ${health.cache.ok ? 'text-emerald-700' : 'text-rose-700'}`}>
+                                <span className={`h-1.5 w-1.5 rounded-full ${health.cache.ok ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                                {health.cache.ok ? t('Çalışıyor') : t('Hata')}
+                            </dd>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <dt className="text-xs text-slate-500">{t('Kuyruk')}</dt>
+                            <dd className="text-xs text-slate-700">
+                                {t('Bekleyen iş')}: {health.queue.pending_jobs ?? '—'}
+                                {' · '}
+                                <span className={health.queue.failed_jobs ? 'font-semibold text-rose-700' : ''}>
+                                    {t('Başarısız iş')}: {health.queue.failed_jobs ?? '—'}
+                                </span>
+                            </dd>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <dt className="text-xs text-slate-500">{t('Monitör zamanlayıcı')}</dt>
+                            <dd className="font-mono text-xs text-slate-700">
+                                {health.scheduler.last_dispatch_at
+                                    ? timeAgo(health.scheduler.last_dispatch_at)
+                                    : t('Henüz çalışmadı')}
+                            </dd>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <dt className="text-xs text-slate-500">{t('Heartbeat zamanlayıcı')}</dt>
+                            <dd className="font-mono text-xs text-slate-700">
+                                {health.scheduler.last_heartbeat_check_at
+                                    ? timeAgo(health.scheduler.last_heartbeat_check_at)
+                                    : t('Henüz çalışmadı')}
+                            </dd>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <dt className="text-xs text-slate-500">{t('Diskte boş alan')}</dt>
+                            <dd className="font-mono text-xs text-slate-700">
+                                {health.disk_free_mb !== null ? `${health.disk_free_mb.toLocaleString()} MB` : '—'}
+                            </dd>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <dt className="text-xs text-slate-500">{t('Depolama bağlantısı')}</dt>
+                            <dd className={`text-xs font-medium ${health.storage_link ? 'text-emerald-700' : 'text-rose-700'}`}>
+                                {health.storage_link ? t('Bağlı') : t('Bağlı değil')}
+                            </dd>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <dt className="text-xs text-slate-500">{t('PHP sürümü')}</dt>
+                            <dd className="font-mono text-xs text-slate-700">{health.php_version}</dd>
+                        </div>
+                    </dl>
+                </Card>
+
+                <Card>
                     <div className="flex items-center gap-2">
                         <KeyRound className="h-4 w-4 text-slate-400" />
                         <h2 className="text-sm font-semibold text-slate-900">
@@ -428,6 +545,35 @@ export default function Settings({
                                     >
                                         <Trash2 className="h-4 w-4" />
                                     </button>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </Card>
+
+                <Card>
+                    <h2 className="text-sm font-semibold text-slate-900">
+                        {t('Son işlemler')}
+                    </h2>
+                    <div className="mt-4 divide-y divide-slate-100">
+                        {auditLogs.length === 0 ? (
+                            <p className="py-4 text-sm text-slate-400">{t('Henüz kayıt yok.')}</p>
+                        ) : (
+                            auditLogs.map((log) => (
+                                <div key={log.id} className="flex flex-wrap items-center gap-2 py-3">
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block truncate text-sm font-medium text-slate-800">
+                                            {t(auditActionLabels[log.action] ?? log.action)}
+                                            {log.description ? ` · ${log.description}` : ''}
+                                        </span>
+                                        <span className="block text-[11px] text-slate-400">
+                                            {log.user_name ?? t('Sistem')}
+                                            {log.ip_address ? ` · ${log.ip_address}` : ''}
+                                        </span>
+                                    </span>
+                                    <span className="shrink-0 text-[11px] text-slate-400">
+                                        {log.created_at ? timeAgo(log.created_at) : ''}
+                                    </span>
                                 </div>
                             ))
                         )}

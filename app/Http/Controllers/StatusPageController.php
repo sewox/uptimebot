@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StatusPageRequest;
 use App\Models\Monitor;
 use App\Models\StatusPage;
+use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -67,6 +68,8 @@ class StatusPageController extends Controller
         }
 
         $statusPage = StatusPage::create($data);
+
+        AuditLogger::record('status_page.created', $statusPage, $statusPage->name);
         $this->syncMonitors($statusPage, $monitorEntries);
 
         return redirect()->route('status-pages.index')->with('success', __('Durum sayfası oluşturuldu.'));
@@ -135,6 +138,8 @@ class StatusPageController extends Controller
 
         $statusPage->update($data);
 
+        AuditLogger::record('status_page.updated', $statusPage, $statusPage->name);
+
         if ($logoFile instanceof UploadedFile || $logoRemove) {
             $previous->deleteLogoFile();
         }
@@ -153,6 +158,8 @@ class StatusPageController extends Controller
 
     public function destroy(StatusPage $statusPage): RedirectResponse
     {
+        AuditLogger::record('status_page.deleted', $statusPage, $statusPage->name);
+
         $statusPage->delete();
 
         return back()->with('success', __('Durum sayfası silindi.'));
