@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Check;
 use App\Models\MonitorDailyStat;
 use App\Models\NotificationLog;
+use App\Support\BackupService;
 use Illuminate\Console\Command;
 
 class PruneChecks extends Command
@@ -23,8 +24,9 @@ class PruneChecks extends Command
         $logs = NotificationLog::query()->where('created_at', '<', $cutoff)->delete();
         $stats = MonitorDailyStat::query()->where('date', '<', now()->subDays(400)->startOfDay())->delete();
         $audits = AuditLog::query()->where('created_at', '<', now()->subDays(365))->delete();
+        $backups = app(BackupService::class)->pruneOlderThan((int) config('uptime.backup_retention_days', 30));
 
-        $this->info("{$checks} kontrol, {$logs} bildirim günlüğü, {$stats} günlük istatistik ve {$audits} denetim kaydı silindi.");
+        $this->info("{$checks} kontrol, {$logs} bildirim günlüğü, {$stats} günlük istatistik, {$audits} denetim kaydı ve {$backups} yedek silindi.");
 
         return self::SUCCESS;
     }

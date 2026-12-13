@@ -3,9 +3,9 @@ import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import PageHeader from '@/Components/ui/PageHeader';
 import { t } from '@/lib/i18n';
-import { timeAgo } from '@/lib/utils';
+import { formatDateTime, timeAgo } from '@/lib/utils';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Check, Copy, Download, KeyRound, Loader2, Package, RefreshCw, Trash2, TriangleAlert } from 'lucide-react';
+import { Archive, Check, Copy, Download, KeyRound, Loader2, Package, RefreshCw, Trash2, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 
 interface SettingsProps {
@@ -49,6 +49,11 @@ interface SettingsProps {
         ip_address: string | null;
         created_at: string | null;
     }[];
+    backups: {
+        name: string;
+        size: number;
+        created_at: string;
+    }[];
 }
 
 type UpdatePhase = 'idle' | 'checking' | 'updating';
@@ -88,6 +93,9 @@ const auditActionLabels: Record<string, string> = {
     'incident.assigned': 'Kesinti atandı',
     'update.applied': 'Uygulama güncellendi',
     'update.failed': 'Güncelleme başarısız oldu',
+    'backup.created': 'Yedek oluşturuldu',
+    'backup.deleted': 'Yedek silindi',
+    'backup.restored': 'Yedek geri yüklendi',
 };
 
 export default function Settings({
@@ -97,9 +105,11 @@ export default function Settings({
     apiTokens,
     health,
     auditLogs,
+    backups,
 }: SettingsProps) {
     const page = usePage();
     const [phase, setPhase] = useState<UpdatePhase>('idle');
+    const [backupCreating, setBackupCreating] = useState(false);
     const tokenForm = useForm({ name: '', allow_write: false, expires_in_days: 0 });
     const [commandsCopied, setCommandsCopied] = useState(false);
 
@@ -574,6 +584,76 @@ export default function Settings({
                                     <span className="shrink-0 text-[11px] text-slate-400">
                                         {log.created_at ? timeAgo(log.created_at) : ''}
                                     </span>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </Card>
+
+                <Card>
+                    <div className="flex items-center gap-2">
+                        <Archive className="h-4 w-4 text-slate-400" />
+                        <h2 className="text-sm font-semibold text-slate-900">
+                            {t('Yedekler')}
+                        </h2>
+                    </div>
+                    <p className="mt-1 text-xs leading-5 text-slate-500">
+                        {t('Yedekler veritabanı ve depolama dosyalarını içerir. Geri yükleme sunucuda "php artisan app:restore <dosya>" komutuyla yapılır.')}
+                    </p>
+
+                    <div className="mt-3">
+                        <Button
+                            size="sm"
+                            loading={backupCreating}
+                            onClick={() => {
+                                setBackupCreating(true);
+                                router.post(route('settings.backups.store'), {}, {
+                                    preserveScroll: true,
+                                    onFinish: () => setBackupCreating(false),
+                                });
+                            }}
+                        >
+                            {t('Şimdi yedek al')}
+                        </Button>
+                    </div>
+
+                    <div className="mt-4 divide-y divide-slate-100">
+                        {backups.length === 0 ? (
+                            <p className="py-4 text-sm text-slate-400">{t('Henüz yedek yok.')}</p>
+                        ) : (
+                            backups.map((backup) => (
+                                <div key={backup.name} className="flex flex-wrap items-center gap-2 py-3">
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block truncate font-mono text-xs font-medium text-slate-800">
+                                            {backup.name}
+                                        </span>
+                                        <span className="block text-[11px] text-slate-400">
+                                            {formatDateTime(backup.created_at)}
+                                            {' · '}
+                                            {backup.size > 1024 * 1024
+                                                ? `${(backup.size / 1024 / 1024).toFixed(1)} MB`
+                                                : `${Math.max(1, Math.round(backup.size / 1024))} KB`}
+                                        </span>
+                                    </span>
+                                    <a
+                                        href={route('settings.backups.download', backup.name)}
+                                        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                                    >
+                                        <Download className="h-3.5 w-3.5" />
+                                        {t('İndir')}
+                                    </a>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            router.delete(route('settings.backups.destroy', backup.name), {
+                                                preserveScroll: true,
+                                            })
+                                        }
+                                        title={t('Sil')}
+                                        className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </button>
                                 </div>
                             ))
                         )}
