@@ -47,6 +47,7 @@ export interface MonitorFormMonitor {
     recovery_threshold: number;
     notification_channels: number[];
     tags?: string;
+    regions?: string;
     headers?: Record<string, string> | null;
     auth_type?: 'none' | 'basic' | 'bearer';
     auth_username?: string | null;
@@ -85,6 +86,7 @@ interface MonitorFormData {
     heartbeat_grace_seconds: number;
     notification_channels: number[];
     tags: string;
+    regions: string;
     headers: string;
     auth_type: 'none' | 'basic' | 'bearer';
     auth_username: string;
@@ -191,6 +193,7 @@ export default function MonitorForm({
         heartbeat_grace_seconds: monitor?.heartbeat_grace_seconds ?? 300,
         notification_channels: monitor?.notification_channels ?? [],
         tags: monitor?.tags ?? '',
+        regions: monitor?.regions ?? '',
         headers: monitor?.headers
             ? Object.entries(monitor.headers).map(([key, value]) => `${key}: ${value}`).join('\n')
             : '',
@@ -304,6 +307,23 @@ export default function MonitorForm({
                             onChange={(event) => setData('name', event.target.value)}
                             placeholder={t('Örn. Ana web sitesi')}
                             className="w-full"
+                        />
+                    </Field>
+
+                    <Field
+                        label={t('Bölgeler')}
+                        htmlFor="regions"
+                        error={errors.regions}
+                        hint={t('Virgülle ayırarak bölge kodları gir (örn. local, eu). Boş = yalnızca bu sunucu.')}
+                        className="sm:col-span-2"
+                    >
+                        <input
+                            id="regions"
+                            type="text"
+                            value={data.regions}
+                            onChange={(event) => setData('regions', event.target.value)}
+                            placeholder="local, eu"
+                            className="w-full font-mono"
                         />
                     </Field>
 

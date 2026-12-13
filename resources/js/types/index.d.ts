@@ -25,6 +25,7 @@ export type PageProps<
     apiTokenPlain?: string | null;
     twoFactorSecret?: string | null;
     twoFactorRecoveryCodes?: string[] | null;
+    agentTokenPlain?: string | null;
     locale: string;
     availableLocales: string[];
 };
@@ -95,6 +96,7 @@ export interface Monitor {
     daily: DailyStat[];
     project: ProjectRef | null;
     tags: { id: number; name: string }[];
+    regions?: string[];
     component_override_status?: string | null;
     component_override_message?: string | null;
     uptime_7d?: number | null;

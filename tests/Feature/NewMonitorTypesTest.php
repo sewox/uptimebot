@@ -230,31 +230,48 @@ class NewMonitorTypesTest extends TestCase
         );
     }
 
-    public function test_dispatch_dispatches_a_single_local_job_regardless_of_region_rows(): void
+    public function test_dispatch_only_runs_local_regions_in_app(): void
     {
         Queue::fake();
 
-        $http = Monitor::factory()->create([
+        $remoteOnly = Monitor::factory()->create([
             'status' => MonitorStatus::Up,
             'next_check_at' => now()->subMinute(),
         ]);
         MonitorRegion::factory()->create([
-            'monitor_id' => $http->id,
+            'monitor_id' => $remoteOnly->id,
             'code' => 'eu',
             'is_active' => true,
         ]);
+
+        $local = Monitor::factory()->create([
+            'status' => MonitorStatus::Up,
+            'next_check_at' => now()->subMinute(),
+        ]);
         MonitorRegion::factory()->create([
-            'monitor_id' => $http->id,
-            'code' => 'us',
+            'monitor_id' => $local->id,
+            'code' => 'local',
             'is_active' => true,
+        ]);
+
+        $plain = Monitor::factory()->create([
+            'status' => MonitorStatus::Up,
+            'next_check_at' => now()->subMinute(),
         ]);
 
         $this->artisan('monitors:dispatch')->assertSuccessful();
 
-        Queue::assertPushed(RunMonitorCheck::class, 1);
+        Queue::assertNotPushed(
+            RunMonitorCheck::class,
+            fn (RunMonitorCheck $job): bool => $job->monitor->id === $remoteOnly->id,
+        );
         Queue::assertPushed(
             RunMonitorCheck::class,
-            fn (RunMonitorCheck $job): bool => $job->monitor->id === $http->id && $job->region === null,
+            fn (RunMonitorCheck $job): bool => $job->monitor->id === $local->id && $job->region?->code === 'local',
+        );
+        Queue::assertPushed(
+            RunMonitorCheck::class,
+            fn (RunMonitorCheck $job): bool => $job->monitor->id === $plain->id && $job->region === null,
         );
     }
 }

@@ -90,6 +90,8 @@ class MonitorRequest extends FormRequest
             'sla_percentage' => ['nullable', 'numeric', 'between:0,100'],
             'notification_channels' => ['array'],
             'notification_channels.*' => ['integer', Rule::exists('notification_channels', 'id')],
+            'regions' => ['array', 'max:10'],
+            'regions.*' => ['string', 'max:20', 'regex:/^[a-z0-9-]+$/'],
             'tags' => ['array', 'max:10'],
             'tags.*' => ['string', 'max:30', 'regex:/^[\p{L}\p{N}_-]+$/u'],
         ];
@@ -108,6 +110,18 @@ class MonitorRequest extends FormRequest
             ->all();
 
         $this->merge(['tags' => $normalizedTags]);
+
+        $rawRegions = $this->input('regions', []);
+        $regionList = is_string($rawRegions) ? explode(',', $rawRegions) : (is_array($rawRegions) ? $rawRegions : []);
+
+        $this->merge([
+            'regions' => collect($regionList)
+                ->map(fn (mixed $code): string => strtolower(trim((string) $code)))
+                ->filter(fn (string $code): bool => $code !== '')
+                ->unique()
+                ->values()
+                ->all(),
+        ]);
 
         $type = MonitorType::tryFrom((string) $this->input('type', MonitorType::Http->value))
             ?? MonitorType::Http;

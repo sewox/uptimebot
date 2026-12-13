@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Jobs\RunMonitorCheck;
+use App\Models\Agent;
 use App\Models\Monitor;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
@@ -26,10 +27,22 @@ class DispatchMonitorChecks extends Command
                         'next_check_at' => now()->addSeconds($monitor->interval_seconds),
                     ])->save();
 
-                    // Region rows are reserved for future probe agents; the
-                    // in-app checker always runs locally exactly once.
-                    RunMonitorCheck::dispatch($monitor);
-                    $dispatched++;
+                    $regions = $monitor->regions()->where('is_active', true)->orderBy('id')->get();
+
+                    if ($regions->isEmpty()) {
+                        RunMonitorCheck::dispatch($monitor);
+                        $dispatched++;
+
+                        continue;
+                    }
+
+                    // Local regions run here; other regions are served by probe agents.
+                    foreach ($regions as $region) {
+                        if (in_array($region->code, Agent::LOCAL_CODES, true)) {
+                            RunMonitorCheck::dispatch($monitor, $region);
+                            $dispatched++;
+                        }
+                    }
                 }
             });
 
