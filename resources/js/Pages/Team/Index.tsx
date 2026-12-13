@@ -5,12 +5,11 @@ import EmptyState from '@/Components/ui/EmptyState';
 import Field from '@/Components/ui/Field';
 import Modal from '@/Components/ui/Modal';
 import PageHeader from '@/Components/ui/PageHeader';
-import Toggle from '@/Components/ui/Toggle';
 import { t } from '@/lib/i18n';
 import { formatDateTime } from '@/lib/utils';
 import type { User } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Plus, Shield, ShieldCheck, Trash2, Users } from 'lucide-react';
+import { Eye, Plus, Shield, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEventHandler } from 'react';
 
@@ -41,7 +40,7 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
         email: '',
         password: '',
         password_confirmation: '',
-        is_admin: false,
+        role: 'member',
     });
 
     const submit: FormEventHandler = (event) => {
@@ -109,7 +108,8 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
                             </thead>
                             <tbody className="divide-y divide-slate-100">
                                 {users.map((user) => {
-                                    const isLastAdmin = user.is_admin && adminCount <= 1;
+                                    const role = user.role ?? (user.is_admin ? 'admin' : 'member');
+                                    const isLastAdmin = role === 'admin' && adminCount <= 1;
 
                                     return (
                                         <tr key={user.id}>
@@ -138,19 +138,23 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
                                             <td className="whitespace-nowrap px-5 py-4">
                                                 <span
                                                     className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ${
-                                                        user.is_admin
+                                                        role === 'admin'
                                                             ? 'bg-indigo-50 text-indigo-700'
                                                             : 'bg-slate-100 text-slate-600'
                                                     }`}
                                                 >
-                                                    {user.is_admin ? (
+                                                    {role === 'admin' ? (
                                                         <ShieldCheck className="h-3 w-3" />
+                                                    ) : role === 'viewer' ? (
+                                                        <Eye className="h-3 w-3" />
                                                     ) : (
                                                         <Shield className="h-3 w-3" />
                                                     )}
-                                                    {user.is_admin
+                                                    {role === 'admin'
                                                         ? t('Yönetici')
-                                                        : t('Üye')}
+                                                        : role === 'viewer'
+                                                          ? t('İzleyici')
+                                                          : t('Üye')}
                                                 </span>
                                             </td>
                                             <td className="whitespace-nowrap px-5 py-4 text-xs text-slate-400">
@@ -158,41 +162,30 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
                                             </td>
                                             <td className="whitespace-nowrap px-5 py-4 text-right">
                                                 <div className="flex items-center justify-end gap-1">
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        disabled={
-                                                            user.is_self || isLastAdmin
-                                                        }
+                                                    <select
+                                                        value={role}
+                                                        disabled={user.is_self || isLastAdmin}
                                                         title={
                                                             user.is_self
-                                                                ? t(
-                                                                      'Kendi rolünü değiştiremezsin',
-                                                                  )
+                                                                ? t('Kendi rolünü değiştiremezsin')
                                                                 : isLastAdmin
                                                                   ? t('Son yönetici')
                                                                   : t('Rolü değiştir')
                                                         }
-                                                        onClick={() => {
+                                                        onChange={(event) =>
                                                             router.patch(
-                                                                route(
-                                                                    'team.update',
-                                                                    user.id,
-                                                                ),
-                                                                {
-                                                                    is_admin:
-                                                                        !user.is_admin,
-                                                                },
-                                                                {
-                                                                    preserveScroll: true,
-                                                                },
-                                                            );
-                                                        }}
+                                                                route('team.update', user.id),
+                                                                { role: event.target.value },
+                                                                { preserveScroll: true },
+                                                            )
+                                                        }
+                                                        className="w-36 py-1.5 text-xs"
+                                                        aria-label={t('Rol')}
                                                     >
-                                                        {user.is_admin
-                                                            ? t('Üye yap')
-                                                            : t('Yönetici yap')}
-                                                    </Button>
+                                                        <option value="admin">{t('Yönetici')}</option>
+                                                        <option value="member">{t('Üye')}</option>
+                                                        <option value="viewer">{t('İzleyici')}</option>
+                                                    </select>
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
@@ -314,14 +307,18 @@ export default function TeamIndex({ users, adminCount }: TeamIndexProps) {
                         </Field>
                     </div>
 
-                    <Toggle
-                        checked={data.is_admin}
-                        onChange={(checked) => setData('is_admin', checked)}
-                        label={t('Yönetici yetkisi')}
-                        description={t(
-                            'Ekip sayfasına erişebilir ve kullanıcı yönetebilir.',
-                        )}
-                    />
+                    <Field label={t('Rol')} htmlFor="user-role" error={errors.role}>
+                        <select
+                            id="user-role"
+                            value={data.role}
+                            onChange={(event) => setData('role', event.target.value)}
+                            className="w-full"
+                        >
+                            <option value="admin">{t('Yönetici')}</option>
+                            <option value="member">{t('Üye')}</option>
+                            <option value="viewer">{t('İzleyici')}</option>
+                        </select>
+                    </Field>
 
                     <div className="flex justify-end gap-2 pt-2">
                         <Button

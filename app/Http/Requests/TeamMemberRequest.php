@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class TeamMemberRequest extends FormRequest
@@ -21,12 +22,12 @@ class TeamMemberRequest extends FormRequest
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)],
-            'is_admin' => ['boolean'],
+            'role' => ['required', Rule::in(['admin', 'member', 'viewer'])],
         ];
     }
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['is_admin' => $this->boolean('is_admin')]);
+        $this->merge(['role' => $this->input('role', $this->boolean('is_admin') ? 'admin' : 'member')]);
     }
 }

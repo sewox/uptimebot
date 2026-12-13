@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,14 +23,15 @@ class TeamController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'is_admin' => $user->is_admin,
+                'is_admin' => $user->isAdmin(),
+                'role' => $user->role ?? ($user->is_admin ? 'admin' : 'member'),
                 'is_self' => $user->id === $request->user()->id,
                 'created_at' => $user->created_at?->toIso8601String(),
             ]);
 
         return Inertia::render('Team/Index', [
             'users' => $users,
-            'adminCount' => User::query()->where('is_admin', true)->count(),
+            'adminCount' => User::query()->where('role', 'admin')->count(),
         ]);
     }
 
@@ -44,7 +46,7 @@ class TeamController extends Controller
         ]);
 
         $user->forceFill([
-            'is_admin' => $data['is_admin'],
+            'role' => $data['role'],
             'email_verified_at' => now(),
         ])->save();
 
@@ -55,17 +57,21 @@ class TeamController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        if (! $request->has('role') && $request->has('is_admin')) {
+            $request->merge(['role' => $request->boolean('is_admin') ? 'admin' : 'member']);
+        }
+
         $data = $request->validate([
-            'is_admin' => ['required', 'boolean'],
+            'role' => ['required', Rule::in(['admin', 'member', 'viewer'])],
         ]);
 
-        if ($user->is_admin && ! $data['is_admin'] && $this->adminCount() <= 1) {
+        if ($user->isAdmin() && $data['role'] !== 'admin' && $this->adminCount() <= 1) {
             return back()->with('error', __('Son yöneticinin yetkisi kaldırılamaz.'));
         }
 
-        $user->forceFill(['is_admin' => $data['is_admin']])->save();
+        $user->forceFill(['role' => $data['role']])->save();
 
-        AuditLogger::record('team.user_updated', $user, $user->is_admin ? 'admin' : 'user');
+        AuditLogger::record('team.user_updated', $user, $user->role);
 
         return back()->with('success', __('Kullanıcı yetkisi güncellendi.'));
     }
@@ -76,7 +82,7 @@ class TeamController extends Controller
             return back()->with('error', __('Kendi hesabınızı silemezsiniz.'));
         }
 
-        if ($user->is_admin && $this->adminCount() <= 1) {
+        if ($user->isAdmin() && $this->adminCount() <= 1) {
             return back()->with('error', __('Son yönetici silinemez.'));
         }
 
@@ -89,6 +95,6 @@ class TeamController extends Controller
 
     private function adminCount(): int
     {
-        return User::query()->where('is_admin', true)->count();
+        return User::query()->where('role', 'admin')->count();
     }
 }

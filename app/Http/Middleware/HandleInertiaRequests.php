@@ -43,6 +43,8 @@ class HandleInertiaRequests extends Middleware
             'appVersion' => (string) (AppVersion::current()?->version ?? config('app.version')),
             'preferences' => $request->user()?->preferences ?? [],
             'apiTokenPlain' => $request->session()->pull('api_token_plain'),
+            'twoFactorSecret' => $request->session()->pull('two_factor_secret'),
+            'twoFactorRecoveryCodes' => $request->session()->pull('two_factor_recovery_codes'),
             'locale' => app()->getLocale(),
             'availableLocales' => array_values(config('app.available_locales', ['en', 'tr'])),
         ];
