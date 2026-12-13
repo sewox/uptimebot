@@ -891,5 +891,11 @@
     "Domaini doğrula": "Domaini doğrula",
     "Özel domain tanımlı değil.": "Özel domain tanımlı değil.",
     "DNS doğrulaması başarısız oldu. TXT kaydını kontrol et.": "DNS doğrulaması başarısız oldu. TXT kaydını kontrol et.",
-    "Özel domain doğrulandı.": "Özel domain doğrulandı."
+    "Özel domain doğrulandı.": "Özel domain doğrulandı.",
+    "Tarayıcı bildirimleri": "Tarayıcı bildirimleri",
+    "Kesinti açıldığında, çözüldüğünde ve hatırlatmalarda bu cihaza anlık bildirim gönderilir.": "Kesinti açıldığında, çözüldüğünde ve hatırlatmalarda bu cihaza anlık bildirim gönderilir.",
+    "Bildirimleri aç": "Bildirimleri aç",
+    "Bildirimleri kapat": "Bildirimleri kapat",
+    "Sunucuda Web Push yapılandırılmadı (VAPID anahtarları eksik).": "Sunucuda Web Push yapılandırılmadı (VAPID anahtarları eksik).",
+    "Tarayıcınız Web Push desteklemiyor.": "Tarayıcınız Web Push desteklemiyor."
 }

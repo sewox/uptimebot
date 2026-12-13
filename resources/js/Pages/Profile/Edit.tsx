@@ -7,16 +7,36 @@ import PageHeader from '@/Components/ui/PageHeader';
 import { t } from '@/lib/i18n';
 import type { PageProps } from '@/types';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { AlertTriangle, KeyRound, ShieldCheck, Trash2, UserRound } from 'lucide-react';
-import { useState } from 'react';
+import { AlertTriangle, BellRing, KeyRound, ShieldCheck, Trash2, UserRound } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import type { FormEventHandler } from 'react';
 
 interface ProfileEditProps {
     mustVerifyEmail: boolean;
     status?: string;
+    vapidPublicKey?: string | null;
 }
 
-export default function ProfileEdit({ status }: ProfileEditProps) {
+function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+
+    for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+    }
+
+    return outputArray;
+}
+
+function xsrfToken(): string {
+    const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+
+    return match ? decodeURIComponent(match[1]) : '';
+}
+
+export default function ProfileEdit({ status, vapidPublicKey }: ProfileEditProps) {
     const page = usePage<PageProps>();
     const user = page.props.auth.user;
     const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -57,6 +77,88 @@ export default function ProfileEdit({ status }: ProfileEditProps) {
             preserveScroll: true,
             onSuccess: () => disableTwoFactor.reset('password'),
         });
+    };
+
+    const [pushState, setPushState] = useState<'unknown' | 'enabled' | 'disabled' | 'unsupported'>('unknown');
+    const [pushBusy, setPushBusy] = useState(false);
+
+    useEffect(() => {
+        if (!vapidPublicKey || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+            setPushState('unsupported');
+            return;
+        }
+
+        navigator.serviceWorker.ready
+            .then((registration) => registration.pushManager.getSubscription())
+            .then((subscription) => setPushState(subscription ? 'enabled' : 'disabled'))
+            .catch(() => setPushState('disabled'));
+    }, [vapidPublicKey]);
+
+    const enablePush = async (): Promise<void> => {
+        if (!vapidPublicKey) {
+            return;
+        }
+
+        setPushBusy(true);
+
+        try {
+            const permission = await Notification.requestPermission();
+
+            if (permission !== 'granted') {
+                setPushState('disabled');
+                return;
+            }
+
+            const registration = await navigator.serviceWorker.register('/sw.js');
+            const subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+            });
+
+            await fetch(route('profile.push.store'), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-XSRF-TOKEN': xsrfToken(),
+                },
+                body: JSON.stringify(subscription.toJSON()),
+            });
+
+            setPushState('enabled');
+        } catch {
+            setPushState('disabled');
+        } finally {
+            setPushBusy(false);
+        }
+    };
+
+    const disablePush = async (): Promise<void> => {
+        setPushBusy(true);
+
+        try {
+            const registration = await navigator.serviceWorker.ready;
+            const subscription = await registration.pushManager.getSubscription();
+
+            if (subscription) {
+                await fetch(route('profile.push.destroy'), {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-XSRF-TOKEN': xsrfToken(),
+                    },
+                    body: JSON.stringify({ endpoint: subscription.endpoint }),
+                });
+                await subscription.unsubscribe();
+            }
+
+            setPushState('disabled');
+        } catch {
+            setPushState('disabled');
+        } finally {
+            setPushBusy(false);
+        }
     };
 
     const submitProfile: FormEventHandler = (event) => {
@@ -355,6 +457,61 @@ export default function ProfileEdit({ status }: ProfileEditProps) {
                                 {t('İki faktörlü doğrulamayı kapat')}
                             </Button>
                         </form>
+                    )}
+                </Card>
+
+                <Card>
+                    <div className="flex items-center gap-2">
+                        <BellRing className="h-4 w-4 text-slate-400" />
+                        <h2 className="text-sm font-semibold text-slate-900">
+                            {t('Tarayıcı bildirimleri')}
+                        </h2>
+                        <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                pushState === 'enabled'
+                                    ? 'bg-emerald-50 text-emerald-700'
+                                    : 'bg-slate-100 text-slate-600'
+                            }`}
+                        >
+                            {pushState === 'enabled' ? t('Etkin') : t('Kapalı')}
+                        </span>
+                    </div>
+
+                    {!vapidPublicKey ? (
+                        <p className="mt-3 text-xs leading-5 text-slate-500">
+                            {t('Sunucuda Web Push yapılandırılmadı (VAPID anahtarları eksik).')}
+                        </p>
+                    ) : (
+                        <div className="mt-3">
+                            <p className="text-xs leading-5 text-slate-500">
+                                {t('Kesinti açıldığında, çözüldüğünde ve hatırlatmalarda bu cihaza anlık bildirim gönderilir.')}
+                            </p>
+                            {pushState === 'unsupported' ? (
+                                <p className="mt-2 text-xs text-slate-400">
+                                    {t('Tarayıcınız Web Push desteklemiyor.')}
+                                </p>
+                            ) : pushState === 'enabled' ? (
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    className="mt-3"
+                                    loading={pushBusy}
+                                    onClick={() => void disablePush()}
+                                >
+                                    {t('Bildirimleri kapat')}
+                                </Button>
+                            ) : (
+                                <Button
+                                    size="sm"
+                                    className="mt-3"
+                                    loading={pushBusy}
+                                    disabled={pushState === 'unknown'}
+                                    onClick={() => void enablePush()}
+                                >
+                                    {t('Bildirimleri aç')}
+                                </Button>
+                            )}
+                        </div>
                     )}
                 </Card>
 

@@ -23,6 +23,8 @@ class EnsureWritable
         'profile.two-factor.store',
         'profile.two-factor.confirm',
         'profile.two-factor.disable',
+        'profile.push.store',
+        'profile.push.destroy',
     ];
 
     /**

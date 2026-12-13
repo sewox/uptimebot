@@ -891,5 +891,11 @@
     "Domaini doğrula": "Verify domain",
     "Özel domain tanımlı değil.": "No custom domain is defined.",
     "DNS doğrulaması başarısız oldu. TXT kaydını kontrol et.": "DNS verification failed. Check the TXT record.",
-    "Özel domain doğrulandı.": "Custom domain verified."
+    "Özel domain doğrulandı.": "Custom domain verified.",
+    "Tarayıcı bildirimleri": "Browser notifications",
+    "Kesinti açıldığında, çözüldüğünde ve hatırlatmalarda bu cihaza anlık bildirim gönderilir.": "Instant notifications are sent to this device when incidents open, resolve and for reminders.",
+    "Bildirimleri aç": "Enable notifications",
+    "Bildirimleri kapat": "Disable notifications",
+    "Sunucuda Web Push yapılandırılmadı (VAPID anahtarları eksik).": "Web Push is not configured on the server (VAPID keys are missing).",
+    "Tarayıcınız Web Push desteklemiyor.": "Your browser does not support Web Push."
 }
