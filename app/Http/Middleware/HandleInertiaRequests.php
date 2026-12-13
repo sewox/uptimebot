@@ -45,6 +45,7 @@ class HandleInertiaRequests extends Middleware
             'apiTokenPlain' => $request->session()->pull('api_token_plain'),
             'twoFactorSecret' => $request->session()->pull('two_factor_secret'),
             'twoFactorRecoveryCodes' => $request->session()->pull('two_factor_recovery_codes'),
+            'agentTokenPlain' => $request->session()->pull('agent_token_plain'),
             'locale' => app()->getLocale(),
             'availableLocales' => array_values(config('app.available_locales', ['en', 'tr'])),
         ];

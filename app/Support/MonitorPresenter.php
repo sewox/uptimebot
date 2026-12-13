@@ -157,6 +157,7 @@ class MonitorPresenter
             'expected_response_headers' => $monitor->expected_response_headers ?? [],
             'json_path' => $monitor->json_path,
             'json_expected' => $monitor->json_expected,
+            'regions' => $monitor->relationLoaded('regions') ? $monitor->regions->pluck('code')->values() : [],
             'tags' => $monitor->relationLoaded('tags')
                 ? $monitor->tags->map(fn (Tag $tag): array => [
                     'id' => $tag->id,

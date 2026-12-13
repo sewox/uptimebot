@@ -16,7 +16,8 @@ class MonitorWriter
     {
         $channelIds = $data['notification_channels'] ?? [];
         $tagNames = $data['tags'] ?? [];
-        unset($data['notification_channels'], $data['tags']);
+        $regionCodes = $data['regions'] ?? [];
+        unset($data['notification_channels'], $data['tags'], $data['regions']);
 
         $data = $this->normalize($data);
         $data['next_check_at'] = $data['is_active'] ? $this->initialNextCheckAt($data) : null;
@@ -24,6 +25,7 @@ class MonitorWriter
         $monitor = Monitor::create($data);
         $monitor->notificationChannels()->sync($channelIds);
         $this->syncTags($monitor, $tagNames);
+        $this->syncRegions($monitor, $regionCodes);
 
         return $monitor;
     }
@@ -36,7 +38,8 @@ class MonitorWriter
         $wasActive = $monitor->is_active;
         $channelIds = $data['notification_channels'] ?? [];
         $tagNames = $data['tags'] ?? [];
-        unset($data['notification_channels'], $data['tags']);
+        $regionCodes = $data['regions'] ?? [];
+        unset($data['notification_channels'], $data['tags'], $data['regions']);
 
         $data = $this->normalize($data);
 
@@ -57,6 +60,7 @@ class MonitorWriter
         $monitor->update($data);
         $monitor->notificationChannels()->sync($channelIds);
         $this->syncTags($monitor, $tagNames);
+        $this->syncRegions($monitor, $regionCodes);
 
         return $monitor;
     }
@@ -71,6 +75,27 @@ class MonitorWriter
             ->all();
 
         $monitor->tags()->sync($ids);
+    }
+
+    /**
+     * @param  array<int, string>  $codes
+     */
+    private function syncRegions(Monitor $monitor, array $codes): void
+    {
+        $codes = collect($codes)
+            ->map(fn (string $code): string => strtolower(trim($code)))
+            ->filter(fn (string $code): bool => $code !== '')
+            ->unique()
+            ->values();
+
+        $monitor->regions()->whereNotIn('code', $codes->all())->delete();
+
+        foreach ($codes as $code) {
+            $monitor->regions()->updateOrCreate(
+                ['code' => $code],
+                ['label' => ucfirst($code), 'is_active' => true],
+            );
+        }
     }
 
     /**

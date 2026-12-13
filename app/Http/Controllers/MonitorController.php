@@ -212,7 +212,7 @@ class MonitorController extends Controller
 
     public function edit(Monitor $monitor): Response
     {
-        $monitor->load(['notificationChannels', 'tags']);
+        $monitor->load(['notificationChannels', 'tags', 'regions']);
 
         return Inertia::render('Monitors/Edit', [
             'monitor' => [
@@ -244,6 +244,7 @@ class MonitorController extends Controller
                 'recovery_threshold' => $monitor->recovery_threshold,
                 'notification_channels' => $monitor->notificationChannels->pluck('id')->values(),
                 'tags' => $monitor->tags->pluck('name')->implode(', '),
+                'regions' => $monitor->regions->pluck('code')->implode(', '),
             ],
             'projects' => Project::query()->orderBy('name')->get(['id', 'name', 'color']),
             'channels' => NotificationChannel::query()->orderBy('name')->get(['id', 'name', 'type']),

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Agent;
 use App\Models\ApiToken;
 use App\Models\AuditLog;
 use App\Support\AppUpdater;
@@ -31,6 +32,18 @@ class SettingsController extends Controller
                 ])
                 ->values(),
             'backups' => app(BackupService::class)->list(),
+            'agents' => Agent::query()
+                ->withCount('checks')
+                ->latest()
+                ->get()
+                ->map(fn (Agent $agent): array => [
+                    'id' => $agent->id,
+                    'name' => $agent->name,
+                    'regions' => $agent->regions ?? [],
+                    'last_seen_at' => $agent->last_seen_at?->toIso8601String(),
+                    'checks_count' => $agent->checks_count,
+                ])
+                ->values(),
             'health' => SystemHealth::snapshot(),
             'auditLogs' => AuditLog::query()
                 ->with('user')

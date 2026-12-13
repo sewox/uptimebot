@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\AgentApiController;
 use App\Http\Controllers\ApiController;
 use App\Http\Controllers\ApiTokenController;
+use App\Http\Middleware\AgentAuthenticate;
 use App\Http\Middleware\AuthenticateApiToken;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +23,11 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('/monitors/{monitor}', [ApiController::class, 'destroyMonitor'])->name('api.monitors.destroy');
         Route::post('/monitors/{monitor}/check', [ApiController::class, 'checkMonitor'])->name('api.monitors.check');
         Route::post('/projects', [ApiController::class, 'storeProject'])->name('api.projects.store');
+    });
+
+    Route::middleware([AgentAuthenticate::class, 'throttle:120,1'])->group(function (): void {
+        Route::get('/agent/checks', [AgentApiController::class, 'checks'])->name('api.agent.checks');
+        Route::post('/agent/results', [AgentApiController::class, 'results'])->name('api.agent.results');
     });
 
     Route::middleware(AuthenticateApiToken::class)->group(function (): void {

@@ -902,5 +902,20 @@
     ":duration kesinti": ":duration kesinti",
     "OIDC ile giriş yap": "OIDC ile giriş yap",
     "OIDC girişi başarısız oldu.": "OIDC girişi başarısız oldu.",
-    "veya": "veya"
+    "veya": "veya",
+    "Probe Agentlar": "Probe Agentlar",
+    "Agentlar bölge kodlarıyla eşleşen monitörleri kendi ağlarından kontrol eder. Betik: agent/uptimebot-agent.php": "Agentlar bölge kodlarıyla eşleşen monitörleri kendi ağlarından kontrol eder. Betik: agent/uptimebot-agent.php",
+    "Yeni agent tokenı (bir kez gösteriliyor)": "Yeni agent tokenı (bir kez gösteriliyor)",
+    "Agent adı": "Agent adı",
+    "Bölge kodları (örn. eu)": "Bölge kodları (örn. eu)",
+    "Agent oluştur": "Agent oluştur",
+    "Henüz agent yok.": "Henüz agent yok.",
+    "Tüm bölgeler": "Tüm bölgeler",
+    "Henüz bağlanmadı": "Henüz bağlanmadı",
+    "Agent oluşturuldu.": "Agent oluşturuldu.",
+    "Agent silindi.": "Agent silindi.",
+    "Agent oluşturuldu": "Agent oluşturuldu",
+    "Agent silindi": "Agent silindi",
+    "Bölgeler": "Bölgeler",
+    "Virgülle ayırarak bölge kodları gir (örn. local, eu). Boş = yalnızca bu sunucu.": "Virgülle ayırarak bölge kodları gir (örn. local, eu). Boş = yalnızca bu sunucu."
 }

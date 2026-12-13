@@ -5,6 +5,7 @@ namespace App\Monitoring;
 use App\Enums\IncidentStatus;
 use App\Enums\IncidentUpdateStatus;
 use App\Enums\MonitorStatus;
+use App\Models\Agent;
 use App\Models\Check;
 use App\Models\Incident;
 use App\Models\Monitor;
@@ -19,16 +20,17 @@ class ProcessCheckResult
         private readonly StatusPageNotifier $statusPages,
     ) {}
 
-    public function handle(Monitor $monitor, CheckResult $result, ?MonitorRegion $region = null): Check
+    public function handle(Monitor $monitor, CheckResult $result, ?MonitorRegion $region = null, ?Agent $agent = null): Check
     {
         $inMaintenance = $monitor->isInMaintenance();
 
         /** @var array{check: Check, opened: Incident|null, resolved: Incident|null} $outcome */
-        $outcome = DB::transaction(function () use ($monitor, $result, $inMaintenance, $region): array {
+        $outcome = DB::transaction(function () use ($monitor, $result, $inMaintenance, $region, $agent): array {
             $now = now();
 
             $check = $monitor->checks()->create([
                 'region_id' => $region?->id,
+                'agent_id' => $agent?->id,
                 'status' => $result->status,
                 'status_code' => $result->statusCode,
                 'response_time_ms' => $result->responseTimeMs,

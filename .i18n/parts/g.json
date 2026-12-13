@@ -258,5 +258,20 @@
     ":duration kesinti": ":duration downtime",
     "OIDC ile giriş yap": "Sign in with OIDC",
     "OIDC girişi başarısız oldu.": "OIDC sign-in failed.",
-    "veya": "or"
+    "veya": "or",
+    "Probe Agentlar": "Probe Agents",
+    "Agentlar bölge kodlarıyla eşleşen monitörleri kendi ağlarından kontrol eder. Betik: agent/uptimebot-agent.php": "Agents check monitors matching their region codes from their own network. Script: agent/uptimebot-agent.php",
+    "Yeni agent tokenı (bir kez gösteriliyor)": "New agent token (shown once)",
+    "Agent adı": "Agent name",
+    "Bölge kodları (örn. eu)": "Region codes (e.g. eu)",
+    "Agent oluştur": "Create agent",
+    "Henüz agent yok.": "No agents yet.",
+    "Tüm bölgeler": "All regions",
+    "Henüz bağlanmadı": "Not connected yet",
+    "Agent oluşturuldu.": "Agent created.",
+    "Agent silindi.": "Agent deleted.",
+    "Agent oluşturuldu": "Agent created",
+    "Agent silindi": "Agent deleted",
+    "Bölgeler": "Regions",
+    "Virgülle ayırarak bölge kodları gir (örn. local, eu). Boş = yalnızca bu sunucu.": "Enter region codes separated by commas (e.g. local, eu). Empty = this server only."
 }

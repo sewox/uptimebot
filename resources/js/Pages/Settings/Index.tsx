@@ -5,7 +5,7 @@ import PageHeader from '@/Components/ui/PageHeader';
 import { t } from '@/lib/i18n';
 import { formatDateTime, timeAgo } from '@/lib/utils';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Archive, Check, Copy, Download, KeyRound, Loader2, Package, RefreshCw, Trash2, TriangleAlert } from 'lucide-react';
+import { Archive, Check, Copy, Download, Globe2, KeyRound, Loader2, Package, RefreshCw, Trash2, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 
 interface SettingsProps {
@@ -54,6 +54,13 @@ interface SettingsProps {
         size: number;
         created_at: string;
     }[];
+    agents: {
+        id: number;
+        name: string;
+        regions: string[];
+        last_seen_at: string | null;
+        checks_count: number;
+    }[];
 }
 
 type UpdatePhase = 'idle' | 'checking' | 'updating';
@@ -96,6 +103,8 @@ const auditActionLabels: Record<string, string> = {
     'backup.created': 'Yedek oluşturuldu',
     'backup.deleted': 'Yedek silindi',
     'backup.restored': 'Yedek geri yüklendi',
+    'agent.created': 'Agent oluşturuldu',
+    'agent.deleted': 'Agent silindi',
 };
 
 export default function Settings({
@@ -106,11 +115,13 @@ export default function Settings({
     health,
     auditLogs,
     backups,
+    agents,
 }: SettingsProps) {
     const page = usePage();
     const [phase, setPhase] = useState<UpdatePhase>('idle');
     const [backupCreating, setBackupCreating] = useState(false);
     const tokenForm = useForm({ name: '', allow_write: false, expires_in_days: 0 });
+    const agentForm = useForm({ name: '', regions: '' });
     const [commandsCopied, setCommandsCopied] = useState(false);
 
     const busy = phase !== 'idle';
@@ -584,6 +595,97 @@ export default function Settings({
                                     <span className="shrink-0 text-[11px] text-slate-400">
                                         {log.created_at ? timeAgo(log.created_at) : ''}
                                     </span>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </Card>
+
+                <Card>
+                    <div className="flex items-center gap-2">
+                        <Globe2 className="h-4 w-4 text-slate-400" />
+                        <h2 className="text-sm font-semibold text-slate-900">
+                            {t('Probe Agentlar')}
+                        </h2>
+                    </div>
+                    <p className="mt-1 text-xs leading-5 text-slate-500">
+                        {t('Agentlar bölge kodlarıyla eşleşen monitörleri kendi ağlarından kontrol eder. Betik: agent/uptimebot-agent.php')}
+                    </p>
+
+                    {page.props.agentTokenPlain ? (
+                        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                            <p className="text-xs font-semibold text-amber-900">
+                                {t('Yeni agent tokenı (bir kez gösteriliyor)')}
+                            </p>
+                            <code className="mt-1 block break-all font-mono text-xs text-amber-900">
+                                {String(page.props.agentTokenPlain)}
+                            </code>
+                        </div>
+                    ) : null}
+
+                    <form
+                        className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            agentForm.post(route('settings.agents.store'), {
+                                preserveScroll: true,
+                                onSuccess: () => agentForm.reset('name', 'regions'),
+                            });
+                        }}
+                    >
+                        <input
+                            type="text"
+                            value={agentForm.data.name}
+                            onChange={(event) => agentForm.setData('name', event.target.value)}
+                            placeholder={t('Agent adı')}
+                            className="w-full sm:max-w-56"
+                            required
+                        />
+                        <input
+                            type="text"
+                            value={agentForm.data.regions}
+                            onChange={(event) => agentForm.setData('regions', event.target.value)}
+                            placeholder={t('Bölge kodları (örn. eu)')}
+                            className="w-full font-mono sm:max-w-44"
+                        />
+                        <Button type="submit" size="sm" loading={agentForm.processing}>
+                            {t('Agent oluştur')}
+                        </Button>
+                    </form>
+                    {agentForm.errors.name && (
+                        <p className="mt-1 text-xs font-medium text-rose-600">{agentForm.errors.name}</p>
+                    )}
+
+                    <div className="mt-4 divide-y divide-slate-100">
+                        {agents.length === 0 ? (
+                            <p className="py-4 text-sm text-slate-400">{t('Henüz agent yok.')}</p>
+                        ) : (
+                            agents.map((agent) => (
+                                <div key={agent.id} className="flex flex-wrap items-center gap-2 py-3">
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block truncate text-sm font-medium text-slate-800">
+                                            {agent.name}
+                                        </span>
+                                        <span className="block text-[11px] text-slate-400">
+                                            {agent.regions.length > 0 ? agent.regions.join(', ') : t('Tüm bölgeler')}
+                                            {' · '}
+                                            {agent.last_seen_at ? timeAgo(agent.last_seen_at) : t('Henüz bağlanmadı')}
+                                            {' · '}
+                                            {t(':count kontrol', { count: agent.checks_count })}
+                                        </span>
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            router.delete(route('settings.agents.destroy', agent.id), {
+                                                preserveScroll: true,
+                                            })
+                                        }
+                                        title={t('Sil')}
+                                        className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </button>
                                 </div>
                             ))
                         )}
