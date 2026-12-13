@@ -28,6 +28,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'oidc' => [
+        'issuer' => env('OIDC_ISSUER'),
+        'client_id' => env('OIDC_CLIENT_ID'),
+        'client_secret' => env('OIDC_CLIENT_SECRET'),
+        'redirect_uri' => env('OIDC_REDIRECT_URI'),
+    ],
+
     'vapid' => [
         'subject' => env('VAPID_SUBJECT', 'mailto:hello@example.com'),
         'public_key' => env('VAPID_PUBLIC_KEY'),

@@ -255,5 +255,8 @@
     "Sunucuda Web Push yapılandırılmadı (VAPID anahtarları eksik).": "Web Push is not configured on the server (VAPID keys are missing).",
     "Tarayıcınız Web Push desteklemiyor.": "Your browser does not support Web Push.",
     "Veri yok": "No data",
-    ":duration kesinti": ":duration downtime"
+    ":duration kesinti": ":duration downtime",
+    "OIDC ile giriş yap": "Sign in with OIDC",
+    "OIDC girişi başarısız oldu.": "OIDC sign-in failed.",
+    "veya": "or"
 }

@@ -9,6 +9,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MaintenanceWindowController;
 use App\Http\Controllers\MonitorController;
 use App\Http\Controllers\NotificationChannelController;
+use App\Http\Controllers\OidcController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePushSubscriptionController;
 use App\Http\Controllers\ProfileTwoFactorController;
@@ -49,6 +50,9 @@ Route::get('/status/subscribe/verify/{token}', [StatusPageSubscriptionController
 Route::get('/status/subscribe/unsubscribe/{token}', [StatusPageSubscriptionController::class, 'unsubscribe'])
     ->name('status.subscribe.unsubscribe');
 Route::get('/ping/{token}', HeartbeatController::class)->name('heartbeat.ping');
+
+Route::get('/auth/oidc', [OidcController::class, 'redirect'])->name('oidc.redirect');
+Route::get('/auth/oidc/callback', [OidcController::class, 'callback'])->name('oidc.callback');
 
 Route::post('/locale', [LocaleController::class, 'update'])
     ->middleware('throttle:30,1')

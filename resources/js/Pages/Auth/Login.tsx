@@ -8,9 +8,11 @@ import type { FormEventHandler } from 'react';
 export default function Login({
     status,
     canResetPassword,
+    oidcEnabled = false,
 }: {
     status?: string;
     canResetPassword: boolean;
+    oidcEnabled?: boolean;
 }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
@@ -101,6 +103,24 @@ export default function Login({
                     {t('Giriş yap')}
                 </Button>
             </form>
+
+            {oidcEnabled && (
+                <div className="mt-5">
+                    <div className="flex items-center gap-3">
+                        <span className="h-px flex-1 bg-slate-200" />
+                        <span className="text-[11px] font-medium tracking-wide text-slate-400 uppercase">
+                            {t('veya')}
+                        </span>
+                        <span className="h-px flex-1 bg-slate-200" />
+                    </div>
+                    <a
+                        href={route('oidc.redirect')}
+                        className="mt-3 flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+                    >
+                        {t('OIDC ile giriş yap')}
+                    </a>
+                </div>
+            )}
 
             <p className="mt-6 text-center text-xs leading-5 text-slate-400">
                 {t(
