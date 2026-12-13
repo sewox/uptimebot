@@ -1,0 +1,9 @@
+apiVersion: v2
+name: uptimebot
+description: Self-hosted uptime monitoring and status pages (Laravel + Inertia)
+type: application
+version: 0.1.0
+appVersion: "1.1.1"
+home: https://uptimebot.syntropycorp.tech
+maintainers:
+  - name: Sercan Kara

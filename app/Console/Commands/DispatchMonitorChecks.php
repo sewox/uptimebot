@@ -26,19 +26,10 @@ class DispatchMonitorChecks extends Command
                         'next_check_at' => now()->addSeconds($monitor->interval_seconds),
                     ])->save();
 
-                    $regions = $monitor->regions()->where('is_active', true)->orderBy('id')->get();
-
-                    if ($regions->isEmpty()) {
-                        RunMonitorCheck::dispatch($monitor);
-                        $dispatched++;
-
-                        continue;
-                    }
-
-                    foreach ($regions as $region) {
-                        RunMonitorCheck::dispatch($monitor, $region);
-                        $dispatched++;
-                    }
+                    // Region rows are reserved for future probe agents; the
+                    // in-app checker always runs locally exactly once.
+                    RunMonitorCheck::dispatch($monitor);
+                    $dispatched++;
                 }
             });
 

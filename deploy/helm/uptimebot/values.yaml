@@ -1,0 +1,94 @@
+# Default values for the UptimeBot chart.
+# The chart ships the application image only; PostgreSQL is external
+# (set database host/credentials below or provide an existing Secret).
+
+replicaCount: 1
+
+image:
+  # Build the image from the repository root and push it to your registry,
+  # then point this at it. Example:
+  #   docker build -t ghcr.io/sewox/uptimebot:1.1.1 .
+  repository: uptimebot
+  tag: "1.1.1"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+worker:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# The scheduler must run exactly once.
+scheduler:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: false
+  className: ""
+  host: uptimebot.example.com
+  tls: []
+  # tls:
+  #   - secretName: uptimebot-tls
+  #     hosts: [uptimebot.example.com]
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: ""
+
+# Non-secret configuration rendered into a ConfigMap.
+config:
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: http://uptimebot.example.com
+  APP_TIMEZONE: Europe/Istanbul
+  APP_LOCALE: en
+  APP_FALLBACK_LOCALE: en
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres-host
+  DB_PORT: "5432"
+  DB_DATABASE: uptimebot
+  DB_USERNAME: uptimebot
+  SESSION_DRIVER: database
+  CACHE_STORE: database
+  QUEUE_CONNECTION: database
+
+# Secrets rendered into a Secret (values are base64-encoded by Helm).
+# Provide APP_KEY (base64:... ) and DB_PASSWORD, or set existingSecret
+# to the name of a Secret that already contains APP_KEY and DB_PASSWORD.
+secrets:
+  create: true
+  appKey: ""
+  dbPassword: ""
+existingSecret: ""
