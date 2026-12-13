@@ -239,5 +239,13 @@
     "Yedek silindi.": "Backup deleted.",
     "Yedek oluşturuldu": "Backup created",
     "Yedek silindi": "Backup deleted",
-    "Yedek geri yüklendi": "Backup restored"
+    "Yedek geri yüklendi": "Backup restored",
+    "Özel domain": "Custom domain",
+    "DNS sağlayıcında _uptimebot-challenge alt alanına aşağıdaki TXT değerini ekle, sonra doğrula.": "Add the TXT value below at the _uptimebot-challenge subdomain in your DNS provider, then verify.",
+    "Doğrulandı": "Verified",
+    "Doğrulanmadı": "Not verified",
+    "Domaini doğrula": "Verify domain",
+    "Özel domain tanımlı değil.": "No custom domain is defined.",
+    "DNS doğrulaması başarısız oldu. TXT kaydını kontrol et.": "DNS verification failed. Check the TXT record.",
+    "Özel domain doğrulandı.": "Custom domain verified."
 }

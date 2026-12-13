@@ -6,7 +6,7 @@ import PageHeader from '@/Components/ui/PageHeader';
 import Toggle from '@/Components/ui/Toggle';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     ArrowDown,
     ArrowUp,
@@ -46,6 +46,9 @@ interface EditableStatusPage {
     show_subscribe_form: boolean;
     show_powered_by: boolean;
     custom_css: string | null;
+    custom_domain: string | null;
+    custom_domain_token: string | null;
+    custom_domain_verified_at: string | null;
     monitors: {
         id: number;
         override_status: string | null;
@@ -87,6 +90,7 @@ export default function StatusPageForm({
         accent_color: statusPage?.accent_color ?? accentOptions[0],
         is_published: statusPage?.is_published ?? true,
         visibility: statusPage?.visibility ?? 'public',
+        custom_domain: statusPage?.custom_domain ?? '',
         password: '',
         logo_url: statusPage?.logo_url ?? '',
         logo_file: null as File | null,
@@ -592,6 +596,59 @@ export default function StatusPageForm({
                                 }
                                 className="w-full"
                             />
+                        </Field>
+
+                        <Field
+                            label={t('Özel domain')}
+                            htmlFor="page-custom-domain"
+                            error={errors.custom_domain}
+                            hint={t('DNS sağlayıcında _uptimebot-challenge alt alanına aşağıdaki TXT değerini ekle, sonra doğrula.')}
+                            className="sm:col-span-2"
+                        >
+                            <input
+                                id="page-custom-domain"
+                                type="text"
+                                value={data.custom_domain}
+                                onChange={(event) =>
+                                    setData('custom_domain', event.target.value)
+                                }
+                                placeholder="status.example.com"
+                                className="w-full"
+                            />
+                            {statusPage?.custom_domain_token && (
+                                <div className="mt-2 space-y-1">
+                                    <code className="block break-all rounded bg-slate-50 px-2 py-1 font-mono text-[11px] text-slate-600">
+                                        _uptimebot-challenge.{statusPage.custom_domain} TXT {statusPage.custom_domain_token}
+                                    </code>
+                                    <div className="flex items-center gap-2">
+                                        <span
+                                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                                statusPage.custom_domain_verified_at
+                                                    ? 'bg-emerald-50 text-emerald-700'
+                                                    : 'bg-amber-50 text-amber-700'
+                                            }`}
+                                        >
+                                            {statusPage.custom_domain_verified_at ? t('Doğrulandı') : t('Doğrulanmadı')}
+                                        </span>
+                                        {!statusPage.custom_domain_verified_at && (
+                                            <Button
+                                                type="button"
+                                                variant="secondary"
+                                                size="sm"
+                                                onClick={() =>
+                                                    router.post(
+                                                        route('status-pages.verify-domain', statusPage.id),
+                                                        {},
+                                                        { preserveScroll: true },
+                                                    )
+                                                }
+                                            >
+                                                {t('Domaini doğrula')}
+                                            </Button>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
                         </Field>
 
                         <Field

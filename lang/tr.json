@@ -883,5 +883,13 @@
     "Yedek silindi.": "Yedek silindi.",
     "Yedek oluşturuldu": "Yedek oluşturuldu",
     "Yedek silindi": "Yedek silindi",
-    "Yedek geri yüklendi": "Yedek geri yüklendi"
+    "Yedek geri yüklendi": "Yedek geri yüklendi",
+    "Özel domain": "Özel domain",
+    "DNS sağlayıcında _uptimebot-challenge alt alanına aşağıdaki TXT değerini ekle, sonra doğrula.": "DNS sağlayıcında _uptimebot-challenge alt alanına aşağıdaki TXT değerini ekle, sonra doğrula.",
+    "Doğrulandı": "Doğrulandı",
+    "Doğrulanmadı": "Doğrulanmadı",
+    "Domaini doğrula": "Domaini doğrula",
+    "Özel domain tanımlı değil.": "Özel domain tanımlı değil.",
+    "DNS doğrulaması başarısız oldu. TXT kaydını kontrol et.": "DNS doğrulaması başarısız oldu. TXT kaydını kontrol et.",
+    "Özel domain doğrulandı.": "Özel domain doğrulandı."
 }
