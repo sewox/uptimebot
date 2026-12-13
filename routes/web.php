@@ -10,6 +10,7 @@ use App\Http\Controllers\MaintenanceWindowController;
 use App\Http\Controllers\MonitorController;
 use App\Http\Controllers\NotificationChannelController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfilePushSubscriptionController;
 use App\Http\Controllers\ProfileTwoFactorController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PublicStatusPageController;
@@ -103,6 +104,8 @@ Route::middleware(['auth', 'two-factor', 'writable'])->group(function (): void {
     Route::post('/profile/two-factor', [ProfileTwoFactorController::class, 'store'])->name('profile.two-factor.store');
     Route::post('/profile/two-factor/confirm', [ProfileTwoFactorController::class, 'confirm'])->name('profile.two-factor.confirm');
     Route::post('/profile/two-factor/disable', [ProfileTwoFactorController::class, 'disable'])->name('profile.two-factor.disable');
+    Route::post('/profile/push-subscriptions', [ProfilePushSubscriptionController::class, 'store'])->name('profile.push.store');
+    Route::delete('/profile/push-subscriptions', [ProfilePushSubscriptionController::class, 'destroy'])->name('profile.push.destroy');
 
     Route::middleware('admin')->group(function (): void {
         Route::get('team', [TeamController::class, 'index'])->name('team.index');

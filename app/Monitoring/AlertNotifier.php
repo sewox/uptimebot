@@ -8,6 +8,8 @@ use App\Mail\TestAlertMail;
 use App\Models\Incident;
 use App\Models\NotificationChannel;
 use App\Models\NotificationLog;
+use App\Models\PushSubscription;
+use App\Support\WebPushSender;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -51,6 +53,27 @@ class AlertNotifier
             ->each(function (NotificationChannel $channel) use ($incident, $event): void {
                 $this->deliver($channel, $incident, $event);
             });
+
+        $this->pushToUsers($incident, $event);
+    }
+
+    private function pushToUsers(Incident $incident, string $event): void
+    {
+        $title = $this->eventTitle($event);
+        $body = $this->plainText($incident, $event);
+        $url = route('incidents.show', $incident);
+
+        $query = PushSubscription::query();
+
+        if ($incident->assigned_to) {
+            $query->where('user_id', $incident->assigned_to);
+        }
+
+        $sender = app(WebPushSender::class);
+
+        $query->get()->each(function (PushSubscription $subscription) use ($sender, $title, $body, $url): void {
+            $sender->send($subscription, $title, $body, $url);
+        });
     }
 
     private function deliver(NotificationChannel $channel, ?Incident $incident, string $event): void
