@@ -13,7 +13,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'email', 'password', 'locale', 'role'])]
+#[Fillable(['name', 'email', 'password', 'locale', 'role', 'oidc_subject'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
