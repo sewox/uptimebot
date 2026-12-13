@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ApiTokenController extends Controller
 {
@@ -22,6 +23,7 @@ class ApiTokenController extends Controller
                 return [
                     'id' => $token->id,
                     'name' => $token->name,
+                    'scopes' => $token->scopes ?? ['read'],
                     'expires_at' => $token->expires_at?->toIso8601String(),
                     'last_used_at' => $token->last_used_at?->toIso8601String(),
                     'created_at' => $token->created_at?->toIso8601String(),
@@ -34,6 +36,8 @@ class ApiTokenController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
+            'scopes' => ['nullable', 'array', 'max:2'],
+            'scopes.*' => ['string', Rule::in(['read', 'write'])],
             'expires_at' => ['nullable', 'date'],
         ]);
 
@@ -43,6 +47,7 @@ class ApiTokenController extends Controller
             'user_id' => $request->user()->id,
             'name' => $validated['name'],
             'token_hash' => hash('sha256', $token),
+            'scopes' => $validated['scopes'] ?? ['read'],
             'expires_at' => isset($validated['expires_at'])
                 ? Carbon::parse($validated['expires_at'])
                 : null,
@@ -52,6 +57,7 @@ class ApiTokenController extends Controller
             'token' => $token,
             'id' => $apiToken->id,
             'name' => $apiToken->name,
+            'scopes' => $apiToken->scopes,
         ], 201);
     }
 

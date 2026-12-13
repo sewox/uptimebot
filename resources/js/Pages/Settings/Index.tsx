@@ -4,8 +4,8 @@ import Card from '@/Components/ui/Card';
 import PageHeader from '@/Components/ui/PageHeader';
 import { t } from '@/lib/i18n';
 import { timeAgo } from '@/lib/utils';
-import { Head, router } from '@inertiajs/react';
-import { Check, Copy, Download, Loader2, Package, RefreshCw, TriangleAlert } from 'lucide-react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { Check, Copy, Download, KeyRound, Loader2, Package, RefreshCw, Trash2, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 
 interface SettingsProps {
@@ -21,6 +21,14 @@ interface SettingsProps {
     };
     checkInterval: string;
     repository: string;
+    apiTokens: {
+        id: number;
+        name: string;
+        scopes: string[];
+        expires_at: string | null;
+        last_used_at: string | null;
+        created_at: string | null;
+    }[];
 }
 
 type UpdatePhase = 'idle' | 'checking' | 'updating';
@@ -35,8 +43,11 @@ export default function Settings({
     update,
     checkInterval,
     repository,
+    apiTokens,
 }: SettingsProps) {
+    const page = usePage();
     const [phase, setPhase] = useState<UpdatePhase>('idle');
+    const tokenForm = useForm({ name: '', allow_write: false, expires_in_days: 0 });
     const [commandsCopied, setCommandsCopied] = useState(false);
 
     const busy = phase !== 'idle';
@@ -311,6 +322,116 @@ export default function Settings({
                             </dd>
                         </div>
                     </dl>
+                </Card>
+
+                <Card>
+                    <div className="flex items-center gap-2">
+                        <KeyRound className="h-4 w-4 text-slate-400" />
+                        <h2 className="text-sm font-semibold text-slate-900">
+                            {t('API Tokenları')}
+                        </h2>
+                    </div>
+                    <p className="mt-1 text-xs leading-5 text-slate-500">
+                        {t('Tokenlar yalnızca oluşturulurken gösterilir. Salt okunur tokenlar veri okuyabilir, yazma yetkili tokenlar monitör oluşturup güncelleyebilir.')}
+                    </p>
+
+                    {page.props.apiTokenPlain ? (
+                        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                            <p className="text-xs font-semibold text-amber-900">
+                                {t('Yeni token (bir kez gösteriliyor)')}
+                            </p>
+                            <code className="mt-1 block break-all font-mono text-xs text-amber-900">
+                                {String(page.props.apiTokenPlain)}
+                            </code>
+                        </div>
+                    ) : null}
+
+                    <form
+                        className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            tokenForm.post(route('settings.api-tokens.store'), {
+                                preserveScroll: true,
+                                onSuccess: () => tokenForm.reset('name'),
+                            });
+                        }}
+                    >
+                        <input
+                            type="text"
+                            value={tokenForm.data.name}
+                            onChange={(event) => tokenForm.setData('name', event.target.value)}
+                            placeholder={t('Token adı')}
+                            className="w-full sm:max-w-56"
+                            required
+                        />
+                        <select
+                            value={tokenForm.data.allow_write ? 'write' : 'read'}
+                            onChange={(event) =>
+                                tokenForm.setData('allow_write', event.target.value === 'write')
+                            }
+                            className="sm:w-44"
+                            aria-label={t('Kapsam')}
+                        >
+                            <option value="read">{t('Salt okunur')}</option>
+                            <option value="write">{t('Okuma + yazma')}</option>
+                        </select>
+                        <select
+                            value={tokenForm.data.expires_in_days}
+                            onChange={(event) =>
+                                tokenForm.setData('expires_in_days', Number(event.target.value))
+                            }
+                            className="sm:w-40"
+                            aria-label={t('Süre')}
+                        >
+                            <option value={0}>{t('Süresiz')}</option>
+                            <option value={30}>{t('30 gün')}</option>
+                            <option value={90}>{t('90 gün')}</option>
+                            <option value={365}>{t('1 yıl')}</option>
+                        </select>
+                        <Button type="submit" size="sm" loading={tokenForm.processing}>
+                            {t('Token oluştur')}
+                        </Button>
+                    </form>
+                    {tokenForm.errors.name && (
+                        <p className="mt-1 text-xs font-medium text-rose-600">{tokenForm.errors.name}</p>
+                    )}
+
+                    <div className="mt-4 divide-y divide-slate-100">
+                        {apiTokens.length === 0 ? (
+                            <p className="py-4 text-sm text-slate-400">{t('Henüz token yok.')}</p>
+                        ) : (
+                            apiTokens.map((apiToken) => (
+                                <div key={apiToken.id} className="flex flex-wrap items-center gap-2 py-3">
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block truncate text-sm font-medium text-slate-800">
+                                            {apiToken.name}
+                                        </span>
+                                        <span className="block text-[11px] text-slate-400">
+                                            {apiToken.scopes.join(' + ')}
+                                            {apiToken.expires_at
+                                                ? ` · ${t('Bitiş')}: ${apiToken.expires_at.slice(0, 10)}`
+                                                : ` · ${t('Süresiz')}`}
+                                            {apiToken.last_used_at
+                                                ? ` · ${t('Son kullanım')}: ${timeAgo(apiToken.last_used_at)}`
+                                                : ''}
+                                        </span>
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            router.delete(route('settings.api-tokens.destroy', apiToken.id), {
+                                                preserveScroll: true,
+                                            })
+                                        }
+                                        title={t('Sil')}
+                                        className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </button>
+                                </div>
+                            ))
+                        )}
+                    </div>
                 </Card>
             </div>
         </AppLayout>

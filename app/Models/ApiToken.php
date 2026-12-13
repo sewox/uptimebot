@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'name', 'token_hash', 'expires_at', 'last_used_at'])]
+#[Fillable(['user_id', 'name', 'token_hash', 'scopes', 'expires_at', 'last_used_at'])]
 class ApiToken extends Model
 {
     /**
@@ -17,6 +17,7 @@ class ApiToken extends Model
         return [
             'expires_at' => 'datetime',
             'last_used_at' => 'datetime',
+            'scopes' => 'array',
         ];
     }
 
@@ -26,6 +27,14 @@ class ApiToken extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function hasScope(string $scope): bool
+    {
+        // Legacy tokens created before scopes existed are read-only.
+        $scopes = $this->scopes ?? ['read'];
+
+        return in_array($scope, $scopes, true);
     }
 
     public function isExpired(): bool

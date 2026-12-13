@@ -13,6 +13,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PublicStatusPageController;
 use App\Http\Controllers\SavedMonitorViewController;
+use App\Http\Controllers\SettingsApiTokenController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StatusBadgeController;
 use App\Http\Controllers\StatusPageController;
@@ -96,6 +97,8 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('team/{user}', [TeamController::class, 'destroy'])->name('team.destroy');
 
         Route::get('settings', SettingsController::class)->name('settings.index');
+        Route::post('settings/api-tokens', [SettingsApiTokenController::class, 'store'])->name('settings.api-tokens.store');
+        Route::delete('settings/api-tokens/{token}', [SettingsApiTokenController::class, 'destroy'])->name('settings.api-tokens.destroy');
         Route::post('updates/check', [UpdateController::class, 'check'])->name('updates.check');
         Route::post('updates/apply', [UpdateController::class, 'apply'])->name('updates.apply');
     });
