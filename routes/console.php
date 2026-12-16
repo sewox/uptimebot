@@ -23,6 +23,11 @@ Schedule::command('maintenance:notify')
     ->withoutOverlapping()
     ->onOneServer();
 
+Schedule::command('checks:decide')
+    ->everyMinute()
+    ->withoutOverlapping()
+    ->onOneServer();
+
 Schedule::command('incidents:remind')
     ->everyFiveMinutes()
     ->withoutOverlapping()
