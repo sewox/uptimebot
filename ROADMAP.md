@@ -34,7 +34,7 @@
 
 ## En büyük fark yaratacak ama daha büyük iş
 
-- [ ] Çok konumlu kontrol / agent yapısı: Farklı bölgelerden kontrol edip çoğunluk oyuyla karar vermek yanlış pozitifleri ciddi azaltır. Ama agent mimarisi, merkezi sonuç toplama ve zamanlama senkronizasyonu gerektirir; 1–2 haftalık iş.
+- [x] Çok konumlu kontrol / agent yapısı: Probe agent'lar (`agent/uptimebot-agent.php`) bölge bazlı kontrolleri merkezi API'ye gönderir; çok bölgeli monitörlerde sonuçlar kova bazında çoğunluk oyuyla (beraberlikte up) sonuçlandırılır, yarım kalan kovalar `checks:decide` ile zaman aşımında kapatılır.
 
 ## Bu tur eklenen tamamlandı maddeleri
 

@@ -31,3 +31,5 @@ Thumbs.db
 
 # Playwright MCP logs
 /.playwright-mcp/
+/test-results/
+/playwright-report/
