@@ -16,7 +16,7 @@ URL="${URL:-http://localhost:8000/login}"
 cd "$APP_DIR"
 
 # docker icin sudo gerekiyorsa otomatik kullan
-if docker info >/dev/null 2>&1; then DC="docker compose"; else DC="sudo docker compose"; fi
+if docker info >/dev/null 2>&1; then DC="docker compose"; DOCKER="docker"; else DC="sudo docker compose"; DOCKER="sudo docker"; fi
 
 PULL=1; [ "${1:-}" = "--no-pull" ] && PULL=0
 PREV="$(git rev-parse --short HEAD)"
@@ -38,6 +38,18 @@ if [ "$PULL" = 1 ]; then
 fi
 NEW="$(git rev-parse --short HEAD)"
 echo "==> Yeni surum: $NEW"
+
+# Disk dolarsa build "no space left on device" ile dusuyor; yer acmak icin
+# build cache temizlenir. Bos alan azsa tumu, degilse sadece eski kayitlar.
+AVAIL_KB="$(df -P . | awk 'NR == 2 { print $4 }')"
+if [ -n "$AVAIL_KB" ] && [ "$AVAIL_KB" -lt 2097152 ]; then
+    echo "==> Bos alan az (${AVAIL_KB} KB), tum build cache temizleniyor"
+    $DOCKER builder prune -af >/dev/null 2>&1 || true
+    $DOCKER image prune -f >/dev/null 2>&1 || true
+else
+    echo "==> Eski build cache temizleniyor (48 saatten eski kayitlar)"
+    $DOCKER builder prune -af --filter until=48h >/dev/null 2>&1 || true
+fi
 
 echo "==> Derleniyor ve baslatiliyor"
 $DC up -d --build
