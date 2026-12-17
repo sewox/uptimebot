@@ -42,4 +42,9 @@ return [
     | Otomatik yedeklerin saklanma süresi (gün)
     */
     'backup_retention_days' => (int) env('UPTIMEBOT_BACKUP_RETENTION_DAYS', 30),
+
+    /*
+    | Varsayılan Docker API ucu (Containerlar sayfası ve Docker monitörleri için)
+    */
+    'docker_endpoint' => env('UPTIMEBOT_DOCKER_ENDPOINT', 'unix:///var/run/docker.sock'),
 ];

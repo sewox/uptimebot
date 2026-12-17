@@ -140,6 +140,16 @@ class MonitorWriter
             $data['follow_redirects'] = false;
         }
 
+        if ($type === MonitorType::Docker) {
+            $data['url'] = '';
+            $data['method'] = 'GET';
+            $data['expected_status_code'] = 200;
+            $data['keyword'] = null;
+            $data['port'] = null;
+            $data['verify_ssl'] = false;
+            $data['follow_redirects'] = false;
+        }
+
         if ($type === MonitorType::Dns || $type === MonitorType::Domain) {
             $url = (string) $data['url'];
             if (! str_contains($url, '://')) {

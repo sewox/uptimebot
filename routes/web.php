@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CommunicationController;
+use App\Http\Controllers\ContainersController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HeartbeatController;
 use App\Http\Controllers\IncidentController;
@@ -68,6 +69,7 @@ Route::middleware('auth')->group(function (): void {
 
 Route::middleware(['auth', 'two-factor', 'writable'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/containers', [ContainersController::class, 'index'])->name('containers.index');
 
     Route::resource('projects', ProjectController::class);
     Route::post('monitors/bulk', [MonitorController::class, 'bulk'])->name('monitors.bulk');

@@ -86,6 +86,8 @@ class MonitorController extends Controller
             'projects' => Project::query()->orderBy('name')->get(['id', 'name', 'color']),
             'channels' => NotificationChannel::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'type']),
             'defaultProjectId' => $request->integer('project') ?: null,
+            'defaultDockerContainer' => $request->string('container')->toString() ?: null,
+            'defaultDockerEndpoint' => $request->string('endpoint')->toString() ?: null,
         ]);
     }
 
@@ -232,6 +234,9 @@ class MonitorController extends Controller
                 'follow_redirects' => $monitor->follow_redirects,
                 'ssl_expiry_threshold_days' => $monitor->ssl_expiry_threshold_days,
                 'dns_record_type' => $monitor->dns_record_type,
+                'docker_endpoint' => $monitor->docker_endpoint,
+                'docker_container' => $monitor->docker_container,
+                'docker_expected_status' => $monitor->docker_expected_status,
                 'expected_dns_value' => $monitor->expected_dns_value,
                 'domain_expires_at' => $monitor->domain_expires_at?->toIso8601String(),
                 'domain_expiry_threshold_days' => $monitor->domain_expiry_threshold_days,
