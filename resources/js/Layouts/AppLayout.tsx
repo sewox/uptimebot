@@ -7,6 +7,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import {
     Activity,
     BellRing,
+    Container,
     FolderKanban,
     Globe2,
     LayoutDashboard,
@@ -33,6 +34,7 @@ interface NavItem {
 const navigation: NavItem[] = [
     { label: t('Genel Bakış'), href: '/dashboard', icon: LayoutDashboard },
     { label: t('Monitörler'), href: '/monitors', icon: Activity },
+    { label: t('Containerlar'), href: '/containers', icon: Container },
     { label: t('Bakım'), href: '/maintenance-windows', icon: Wrench },
     { label: t('Projeler'), href: '/projects', icon: FolderKanban },
     { label: t('Kesintiler'), href: '/incidents', icon: TriangleAlert },

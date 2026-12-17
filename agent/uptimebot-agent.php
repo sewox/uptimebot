@@ -392,6 +392,115 @@ function checkDomain(array $check): array
     return upResult($startedAt, null, ['domain_expires_at' => $expiresAt]);
 }
 
+function dockerApiGet(string $endpoint, string $path): ?array
+{
+    $parts = parse_url($endpoint);
+    $scheme = strtolower((string) ($parts['scheme'] ?? 'unix'));
+    $prefix = rtrim((string) ($parts['path'] ?? ''), '/');
+
+    if ($scheme === 'unix') {
+        $remote = 'unix://'.(($parts['path'] ?? '') ?: '/var/run/docker.sock');
+        $hostHeader = 'localhost';
+    } else {
+        $host = (string) ($parts['host'] ?? 'localhost');
+        $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 2376 : 2375));
+        $remote = ($scheme === 'https' ? 'ssl' : 'tcp')."://{$host}:{$port}";
+        $hostHeader = $host.':'.$port;
+        $prefix = $scheme === 'unix' ? '' : $prefix;
+    }
+
+    $socket = @stream_socket_client($remote, $errno, $errstr, 10);
+
+    if ($socket === false) {
+        throw new RuntimeException('Docker connection failed: '.$errstr);
+    }
+
+    stream_set_timeout($socket, 10);
+    fwrite($socket, "GET {$prefix}{$path} HTTP/1.1\r\nHost: {$hostHeader}\r\nAccept: application/json\r\nConnection: close\r\n\r\n");
+    $raw = stream_get_contents($socket);
+    fclose($socket);
+
+    if ($raw === false || $raw === '') {
+        throw new RuntimeException('Empty Docker response.');
+    }
+
+    $splitAt = strpos($raw, "\r\n\r\n");
+    $head = substr($raw, 0, $splitAt === false ? 0 : $splitAt);
+    $body = $splitAt === false ? $raw : substr($raw, $splitAt + 4);
+
+    if (stripos($head, 'Transfer-Encoding: chunked') !== false) {
+        $decoded = '';
+        $offset = 0;
+
+        while ($offset < strlen($body)) {
+            $lineEnd = strpos($body, "\r\n", $offset);
+            if ($lineEnd === false) {
+                break;
+            }
+            $size = (int) hexdec(trim(substr($body, $offset, $lineEnd - $offset)));
+            if ($size === 0) {
+                break;
+            }
+            $decoded .= substr($body, $lineEnd + 2, $size);
+            $offset = $lineEnd + 2 + $size + 2;
+        }
+
+        $body = $decoded;
+    }
+
+    preg_match('#^HTTP/\S+\s+(\d+)#', strtok($head, "\r\n") ?: '', $m);
+    $status = (int) ($m[1] ?? 0);
+
+    if ($status === 404) {
+        return null;
+    }
+
+    if ($status >= 400) {
+        throw new RuntimeException('Docker API '.$status.': '.trim($body));
+    }
+
+    $decoded = json_decode($body, true);
+
+    return is_array($decoded) ? $decoded : [];
+}
+
+function checkDocker(array $check): array
+{
+    $startedAt = hrtime(true);
+    $container = trim((string) ($check['docker_container'] ?? ''));
+
+    if ($container === '') {
+        return downResult('configuration', 'Docker container name is not defined.', $startedAt);
+    }
+
+    try {
+        $inspected = dockerApiGet(
+            (string) ($check['docker_endpoint'] ?: 'unix:///var/run/docker.sock'),
+            '/containers/'.rawurlencode($container).'/json',
+        );
+    } catch (Throwable $exception) {
+        return downResult('docker_connection', $exception->getMessage(), $startedAt);
+    }
+
+    if ($inspected === null) {
+        return downResult('docker_container_missing', 'Docker container not found: '.$container.'.', $startedAt);
+    }
+
+    $state = (string) ($inspected['State']['Status'] ?? '');
+    $health = $inspected['State']['Health']['Status'] ?? null;
+    $expected = (string) ($check['docker_expected_status'] ?: 'running');
+
+    if ($health === 'unhealthy') {
+        return downResult('docker_unhealthy', 'Docker container is unhealthy: '.$container.'.', $startedAt);
+    }
+
+    if ($expected !== 'any' && $state !== $expected) {
+        return downResult('docker_status_mismatch', 'Docker container state mismatch: '.$container.' ('.($state !== '' ? $state : '?').').', $startedAt);
+    }
+
+    return upResult($startedAt);
+}
+
 function runCheck(array $check): array
 {
     return match ($check['type'] ?? 'http') {
@@ -399,6 +508,7 @@ function runCheck(array $check): array
         'ssl' => checkSsl($check),
         'dns' => checkDns($check),
         'domain' => checkDomain($check),
+        'docker' => checkDocker($check),
         default => checkHttp($check),
     };
 }

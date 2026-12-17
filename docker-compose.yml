@@ -46,6 +46,10 @@ services:
             - "${APP_PORT:-8000}:8000"
         volumes:
             - uptimebot-storage:/app/storage
+            # Optional: monitor sibling containers via the host Docker socket.
+            # Socket access is effectively root on the host — only enable on trusted self-hosted setups.
+            # The app user also needs read access to the socket (e.g. add the host docker group via group_add).
+            # - /var/run/docker.sock:/var/run/docker.sock:ro
         depends_on:
             db:
                 condition: service_healthy

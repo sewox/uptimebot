@@ -27,12 +27,15 @@ class MonitorRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'type' => ['required', Rule::in(array_column(MonitorType::cases(), 'value'))],
             'url' => match (true) {
-                $type === MonitorType::Heartbeat => ['nullable', 'string', 'max:255'],
+                $type === MonitorType::Heartbeat, $type === MonitorType::Docker => ['nullable', 'string', 'max:255'],
                 $type === MonitorType::Domain => ['required', 'string', 'max:255', 'regex:/^(?=.{1,253}$)([a-zA-Z0-9-]{1,63}\.)+[a-zA-Z]{2,}$/'],
                 $type === MonitorType::Port, $type === MonitorType::Ssl, $type === MonitorType::Dns => ['required', 'string', 'max:255'],
                 default => ['required', 'url:http,https', 'max:2048'],
             },
             'dns_record_type' => ['nullable', Rule::in(['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS'])],
+            'docker_endpoint' => ['nullable', 'string', 'max:2048', 'regex:/^(unix|tcp|https?):\/\//'],
+            'docker_container' => [Rule::requiredIf($type === MonitorType::Docker), 'nullable', 'string', 'max:255'],
+            'docker_expected_status' => ['nullable', Rule::in(['running', 'paused', 'restarting', 'exited', 'dead', 'any'])],
             'expected_dns_value' => ['nullable', 'string', 'max:500'],
             'domain_expiry_threshold_days' => ['nullable', 'integer', 'between:1,365'],
             'expected_response_headers' => ['nullable', 'array', 'max:20'],
@@ -139,6 +142,7 @@ class MonitorRequest extends FormRequest
                 ? $this->input('heartbeat_grace_seconds', 300)
                 : 300,
             'dns_record_type' => $this->input('dns_record_type', 'A'),
+            'docker_expected_status' => $this->input('docker_expected_status', 'running'),
             'domain_expiry_threshold_days' => $this->input('domain_expiry_threshold_days', 30),
         ]);
 

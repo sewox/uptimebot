@@ -4,6 +4,7 @@ namespace App\Monitoring;
 
 use App\Enums\MonitorType;
 use App\Models\Monitor;
+use App\Support\DockerClient;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
@@ -20,6 +21,7 @@ class MonitorChecker
             MonitorType::Ssl => $this->checkSsl($monitor),
             MonitorType::Dns => $this->checkDns($monitor),
             MonitorType::Domain => $this->checkDomain($monitor),
+            MonitorType::Docker => $this->checkDocker($monitor),
             MonitorType::Heartbeat => CheckResult::down(
                 'configuration',
                 __('Heartbeat monitörleri pasif kontrol yerine ping bekler.'),
@@ -337,6 +339,69 @@ class MonitorChecker
         }
 
         return CheckResult::up(null, $responseTime, $expiresAt, $issuer);
+    }
+
+    private function checkDocker(Monitor $monitor): CheckResult
+    {
+        $startedAt = hrtime(true);
+        $container = trim((string) ($monitor->docker_container ?? ''));
+
+        if ($container === '') {
+            return CheckResult::down('configuration', __('Docker container adı tanımlanmamış.'));
+        }
+
+        try {
+            $inspected = $this->dockerInspect($monitor->docker_endpoint, $container);
+        } catch (Throwable $exception) {
+            return CheckResult::down(
+                cause: 'docker_connection',
+                errorMessage: $this->cleanMessage($exception->getMessage()),
+                responseTimeMs: $this->elapsedMs($startedAt),
+            );
+        }
+
+        $responseTime = $this->elapsedMs($startedAt);
+
+        if ($inspected === null) {
+            return CheckResult::down(
+                cause: 'docker_container_missing',
+                errorMessage: __('Docker containerı bulunamadı: :container.', ['container' => $container]),
+                responseTimeMs: $responseTime,
+            );
+        }
+
+        $state = (string) ($inspected['State']['Status'] ?? '');
+        $health = $inspected['State']['Health']['Status'] ?? null;
+        $expected = (string) ($monitor->docker_expected_status ?: 'running');
+
+        if ($health === 'unhealthy') {
+            return CheckResult::down(
+                cause: 'docker_unhealthy',
+                errorMessage: __('Docker containerı sağlıksız: :container.', ['container' => $container]),
+                responseTimeMs: $responseTime,
+            );
+        }
+
+        if ($expected !== 'any' && $state !== $expected) {
+            return CheckResult::down(
+                cause: 'docker_status_mismatch',
+                errorMessage: __('Docker containerı beklenenden farklı durumda: :container (:actual).', [
+                    'container' => $container,
+                    'actual' => $state !== '' ? $state : '?',
+                ]),
+                responseTimeMs: $responseTime,
+            );
+        }
+
+        return CheckResult::up(null, $responseTime);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    protected function dockerInspect(?string $endpoint, string $container): ?array
+    {
+        return (new DockerClient($endpoint, 10))->inspect($container);
     }
 
     private function checkDns(Monitor $monitor): CheckResult

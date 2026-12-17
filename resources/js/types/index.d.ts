@@ -97,6 +97,9 @@ export interface Monitor {
     project: ProjectRef | null;
     tags: { id: number; name: string }[];
     regions?: string[];
+    docker_endpoint?: string | null;
+    docker_container?: string | null;
+    docker_expected_status?: string;
     component_override_status?: string | null;
     component_override_message?: string | null;
     uptime_7d?: number | null;

@@ -42,6 +42,21 @@ test('monitors page shows grouping toggle', async ({ page }) => {
     ).toBeVisible();
 });
 
+test('containers page renders heading', async ({ page }) => {
+    await page.goto('/login');
+
+    await page.getByLabel(/e-posta|email/i).fill(E2E_EMAIL);
+    await page.getByLabel(/parola|password/i).fill(E2E_PASSWORD);
+    await page.getByRole('button', { name: /giriş yap|log in|sign in/i }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+
+    await page.goto('/containers');
+
+    await expect(
+        page.getByRole('heading', { name: /containerlar|containers/i }).first(),
+    ).toBeVisible();
+});
+
 test('public status page renders', async ({ page }) => {
     await page.goto('/status/e2e');
 

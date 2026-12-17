@@ -12,12 +12,16 @@ interface CreateMonitorProps {
     projects: Project[];
     channels: NotificationChannel[];
     defaultProjectId: number | null;
+    defaultDockerContainer?: string | null;
+    defaultDockerEndpoint?: string | null;
 }
 
 export default function CreateMonitor({
     projects,
     channels,
     defaultProjectId,
+    defaultDockerContainer = null,
+    defaultDockerEndpoint = null,
 }: CreateMonitorProps) {
     return (
         <AppLayout>
@@ -50,6 +54,8 @@ export default function CreateMonitor({
                     projects={projects}
                     channels={channels}
                     defaultProjectId={defaultProjectId}
+                    defaultDockerContainer={defaultDockerContainer}
+                    defaultDockerEndpoint={defaultDockerEndpoint}
                     action={route('monitors.store')}
                     method="post"
                     submitLabel={t('Monitörü oluştur')}

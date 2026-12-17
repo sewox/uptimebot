@@ -151,6 +151,9 @@ class MonitorPresenter
                 ]
                 : null,
             'dns_record_type' => $monitor->dns_record_type,
+            'docker_endpoint' => $monitor->docker_endpoint,
+            'docker_container' => $monitor->docker_container,
+            'docker_expected_status' => $monitor->docker_expected_status,
             'expected_dns_value' => $monitor->expected_dns_value,
             'domain_expires_at' => $monitor->domain_expires_at?->toIso8601String(),
             'domain_expiry_threshold_days' => $monitor->domain_expiry_threshold_days,

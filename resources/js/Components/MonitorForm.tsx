@@ -9,6 +9,7 @@ import { Link, useForm } from '@inertiajs/react';
 import {
     BellRing,
     CalendarDays,
+    Container,
     Globe2,
     HeartPulse,
     Network,
@@ -23,7 +24,7 @@ export interface MonitorFormMonitor {
     id: number;
     project_id: number;
     name: string;
-    type: 'http' | 'keyword' | 'port' | 'ssl' | 'heartbeat' | 'dns' | 'domain';
+    type: 'http' | 'keyword' | 'port' | 'ssl' | 'heartbeat' | 'dns' | 'domain' | 'docker';
     url: string;
     method: string;
     expected_status_code: number;
@@ -31,6 +32,9 @@ export interface MonitorFormMonitor {
     keyword_case_sensitive: boolean;
     port: number | null;
     dns_record_type?: string;
+    docker_endpoint?: string | null;
+    docker_container?: string | null;
+    docker_expected_status?: string;
     expected_dns_value?: string | null;
     domain_expiry_threshold_days?: number;
     expected_response_headers?: { name: string; value: string }[] | null;
@@ -62,11 +66,14 @@ export interface MonitorFormMonitor {
 interface MonitorFormData {
     project_id: number | '';
     name: string;
-    type: 'http' | 'keyword' | 'port' | 'ssl' | 'heartbeat' | 'dns' | 'domain';
+    type: 'http' | 'keyword' | 'port' | 'ssl' | 'heartbeat' | 'dns' | 'domain' | 'docker';
     url: string;
     method: string;
     expected_status_code: number;
     keyword: string;
+    docker_endpoint: string;
+    docker_container: string;
+    docker_expected_status: string;
     keyword_case_sensitive: boolean;
     port: number;
     dns_record_type: string;
@@ -107,6 +114,8 @@ interface MonitorFormProps {
     submitLabel: string;
     cancelHref: string;
     defaultProjectId?: number | null;
+    defaultDockerContainer?: string | null;
+    defaultDockerEndpoint?: string | null;
 }
 
 const types = [
@@ -152,6 +161,12 @@ const types = [
         description: t('Alan adının bitiş süresini izler'),
         icon: CalendarDays,
     },
+    {
+        value: 'docker' as const,
+        label: t('Docker container'),
+        description: t('Container durumunu izler'),
+        icon: Container,
+    },
 ];
 
 export default function MonitorForm({
@@ -163,11 +178,13 @@ export default function MonitorForm({
     submitLabel,
     cancelHref,
     defaultProjectId = null,
+    defaultDockerContainer = null,
+    defaultDockerEndpoint = null,
 }: MonitorFormProps) {
     const { data, setData, post, put, processing, errors, transform } = useForm<MonitorFormData>({
         project_id: monitor?.project_id ?? defaultProjectId ?? projects[0]?.id ?? '',
         name: monitor?.name ?? '',
-        type: monitor?.type ?? 'http',
+        type: monitor?.type ?? (defaultDockerContainer ? 'docker' : 'http'),
         url: monitor?.url ?? '',
         method: monitor?.method ?? 'GET',
         expected_status_code: monitor?.expected_status_code ?? 200,
@@ -175,6 +192,9 @@ export default function MonitorForm({
         keyword_case_sensitive: monitor?.keyword_case_sensitive ?? false,
         port: monitor?.port ?? 443,
         dns_record_type: monitor?.dns_record_type ?? 'A',
+        docker_endpoint: monitor?.docker_endpoint ?? defaultDockerEndpoint ?? '',
+        docker_container: monitor?.docker_container ?? defaultDockerContainer ?? '',
+        docker_expected_status: monitor?.docker_expected_status ?? 'running',
         expected_dns_value: monitor?.expected_dns_value ?? '',
         domain_expiry_threshold_days: monitor?.domain_expiry_threshold_days ?? 30,
         expected_response_headers: monitor?.expected_response_headers
@@ -268,6 +288,7 @@ export default function MonitorForm({
     const isSsl = data.type === 'ssl';
     const isHeartbeat = data.type === 'heartbeat';
     const isDns = data.type === 'dns';
+    const isDocker = data.type === 'docker';
     const isDomain = data.type === 'domain';
     const isHttp = data.type === 'http' || data.type === 'keyword';
     const isHostTarget = isPort || isSsl;
@@ -395,7 +416,7 @@ export default function MonitorForm({
                 </div>
 
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                    {isHeartbeat ? (
+                    {isDocker ? null : isHeartbeat ? (
                         <div className="sm:col-span-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-800">
                             <div className="flex items-center gap-2 text-sm font-medium">
                                 <HeartPulse className="h-4 w-4" />
@@ -444,6 +465,67 @@ export default function MonitorForm({
                                 className="w-full"
                             />
                         </Field>
+                    )}
+
+                    {isDocker && (
+                        <>
+                            <Field
+                                label={t('Docker endpoint')}
+                                htmlFor="docker_endpoint"
+                                error={errors.docker_endpoint}
+                                hint={t('Boş bırakılırsa sunucu varsayılanı kullanılır.')}
+                                className="sm:col-span-2"
+                            >
+                                <input
+                                    id="docker_endpoint"
+                                    type="text"
+                                    value={data.docker_endpoint}
+                                    onChange={(event) =>
+                                        setData('docker_endpoint', event.target.value)
+                                    }
+                                    placeholder="unix:///var/run/docker.sock"
+                                    className="w-full font-mono text-sm"
+                                />
+                            </Field>
+
+                            <Field
+                                label={t('Container ID / ad')}
+                                htmlFor="docker_container"
+                                error={errors.docker_container}
+                            >
+                                <input
+                                    id="docker_container"
+                                    type="text"
+                                    value={data.docker_container}
+                                    onChange={(event) =>
+                                        setData('docker_container', event.target.value)
+                                    }
+                                    placeholder="uptimebot-app-1"
+                                    className="w-full font-mono text-sm"
+                                />
+                            </Field>
+
+                            <Field
+                                label={t('Beklenen durum')}
+                                htmlFor="docker_expected_status"
+                                error={errors.docker_expected_status}
+                            >
+                                <select
+                                    id="docker_expected_status"
+                                    value={data.docker_expected_status}
+                                    onChange={(event) =>
+                                        setData('docker_expected_status', event.target.value)
+                                    }
+                                    className="w-full"
+                                >
+                                    {['running', 'paused', 'restarting', 'exited', 'dead', 'any'].map((status) => (
+                                        <option key={status} value={status}>
+                                            {status}
+                                        </option>
+                                    ))}
+                                </select>
+                            </Field>
+                        </>
                     )}
 
                     {isHostTarget && (

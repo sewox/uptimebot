@@ -11,6 +11,7 @@ enum MonitorType: string
     case Heartbeat = 'heartbeat';
     case Dns = 'dns';
     case Domain = 'domain';
+    case Docker = 'docker';
 
     public function label(): string
     {
@@ -22,6 +23,7 @@ enum MonitorType: string
             self::Heartbeat => 'Heartbeat / Cron',
             self::Dns => __('DNS sorgusu'),
             self::Domain => __('Alan adı süresi'),
+            self::Docker => __('Docker container'),
         };
     }
 

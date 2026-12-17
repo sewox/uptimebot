@@ -63,6 +63,9 @@ use Illuminate\Support\Str;
     'expected_response_headers',
     'json_path',
     'json_expected',
+    'docker_endpoint',
+    'docker_container',
+    'docker_expected_status',
 ])]
 class Monitor extends Model
 {
